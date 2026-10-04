@@ -119,6 +119,13 @@ a { color:#1b1f4b; }
 /* the footer stays solid; the sky sinks into it through a soft fade */
 .has-sky footer.fg-page { position:relative; }
 .has-sky footer.fg-page::before { content:""; position:absolute; inset:auto 0 100% 0; height:120px; background:linear-gradient(to bottom,rgba(27,31,75,0),#1b1f4b); pointer-events:none; }
+/* Gaimi's props: one toy per activity, used in the hero list and in the menus */
+.fg-prop { flex:none; width:72px; height:72px; margin:-10px 0 -10px -4px; object-fit:contain; filter:drop-shadow(0 6px 6px rgba(27,31,75,.22)); transition:transform 220ms cubic-bezier(.3,1.6,.5,1); }
+.fg-prop--sm { width:52px; height:52px; margin:-6px 0; }
+.fg-prop--float { position:absolute; top:10px; left:10px; width:128px; height:128px; margin:0; filter:drop-shadow(0 10px 10px rgba(27,31,75,.3)); }
+[data-theme="laser"] > .fg-prop--float { top:52px; }
+a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
+@media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
 /* Jimbori: the big ball drops into a physics ball pool and scatters it */
 .drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
 .pool-wrap { position:absolute; z-index:30; inset:auto 0 clamp(44px,7vh,80px); height:55vh; pointer-events:none; }

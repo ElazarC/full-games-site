@@ -39,6 +39,8 @@ def header(P):
     k = '<div style="max-width: 1320px; margin: -8px auto 0; padding: 0 48px">'
     mega = m[m.index(k):m.rindex('</div>')]
     mega = re.sub(r'data-theme="(jimbori|jump|arcade|laser)" href="#"', lambda x: 'data-theme="%s" href="%s#%s"' % (x.group(1), P, x.group(1)), mega)
+    mega = re.sub(r'<img src="/_blob/[0-9a-f]{32}" alt="" style="[^"]*margin-bottom: auto">', '<span style="margin-bottom: auto"></span>', mega)
+    mega = re.sub(r'(<a class="fg-world fg-world--(\w+) fg-card--lift"[^>]*>)', lambda x: x.group(1) + '\n<img class="fg-prop fg-prop--float" src="assets/props/%s.webp" alt="">' % x.group(2), mega)
     mega = mega.replace(k, '<div id="fgMega" class="fg-mega" hidden>')
     return h.replace('</header>', mega + '\n</header>')
 
@@ -76,6 +78,10 @@ def page(name, out, title, desc, pool=False):
                    '<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>\n'
                    '<script src="js/pool.js"></script>\n' + scripts)
     b += '\n' + mobile(P)
+    b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="">' % x.group(1), b)
+    b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="">' % x.group(1), b)
+    b = b.replace('<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="display: flex;', '<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="position: relative; display: flex;')
+    b = b.replace('<span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>', '<img class="fg-prop fg-prop--float" src="assets/props/birthday.webp" alt="" style="width: 64px; height: 64px; top: 6px"><span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>')
     b = b.replace('Main.dc.html', 'index.html').replace('Birthday.dc.html', 'birthday.html')
     b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
     html = '''<!doctype html>
@@ -119,6 +125,13 @@ a { color:#1b1f4b; }
 /* the footer stays solid; the sky sinks into it through a soft fade */
 .has-sky footer.fg-page { position:relative; }
 .has-sky footer.fg-page::before { content:""; position:absolute; inset:auto 0 100% 0; height:120px; background:linear-gradient(to bottom,rgba(27,31,75,0),#1b1f4b); pointer-events:none; }
+/* Gaimi's props: one toy per activity, used in the hero list and in the menus */
+.fg-prop { flex:none; width:72px; height:72px; margin:-10px 0 -10px -4px; object-fit:contain; filter:drop-shadow(0 6px 6px rgba(27,31,75,.22)); transition:transform 220ms cubic-bezier(.3,1.6,.5,1); }
+.fg-prop--sm { width:52px; height:52px; margin:-6px 0; }
+.fg-prop--float { position:absolute; top:10px; left:10px; width:128px; height:128px; margin:0; filter:drop-shadow(0 10px 10px rgba(27,31,75,.3)); }
+[data-theme="laser"] > .fg-prop--float { top:52px; }
+a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
+@media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
 /* Jimbori: the big ball drops into a physics ball pool and scatters it */
 .drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
 .pool-wrap { position:absolute; z-index:30; inset:auto 0 clamp(44px,7vh,80px); height:55vh; pointer-events:none; }
