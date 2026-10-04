@@ -167,6 +167,14 @@ a { color:#1b1f4b; }
 [data-theme="laser"] > .fg-prop--float { top:52px; }
 a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 @media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
+/* Header on mid-width screens: nothing wraps; the long status text and then the menu give way */
+.fg-nav a, header .fg-status, header .fg-btn { white-space:nowrap; }
+@media (max-width:1240px) { header .fg-status__sub { display:none; } }
+@media (max-width:1080px) {
+  .fg-nav, .fg-hide-m { display:none !important; }
+  .fg-burger { display:inline-flex !important; }
+  header .fg-btn:not(.fg-burger) { margin-inline-start:auto; }
+}
 /* Inner pages */
 .fgs h1.fg-h1-sub { font-size:clamp(40px,5.4vw,76px); }
 .fgs h3 { letter-spacing:-.005em; }
