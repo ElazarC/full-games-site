@@ -126,6 +126,37 @@ a { color:#1b1f4b; }
 [data-theme="laser"] > .fg-prop--float { top:52px; }
 a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 @media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
+/* Inner pages */
+.fgs h1.fg-h1-sub { font-size:clamp(40px,5.4vw,76px); }
+.fgs h3 { letter-spacing:-.005em; }
+.fg-plist { display:flex; flex-direction:column; }
+.fg-prow { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:2px solid var(--line-soft); font-size:18px; line-height:1.3; }
+.fg-prow:last-child { border-bottom:0; }
+.fg-prow b { font-weight:600; }
+.fg-prow small { display:block; font-size:15px; color:var(--ink-muted); }
+.fg-prow__p { flex:none; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fg-faq { display:flex; flex-direction:column; gap:12px; }
+.fg-faq details { background:var(--surface-raised); border:2px solid var(--line); border-radius:var(--radius-md); padding:0 20px; }
+.fg-faq summary { cursor:pointer; list-style:none; padding:16px 0; font-size:20px; font-weight:600; display:flex; justify-content:space-between; gap:16px; }
+.fg-faq summary::-webkit-details-marker { display:none; }
+.fg-faq summary::after { content:"+"; font-size:26px; line-height:1; font-weight:500; }
+.fg-faq details[open] summary::after { content:"−"; }
+.fg-faq details > div { padding:0 0 18px; font-size:17px; max-width:70ch; }
+.fg-status--closed .fg-status__dot { background:var(--status-closed); }
+.fg-field__error[hidden] { display:none; }
+.fg-thanks { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+/* Tickets form */
+.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:24px; }
+.fg-tk__head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+.fg-tk__step { display:flex; flex-direction:column; gap:16px; }
+.fg-tk__step[hidden] { display:none !important; }
+.fg-tk__list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.fg-tk__list .fg-ticket { max-width:none; }
+.fg-tk__bar { position:fixed; inset:auto 16px 16px 16px; z-index:500; max-width:860px; margin:0 auto; box-shadow:0 8px 0 var(--night), 0 18px 40px rgba(27,31,75,.3); }
+.fg-tk__bar[hidden] { display:none; }
+.fg-bump { animation:fg-bump 260ms ease-out; }
+@keyframes fg-bump { 40% { transform:scale(1.12); } }
+@media (max-width:900px) { .fg-tk__list { grid-template-columns:minmax(0,1fr); } .fg-prow { font-size:17px; } .fg-prow__p { font-size:19px; } }
 /* Jimbori: the big ball drops into a physics ball pool and scatters it */
 .drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
 .pool-wrap { position:absolute; z-index:30; inset:auto 0 clamp(44px,7vh,80px); height:55vh; pointer-events:none; }

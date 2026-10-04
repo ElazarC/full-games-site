@@ -17,6 +17,25 @@ FILES = {k: SIZE[v] for k, v in BLOB.items()}
 FILES['1d47a0694685c53f0f35d5e60a00644f'] = 'assets/site/fg-mark.svg'
 FILES['6e63d04a0e26f420b159a3350f47ea36'] = 'assets/site/full-games-logo.svg'
 
+WA = 'https://wa.me/972533873891'
+TEL = 'tel:+972533873891'
+WAZE = 'https://waze.com/ul?q=%D7%94%D7%9E%D7%A8%D7%9B%D7%91%D7%94%2040%20%D7%97%D7%95%D7%9C%D7%95%D7%9F&navigate=yes'
+GMAPS = 'https://www.google.com/maps/search/?api=1&query=Full+Games+%D7%97%D7%95%D7%9C%D7%95%D7%9F'
+LINKS = [('להזמנת משחק לייזר', 'tickets.html?type=laser20'), ('תיאום בוואטסאפ', WA), ('כרטיסים', 'tickets.html'), ('מחירון', 'prices.html'), ('מידע שימושי', 'info.html'),
+         ('צור קשר', 'contact.html'), ('שיתופי פעולה', 'partners.html'), ('איך מממשים', 'partners.html#redeem'), ('תקנון', 'terms.html'), ('נגישות', 'accessibility.html'),
+         ('וואטסאפ', WA), ('חייגו', TEL), ('053-387-3891', TEL), ('Waze', WAZE), ('contact@', 'mailto:contact@full-games.co.il'), ("לג'ימבורי", 'jimbori.html'),
+         ('לטרמפולינות', 'jump.html'), ('לכל המשחקים', 'arcade.html'), ('עוד על הלייזר', 'laser.html'), ('ביקורות בגוגל', GMAPS), ('כתבו לנו ביקורת', GMAPS)]
+def linkify(html):
+    """Every placeholder link (href="#") gets its real destination, chosen by the link's own text."""
+    def fix(m):
+        text = re.sub(r'<[^>]+>', '', m.group(3))
+        for key, href in LINKS:
+            if key in text:
+                ext = ' target="_blank" rel="noopener"' if href.startswith('http') else ''
+                return '<a%shref="%s"%s%s>%s</a>' % (m.group(1), href, ext, m.group(2), m.group(3))
+        return m.group(0)
+    return re.sub(r'<a\b([^>]*?)href="#"([^>]*)>(.*?)</a>', fix, html, flags=re.S)
+
 def raw(name):
     t = open(C + name + '.dc.html', encoding='utf-8').read()
     b = t[t.index('<x-dc>') + 6:t.index('</x-dc>')]
@@ -31,26 +50,27 @@ def clubs():
         rows[key] = ''.join('<span class="fg-club"><img src="%s" alt="%s"></span>\n' % i for i in items + items)
     return re.sub(r'<sc-for list="\{\{(\w+)\}\}"[^>]*>.*?</sc-for>', lambda m: rows[m.group(1)], b, flags=re.S)
 
-def header(P):
+def header(out):
     h, _ = raw('Header')
     h = h.replace('<a href="HeaderMenu.dc.html" style', '<a href="#" id="fgMegaBtn" aria-expanded="false" aria-controls="fgMega" style')
     h = h.replace('href="MobileMenu.dc.html" aria-label="פתיחת התפריט"', 'href="#" id="fgBurger" aria-label="פתיחת התפריט"')
     m, _ = raw('HeaderMenu')
     k = '<div style="max-width: 1320px; margin: -8px auto 0; padding: 0 48px">'
     mega = m[m.index(k):m.rindex('</div>')]
-    mega = re.sub(r'data-theme="(jimbori|jump|arcade|laser)" href="#"', lambda x: 'data-theme="%s" href="%s#%s"' % (x.group(1), P, x.group(1)), mega)
+    mega = re.sub(r'data-theme="(jimbori|jump|arcade|laser)" href="#"', lambda x: 'data-theme="%s" href="%s.html"' % (x.group(1), x.group(1)), mega)
     mega = re.sub(r'<img src="/_blob/[0-9a-f]{32}" alt="" style="[^"]*margin-bottom: auto">', '<span style="margin-bottom: auto"></span>', mega)
     mega = re.sub(r'(<a class="fg-world fg-world--(\w+) fg-card--lift"[^>]*>)', lambda x: x.group(1) + '\n<img class="fg-prop fg-prop--float" src="assets/props/%s.webp" alt="" width="128" height="128">' % x.group(2), mega)
     mega = mega.replace(k, '<div id="fgMega" class="fg-mega" hidden>')
-    return h.replace('</header>', mega + '\n</header>')
+    h = h.replace('</header>', mega + '\n</header>')
+    return linkify(h).replace('href="%s"' % out, 'href="%s" aria-current="page"' % out)
 
-def mobile(P):
+def mobile(out):
     m, _ = raw('MobileMenu')
     m = m.replace('style="width: 390px; height: 844px; display: flex; flex-direction: column; gap: 14px; padding: 16px"', 'id="fgMobile" hidden')
     assert 'fgMobile' in m
     m = m.replace('href="Main.dc.html" aria-label="סגירת התפריט"', 'href="#" id="fgClose" aria-label="סגירת התפריט"')
     m = m.replace('class="fg-page fg-world', 'class="fg-mobile fg-page fg-world')
-    return re.sub(r'<a class="fg-card" href="#"( style="[^"]*"><span class="fg-chip fg-world--(\w+))', lambda x: '<a class="fg-card" href="%s#%s"%s' % (P, x.group(2), x.group(1)), m)
+    return re.sub(r'<a class="fg-card" href="#"( style="[^"]*"><span class="fg-chip fg-world--(\w+))', lambda x: '<a class="fg-card" href="%s.html"%s' % (x.group(2), x.group(1)), m)
 
 POOL = '''<div class="pool-wrap" id="poolWrap">
 <div class="pool-phys" id="pool" aria-label="בריכת כדורים: אפשר לתפוס כדור ולזרוק אותו"></div>
@@ -58,9 +78,10 @@ POOL = '''<div class="pool-wrap" id="poolWrap">
 </div>
 '''
 def page(name, out, title, desc, pool=False):
-    P = '' if out == 'index.html' else 'index.html'
-    b, _ = raw(name)
-    b = b.replace('<dc-import name="Header" hint-size="100%,120px"></dc-import>', header(P))
+    emit(raw(name)[0], out, title, desc, pool)
+
+def emit(b, out, title, desc, pool=False):
+    b = b.replace('<dc-import name="Header" hint-size="100%,120px"></dc-import>', header(out))
     b = b.replace('<dc-import name="Clubs" hint-size="100%,600px"></dc-import>', clubs())
     b = b.replace('<dc-import name="Footer" hint-size="100%,470px"></dc-import>', raw('Footer')[0])
     assert 'dc-import' not in b
@@ -77,12 +98,21 @@ def page(name, out, title, desc, pool=False):
                    '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>\n'
                    '<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>\n'
                    '<script src="js/pool.js"></script>\n' + scripts)
-    b += '\n' + mobile(P)
+    if 'id="tk"' in b: scripts = '<script src="js/tickets.js"></script>\n' + scripts
+    b += '\n' + mobile(out)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="" width="52" height="52">' % x.group(1), b)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="" width="72" height="72">' % x.group(1), b)
     b = b.replace('<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="display: flex;', '<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="position: relative; display: flex;')
     b = b.replace('<span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>', '<img class="fg-prop fg-prop--float" src="assets/props/birthday.webp" alt="" width="64" height="64" style="width: 64px; height: 64px; top: 6px"><span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>')
     b = b.replace('Main.dc.html', 'index.html').replace('Birthday.dc.html', 'birthday.html')
+    # the birthday date-check form becomes a working (demo) form
+    if 'id="bd-name"' in b:
+        b = b.replace('<form class="fg-card" style', '<form class="fg-card" data-fg-form novalidate data-thanks="בודקים את התאריך וחוזרים אליכם בהקדם, בימים א\'–ה\'." style', 1)
+        b = b.replace(' value="דנה לוי"', ' required autocomplete="name"').replace('dir="ltr" value="053-387-3891"', 'dir="ltr" required autocomplete="tel"').replace('id="bd-date" type="date"', 'id="bd-date" type="date" required')
+        b = b.replace('<button class="fg-btn fg-btn--lg fg-btn--block" type="button">בדיקת תאריך פנוי</button>', '<button class="fg-btn fg-btn--lg fg-btn--block" type="submit">בדיקת תאריך פנוי</button>')
+        assert 'data-fg-form' in b and 'type="submit"' in b
+    b = b.replace('href="#">לכרטיסים מראש</a>\n<a class="fg-btn fg-btn--secondary" href="#">לג\'ימבורי', 'href="tickets.html?type=jimbori">לכרטיסים מראש</a>\n<a class="fg-btn fg-btn--secondary" href="#">לג\'ימבורי')
+    b = linkify(b)
     b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
     html = '''<!doctype html>
 <html lang="he" dir="rtl">
@@ -106,7 +136,7 @@ def page(name, out, title, desc, pool=False):
         return '%s="%s?v=%s"' % (m.group(1), f, hashlib.md5(open(f, 'rb').read()).hexdigest()[:8])
     html = re.sub(r'(href|src)="((?:css|js)/[\w.]+)"', ver, html)
     open(out, 'w', encoding='utf-8').write(html)
-    print(out, len(html), sorted(set(re.findall(r'\[[^\]\n]{3,60}\]', b))))
+    print(out, len(html), 'dead links:', len(re.findall(r'href="#"', b)), sorted(set(re.findall(r'\[[^\]\n]{3,90}\]', b))))
 
 shutil.copy('design-system/components/bundle.css', 'css/bundle.css')
 extra = '''
@@ -137,6 +167,37 @@ a { color:#1b1f4b; }
 [data-theme="laser"] > .fg-prop--float { top:52px; }
 a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 @media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
+/* Inner pages */
+.fgs h1.fg-h1-sub { font-size:clamp(40px,5.4vw,76px); }
+.fgs h3 { letter-spacing:-.005em; }
+.fg-plist { display:flex; flex-direction:column; }
+.fg-prow { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:2px solid var(--line-soft); font-size:18px; line-height:1.3; }
+.fg-prow:last-child { border-bottom:0; }
+.fg-prow b { font-weight:600; }
+.fg-prow small { display:block; font-size:15px; color:var(--ink-muted); }
+.fg-prow__p { flex:none; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fg-faq { display:flex; flex-direction:column; gap:12px; }
+.fg-faq details { background:var(--surface-raised); border:2px solid var(--line); border-radius:var(--radius-md); padding:0 20px; }
+.fg-faq summary { cursor:pointer; list-style:none; padding:16px 0; font-size:20px; font-weight:600; display:flex; justify-content:space-between; gap:16px; }
+.fg-faq summary::-webkit-details-marker { display:none; }
+.fg-faq summary::after { content:"+"; font-size:26px; line-height:1; font-weight:500; }
+.fg-faq details[open] summary::after { content:"−"; }
+.fg-faq details > div { padding:0 0 18px; font-size:17px; max-width:70ch; }
+.fg-status--closed .fg-status__dot { background:var(--status-closed); }
+.fg-field__error[hidden] { display:none; }
+.fg-thanks { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+/* Tickets form */
+.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:24px; }
+.fg-tk__head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+.fg-tk__step { display:flex; flex-direction:column; gap:16px; }
+.fg-tk__step[hidden] { display:none !important; }
+.fg-tk__list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.fg-tk__list .fg-ticket { max-width:none; }
+.fg-tk__bar { position:fixed; inset:auto 16px 16px 16px; z-index:500; max-width:860px; margin:0 auto; box-shadow:0 8px 0 var(--night), 0 18px 40px rgba(27,31,75,.3); }
+.fg-tk__bar[hidden] { display:none; }
+.fg-bump { animation:fg-bump 260ms ease-out; }
+@keyframes fg-bump { 40% { transform:scale(1.12); } }
+@media (max-width:900px) { .fg-tk__list { grid-template-columns:minmax(0,1fr); } .fg-prow { font-size:17px; } .fg-prow__p { font-size:19px; } }
 /* Jimbori: the big ball drops into a physics ball pool and scatters it */
 .drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
 .pool-wrap { position:absolute; z-index:30; inset:auto 0 clamp(44px,7vh,80px); height:55vh; pointer-events:none; }
@@ -162,3 +223,6 @@ for k, f in (('__B1__', 'ball-orange'), ('__B2__', 'ball-turquoise'), ('__B3__',
 open('js/pool.js', 'w', encoding='utf-8').write(p)
 page('Main', 'index.html', 'Full Games · יום מלא בכיף בחולון', "ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת במרכז הסיירים בחולון.", pool=True)
 page('Birthday', 'birthday.html', 'ימי הולדת בחולון · Full Games', 'חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.')
+import pages
+for out, title, desc, fn in pages.PAGES:
+    emit(pages.WRAP % fn(), out, title, desc)

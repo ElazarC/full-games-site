@@ -7,7 +7,12 @@
 | נתיב | תוכן |
 |---|---|
 | `index.html` | דף הבית המלא: הדר ותפריט (כולל תפריט "המתחם" ותפריט מובייל), ששת העולמות, קרוסלת המועדונים, בריכת כדורים פיזיקלית בג'ימבורי, פוטר. |
-| `birthday.html` | עמוד ימי ההולדת, עם אותו הדר ופוטר. |
+| `birthday.html` | עמוד ימי ההולדת, עם טופס בדיקת תאריך פעיל (הדגמה). |
+| `jimbori.html`, `jump.html`, `arcade.html`, `laser.html` | עמודי המתחם. |
+| `tickets.html` | כרטיסים מראש: בחירת כרטיסים, פרטים, סיכום (הדגמה, בלי תשלום). אפשר לפתוח עם `?type=family` וכדומה. |
+| `prices.html`, `info.html`, `contact.html`, `partners.html` | מחירון, מידע שימושי, צור קשר, שיתופי פעולה. |
+| `terms.html`, `accessibility.html`, `404.html` | עמודי מסגרת. |
+| `pages.py` | התוכן של העמודים שנכתבו ישירות לאתר (לא מהקנבס). |
 | `worlds.html` | גרסת "העולמות" בגלילה: שמיים מתחלפים ברצף בין העולמות. קובץ אחד עצמאי. |
 | `build_site.py` | בונה את `index.html` ואת `birthday.html` ממקורות הקנבס שב-`canvas/`: `python3 build_site.py` |
 | `build_worlds.py`, `src/` | בונה את `worlds.html`: `python3 build_worlds.py` |
