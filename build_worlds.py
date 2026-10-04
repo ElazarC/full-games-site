@@ -80,5 +80,5 @@ t = rep(t, '})();\n</script>', '})();\n</script>\n<script>\n' + open('src/pool.j
 for k, f in [('__B1__', 'assets/elements/ball-orange.webp'), ('__B2__', 'assets/elements/ball-turquoise.webp'), ('__B3__', 'assets/elements/ball-yellow.webp'), ('__B4__', 'assets/elements/ball-indigo.webp'), ('__ARCADE__', 'assets/elements/arcade-front.webp'), ('__GAIMI__', 'assets/gaimi/gaimi.webp'), ('__HB__', 'assets/elements/ball-hero.webp'), ('__GBD__', 'assets/gaimi/gaimi-birthday.webp'), ('__GLZ__', 'assets/gaimi/gaimi-laser.webp')]:
     assert k in t, k
     t = t.replace(k, b64(f))
-open('index.html', 'w', encoding='utf-8').write(t)
-print('built index.html', len(t))
+open('worlds.html', 'w', encoding='utf-8').write(t)
+print('built worlds.html', len(t))

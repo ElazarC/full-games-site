@@ -1,0 +1,136 @@
+"""Builds index.html (home) and birthday.html from the design-canvas sources in canvas/."""
+import re, os, shutil
+C = 'canvas/'
+SIZE = {os.path.getsize(p): p for d in ('assets/site', 'assets/clubs') for p in (os.path.join(d, f) for f in os.listdir(d))}
+BLOB = {  # canvas image id -> byte size of the uploaded file (svg sizes differ after upload, mapped by hand)
+ '7c5fbd83744ec49bba036e53a34c4ed7': 61068, '458926dae40fa6301c0391829f4b10cb': 49232, 'f2a6b5c647e5cc9bfd2332099bd0cc39': 11164,
+ '3e6495a62e9976e0b7212823b31038a3': 9228, 'a560b6e644865ddbb1059b4a22d2dc4f': 9768, '4d5c38d71f59798dab165c5ac8f14901': 9270,
+ '292c6ba959a6638ca833bc834fc1e42c': 245274, '88ded37e2f785f80d286fba08c0dc80c': 280892, '41208f105f49ffbac3fb4dfc7bcd27bf': 314456,
+ '1fe51cb5a75af780f81d93dc80dd1672': 3210, '50aac7f042628e856a5152236249ed16': 14052, 'd3b711c6f0d5b78b0ed04d4c025457fc': 7942,
+ 'b0f2792c5c75369666c3002c35af0f35': 10725, 'd89f9aafe3eea90c5be24bb504a342b1': 11510, '29292301e977039b8335310557bd9cae': 22857,
+ 'f93ff72e72b26ef8ac56a08fb45d8403': 8705, '95a634e6b4c2022719e1b9ba853d6bf0': 6091, '6ca90d8aa566bead0696c98525834e48': 7820,
+ '52ff1345553a8754c1ed24389fb07029': 4463, 'faaff664d3b9a3fa843a76a92534f540': 9386, '5bb052c7124555b6827873d18371b423': 5445,
+ '9ef270e5090f275bd90b1de49e1c6759': 5561, '39c471d2a7dd8fbc4b3c3c9c7243957e': 3830, 'bd93bd63a070b4c460dd8594a220d893': 7054,
+ 'e9058bf5a3f2d0eca69ede7aca444ccf': 5743, '334b1715cf9c87dc011b9c778baa8583': 3992, '54df5c707625950fcec8d3269bd34d3e': 75000,
+ 'dcca5b284c643ed0d8f0881cf51bd3e3': 47812}
+FILES = {k: SIZE[v] for k, v in BLOB.items()}
+FILES['1d47a0694685c53f0f35d5e60a00644f'] = 'assets/site/fg-mark.svg'
+FILES['6e63d04a0e26f420b159a3350f47ea36'] = 'assets/site/full-games-logo.svg'
+
+def raw(name):
+    t = open(C + name + '.dc.html', encoding='utf-8').read()
+    b = t[t.index('<x-dc>') + 6:t.index('</x-dc>')]
+    return re.sub(r'<helmet>.*?</helmet>', '', b, flags=re.S).strip(), t
+
+def clubs():
+    b, t = raw('Clubs')
+    rows = {}
+    for key, var in (('rowA', 'a'), ('rowB', 'b')):
+        arr = t[t.index('var %s = [' % var):]; arr = arr[:arr.index('];')]
+        items = re.findall(r"src: '([^']+)', alt: '([^']+)'", arr)
+        rows[key] = ''.join('<span class="fg-club"><img src="%s" alt="%s"></span>\n' % i for i in items + items)
+    return re.sub(r'<sc-for list="\{\{(\w+)\}\}"[^>]*>.*?</sc-for>', lambda m: rows[m.group(1)], b, flags=re.S)
+
+def header(P):
+    h, _ = raw('Header')
+    h = h.replace('<a href="HeaderMenu.dc.html" style', '<a href="#" id="fgMegaBtn" aria-expanded="false" aria-controls="fgMega" style')
+    h = h.replace('href="MobileMenu.dc.html" aria-label="פתיחת התפריט"', 'href="#" id="fgBurger" aria-label="פתיחת התפריט"')
+    m, _ = raw('HeaderMenu')
+    k = '<div style="max-width: 1320px; margin: -8px auto 0; padding: 0 48px">'
+    mega = m[m.index(k):m.rindex('</div>')]
+    mega = re.sub(r'data-theme="(jimbori|jump|arcade|laser)" href="#"', lambda x: 'data-theme="%s" href="%s#%s"' % (x.group(1), P, x.group(1)), mega)
+    mega = mega.replace(k, '<div id="fgMega" class="fg-mega" hidden>')
+    return h.replace('</header>', mega + '\n</header>')
+
+def mobile(P):
+    m, _ = raw('MobileMenu')
+    m = m.replace('style="width: 390px; height: 844px; display: flex; flex-direction: column; gap: 14px; padding: 16px"', 'id="fgMobile" hidden')
+    assert 'fgMobile' in m
+    m = m.replace('href="Main.dc.html" aria-label="סגירת התפריט"', 'href="#" id="fgClose" aria-label="סגירת התפריט"')
+    m = m.replace('class="fg-page fg-world', 'class="fg-mobile fg-page fg-world')
+    return re.sub(r'<a class="fg-card" href="#"( style="[^"]*"><span class="fg-chip fg-world--(\w+))', lambda x: '<a class="fg-card" href="%s#%s"%s' % (P, x.group(2), x.group(1)), m)
+
+POOL = '''<div class="pool-wrap" id="poolWrap">
+<div class="pool-phys" id="pool" aria-label="בריכת כדורים: אפשר לתפוס כדור ולזרוק אותו"></div>
+<div class="grab-hint" id="grabHint">תפסו כדור וזרקו אותו ↑</div>
+</div>
+'''
+def page(name, out, title, desc, pool=False):
+    P = '' if out == 'index.html' else 'index.html'
+    b, _ = raw(name)
+    b = b.replace('<dc-import name="Header" hint-size="100%,120px"></dc-import>', header(P))
+    b = b.replace('<dc-import name="Clubs" hint-size="100%,600px"></dc-import>', clubs())
+    b = b.replace('<dc-import name="Footer" hint-size="100%,470px"></dc-import>', raw('Footer')[0])
+    assert 'dc-import' not in b
+    scripts = '<script src="js/site.js"></script>'
+    if pool:
+        a = b.index('<section id="jimbori"'); e = b.index('</section>', a)
+        s = b[a:e]
+        old = '<img class="fg-ball" src="/_blob/a560b6e644865ddbb1059b4a22d2dc4f" alt="" style="width: 30%; top: -4%; left: -6%">'
+        assert old in s
+        s = s.replace(old, '<img class="drop-ball" id="dropBall" src="assets/elements/ball-hero.webp" alt="" draggable="false">')
+        s = s.replace('min-height: 760px', 'min-height: 760px; padding-bottom: calc(104px + 24vh)')
+        b = b[:a] + s + POOL + b[e:]
+        scripts = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>\n'
+                   '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>\n'
+                   '<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>\n'
+                   '<script src="js/pool.js"></script>\n' + scripts)
+    b += '\n' + mobile(P)
+    b = b.replace('Main.dc.html', 'index.html').replace('Birthday.dc.html', 'birthday.html')
+    b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
+    html = '''<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<meta name="description" content="%s">
+<link rel="stylesheet" href="css/bundle.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+%s
+%s
+</body>
+</html>
+''' % (title, desc, b, scripts)
+    open(out, 'w', encoding='utf-8').write(html)
+    print(out, len(html), sorted(set(re.findall(r'\[[^\]\n]{3,60}\]', b))))
+
+shutil.copy('design-system/components/bundle.css', 'css/bundle.css')
+extra = '''
+/* ---- live site additions (not part of the canvas) ---- */
+@font-face { font-family:Fredoka; src:url(../fonts/Fredoka-Variable.ttf) format("truetype"); font-weight:300 700; font-display:swap; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#1b1f4b; }
+a { color:#1b1f4b; }
+[hidden] { display:none !important; }
+.fg-mega { max-width:1320px; margin:10px auto 0; }
+.fg-mobile { position:fixed; inset:0; z-index:9000; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:16px; }
+#fgMegaBtn[aria-expanded="true"] { background:var(--lime); }
+#fgMegaBtn[aria-expanded="true"] svg { transform:rotate(180deg); }
+/* Jimbori: the big ball drops into a physics ball pool and scatters it */
+.drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
+.pool-wrap { position:absolute; z-index:30; inset:auto 0 0; height:55vh; pointer-events:none; }
+.pool-phys { position:absolute; inset:0; overflow:visible; pointer-events:none; opacity:0; transition:opacity .2s; }
+.pool-phys.is-ready { opacity:1; }
+.pool-ball { position:absolute; top:0; left:0; border-radius:50%; will-change:transform; cursor:grab; pointer-events:auto; touch-action:none; user-select:none; }
+.pool-ball:active { cursor:grabbing; }
+.pool-ball img { width:100%; height:100%; display:block; pointer-events:none; -webkit-user-drag:none; }
+.pool-ball.depth-1 { filter:brightness(.97); } .pool-ball.depth-2 { filter:saturate(.9) brightness(.9); } .pool-ball.depth-3 { filter:saturate(.8) brightness(.83) blur(.3px); }
+.grab-hint { position:absolute; left:50%; bottom:24vh; z-index:8000; transform:translateX(-50%); padding:8px 16px; border-radius:14px; background:#fff; color:var(--night); border:2px solid var(--night); font-size:14px; font-weight:600; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .3s; }
+.grab-hint.on { opacity:1; }
+@media (max-width:900px) {
+  .fg-nav, .fg-hide-m { display:none !important; }
+  .fg-burger { display:inline-flex !important; }
+  header .fg-btn:not(.fg-burger) { margin-inline-start:auto; }
+  .drop-ball { width:38%; }
+}
+'''
+open('css/site.css', 'w', encoding='utf-8').write(open(C + 'site.css', encoding='utf-8').read() + extra)
+p = open('src/pool.js', encoding='utf-8').read()
+for k, f in (('__B1__', 'ball-orange'), ('__B2__', 'ball-turquoise'), ('__B3__', 'ball-yellow'), ('__B4__', 'ball-indigo')):
+    p = p.replace(k, 'assets/elements/%s.webp' % f)
+open('js/pool.js', 'w', encoding='utf-8').write(p)
+page('Main', 'index.html', 'Full Games · יום מלא בכיף בחולון', "ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת במרכז הסיירים בחולון.", pool=True)
+page('Birthday', 'birthday.html', 'ימי הולדת בחולון · Full Games', 'חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.')

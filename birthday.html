@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ימי הולדת בחולון · Full Games</title>
+<meta name="description" content="חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.">
+<link rel="stylesheet" href="css/bundle.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="fg-page" style="position: relative; overflow: hidden; background: var(--night)">
+
+<div style="position: absolute; inset: 0 0 auto 0; z-index: 20">
+<header class="fg-page" data-theme="home" style="padding: 20px clamp(16px, 4vw, 48px)">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 12px; background: rgba(255,255,255,.86); border: 2px solid var(--night); border-radius: 28px; box-shadow: 0 6px 0 var(--night)">
+<a href="index.html" aria-label="Full Games, לדף הבית" style="display: flex; align-items: center; height: 48px; padding: 0 14px; background: #ffffff; border-radius: 18px">
+<img src="assets/site/fg-mark.svg" alt="Full Games" style="display: block; height: 30px; width: auto">
+</a>
+<nav class="fg-nav" aria-label="תפריט ראשי" style="display: flex; align-items: center; gap: 4px; flex-grow: 1">
+<a href="birthday.html" style="display: flex; align-items: center; gap: 8px">ימי הולדת <span class="fg-tag" style="height: 24px; font-size: 12px; padding: 0 8px">הכי מבוקש</span></a>
+<a href="#" id="fgMegaBtn" aria-expanded="false" aria-controls="fgMega" style="display: flex; align-items: center; gap: 6px">המתחם
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</a>
+<a href="#">מחירון</a>
+<a href="#">כרטיסים</a>
+<a href="#">מידע שימושי</a>
+</nav>
+<span class="fg-status fg-status--open fg-hide-m"><span class="fg-status__dot"></span>פתוח עכשיו <span class="fg-status__sub">· עד <span dir="ltr">19:30</span></span></span>
+<a class="fg-btn fg-btn--sm" href="birthday.html">להזמנה</a>
+<a class="fg-btn fg-btn--sm fg-btn--outline fg-burger" href="#" id="fgBurger" aria-label="פתיחת התפריט" style="padding: 0 12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</a>
+</div>
+<div id="fgMega" class="fg-mega" hidden>
+<div style="display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)); gap: 14px; padding: 16px; background: #ffffff; border: 2px solid var(--night); border-radius: 28px; box-shadow: 0 8px 0 var(--night)">
+<a class="fg-world fg-world--birthday fg-card--lift" data-theme="birthday" href="birthday.html" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 300px; padding: 20px; border: 2px solid var(--night); border-radius: 20px; text-decoration: none">
+<span class="fg-tag" style="align-self: flex-start; margin-bottom: auto">הכי מבוקש</span>
+<span style="font-size: 30px; font-weight: 700; line-height: 1.05">ימי הולדת</span>
+<span style="font-size: 16px">חדר פרטי, הפעלה ופיצות. החל מ-80 ₪ לילד</span>
+<span style="font-size: 16px; font-weight: 600">בדיקת תאריך פנוי ←</span>
+</a>
+<a class="fg-world fg-world--jimbori fg-card--lift" data-theme="jimbori" href="index.html#jimbori" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border: 2px solid var(--night); border-radius: 20px; text-decoration: none">
+<img src="assets/site/ball-turquoise.webp" alt="" style="width: 72px; height: 72px; margin-bottom: auto">
+<span style="font-size: 22px; font-weight: 700; line-height: 1.1">ג'ימבורי</span>
+<span style="font-size: 14px">בריכת כדורים · גילאי 0–6</span>
+</a>
+<a class="fg-world fg-world--jump fg-card--lift" data-theme="jump" href="index.html#jump" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border: 2px solid var(--night); border-radius: 20px; text-decoration: none">
+<img src="assets/site/ball-orange.webp" alt="" style="width: 72px; height: 72px; margin-bottom: auto">
+<span style="font-size: 22px; font-weight: 700; line-height: 1.1">טרמפולינות ונינג'ה</span>
+<span style="font-size: 14px">בור ספוגים · לכל הגילאים</span>
+</a>
+<a class="fg-world fg-world--arcade fg-card--lift" data-theme="arcade" href="index.html#arcade" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border: 2px solid var(--night); border-radius: 20px; text-decoration: none">
+<img src="assets/site/arcade-front.webp" alt="" style="height: 150px; width: auto; align-self: flex-start; margin-bottom: auto">
+<span style="font-size: 22px; font-weight: 700; line-height: 1.1">ארקייד</span>
+<span style="font-size: 14px">לכל הגילאים</span>
+</a>
+<a class="fg-world fg-world--laser fg-card--lift" data-theme="laser" href="index.html#laser" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border: 2px solid var(--night); border-radius: 20px; text-decoration: none">
+<span class="fg-tag fg-tag--plain" style="align-self: flex-start; margin-bottom: auto">בתיאום מראש</span>
+<span style="font-size: 22px; font-weight: 700; line-height: 1.1">לייזר טאג</span>
+<span style="font-size: 14px">גילאי 7–99</span>
+</a>
+</div>
+</div>
+
+</header>
+</div>
+
+<div class="fg-world fg-world--birthday fg-grain" data-theme="birthday">
+
+<section class="fgs" style="position: relative; padding-top: 176px; min-height: 800px">
+<p class="fg-giant fg-giant--fill" aria-hidden="true" style="top: 420px">מזל טוב</p>
+<div class="fgs-in">
+<div class="fgs-copy">
+<span class="fg-tag">הכי מבוקש אצלנו</span>
+<h1>ימי הולדת בחולון</h1>
+<p>היום שלהם. החגיגה שלכם, בלי כאב ראש.</p>
+<div class="fg-row" style="margin-bottom: 24px; gap: 10px">
+<span class="fg-tag fg-tag--plain" style="height: 36px; font-size: 16px; background: #ffffff">החל מ-80 ₪ לילד</span>
+<span class="fg-tag fg-tag--plain" style="height: 36px; font-size: 16px; background: #ffffff">100 ₪ כולל לייזר טאג</span>
+</div>
+<div class="fg-row">
+<a class="fg-btn fg-btn--lg" href="#check-date">בדיקת תאריך פנוי</a>
+<a class="fg-btn fg-btn--lg fg-btn--secondary" href="#">
+<svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg>
+דברו איתנו בוואטסאפ</a>
+</div>
+<div class="fg-row" style="margin-top: 28px; gap: 10px 20px; font-size: 16px; font-weight: 500">
+<span>★ [דירוג חי] בגוגל</span>
+<span aria-hidden="true">·</span>
+<span>חוזרים אליכם מהר</span>
+<span aria-hidden="true">·</span>
+<a class="fg-link" href="#clubs">הטבות לחברי מועדונים ←</a>
+</div>
+</div>
+<div class="fg-stage">
+<img class="fg-bob" src="assets/site/gaimi-birthday.webp" alt="גיימי חוגג יום הולדת עם עוגה ובלונים" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 28px 24px rgba(27,31,75,.28))">
+</div>
+</div>
+</section>
+
+<section class="fgs" style="position: relative; padding-top: 24px; padding-bottom: 72px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0">אתם רק מגיעים.</h2>
+<div class="fg-grid-4">
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 10px">
+<img src="assets/site/ball-orange.webp" alt="" style="width: 44px; height: 44px">
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">חדר פרטי</div>
+<div style="font-size: 16px">רק שלכם, לכל האירוע</div>
+</div>
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 10px">
+<img src="assets/site/ball-yellow.webp" alt="" style="width: 44px; height: 44px">
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">הפעלה</div>
+<div style="font-size: 16px">[לפרט: מי מפעיל וכמה זמן]</div>
+</div>
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 10px">
+<img src="assets/site/ball-turquoise.webp" alt="" style="width: 44px; height: 44px">
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">כל מתחמי המשחק</div>
+<div style="font-size: 16px">[לאמת מה כלול]</div>
+</div>
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 10px">
+<img src="assets/site/ball-indigo.webp" alt="" style="width: 44px; height: 44px">
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">פיצות, חטיפים ושתייה</div>
+<div style="font-size: 16px">בלי להביא כלום מהבית</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="packages" class="fgs" style="position: relative; padding-top: 48px; padding-bottom: 72px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0">בוחרים חבילה</h2>
+<div class="fg-grid-2">
+<div class="fg-card fg-card--lift" style="display: flex; flex-direction: column; gap: 14px; padding: 32px">
+<div style="font-size: 32px; font-weight: 700; line-height: 1.1">קלאסי</div>
+<div style="font-size: 44px; font-weight: 700; line-height: 1"><span dir="ltr">80 ₪</span> <span style="font-size: 18px; font-weight: 500">לילד</span></div>
+<div>חדר פרטי, הפעלה, כל המתחמים, פיצות, חטיפים ושתייה.</div>
+<a class="fg-btn fg-btn--block" href="#check-date" style="margin-top: auto">בדיקת תאריך לחבילה הזו</a>
+</div>
+<div class="fg-card fg-card--lift" data-theme="laser" style="display: flex; flex-direction: column; gap: 14px; padding: 32px; background: var(--night); border-color: var(--night)">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span style="font-size: 32px; font-weight: 700; line-height: 1.1">כולל לייזר טאג</span><span class="fg-tag fg-tag--sun">לגילאי 7 ומעלה</span></div>
+<div style="font-size: 44px; font-weight: 700; line-height: 1"><span dir="ltr">100 ₪</span> <span style="font-size: 18px; font-weight: 500">לילד</span></div>
+<div>כל מה שבקלאסי, ובנוסף משחק לייזר טאג בזירה.</div>
+<a class="fg-btn fg-btn--block fg-btn--secondary" href="#check-date" style="margin-top: auto">בדיקת תאריך לחבילה הזו</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="fgs" style="position: relative; padding-top: 48px; padding-bottom: 72px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0">חדר לכל גודל של חגיגה</h2>
+<div class="fg-grid-3">
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 56px; font-weight: 700; line-height: 1">18 <span style="font-size: 20px; font-weight: 500">מ"ר</span></div>
+<div style="font-size: 20px; font-weight: 600">מ-15 ילדים</div>
+<div class="fg-ph" style="min-height: 150px; margin-top: 10px">[צילום החדר]</div>
+</div>
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 56px; font-weight: 700; line-height: 1">25 <span style="font-size: 20px; font-weight: 500">מ"ר</span></div>
+<div style="font-size: 20px; font-weight: 600">מ-20 ילדים</div>
+<div class="fg-ph" style="min-height: 150px; margin-top: 10px">[צילום החדר]</div>
+</div>
+<div class="fg-card" style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 56px; font-weight: 700; line-height: 1">60 <span style="font-size: 20px; font-weight: 500">מ"ר</span></div>
+<div style="font-size: 20px; font-weight: 600">מ-25 ילדים</div>
+<div class="fg-ph" style="min-height: 150px; margin-top: 10px">[צילום החדר]</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="fgs" style="position: relative; padding-top: 48px; padding-bottom: 72px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0">איך זה נראה?</h2>
+<div class="fg-ph" style="min-height: 180px">[מהלך האירוע: להשלים את השלבים ואת המשך של כל שלב]</div>
+</div>
+</section>
+
+<section class="fgs" style="position: relative; padding-top: 48px; padding-bottom: 72px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
+<h2 style="margin: 0">הורים שכבר חגגו אצלנו</h2>
+<div style="font-size: 22px; font-weight: 600">★ [דירוג] · [מספר] ביקורות בגוגל</div>
+</div>
+<div class="fg-grid-3">
+<div class="fg-ph" style="min-height: 180px">[ביקורת חיה מגוגל]</div>
+<div class="fg-ph" style="min-height: 180px">[ביקורת חיה מגוגל]</div>
+<div class="fg-ph" style="min-height: 180px">[ביקורת חיה מגוגל]</div>
+</div>
+</div>
+</section>
+
+<section id="check-date" class="fgs" style="position: relative; padding-top: 48px; padding-bottom: 120px">
+<div class="fgs-in" style="align-items: start">
+<div class="fgs-copy">
+<h2 style="margin-top: 0">בודקים תאריך פנוי</h2>
+<p>שלושה פרטים, ואנחנו חוזרים אליכם עם תשובה. בלי התחייבות.</p>
+<div style="font-size: 16px; font-weight: 500; margin-bottom: 12px">מעדיפים לדבר?</div>
+<div class="fg-row">
+<a class="fg-btn fg-btn--secondary" href="#">
+<svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg>
+וואטסאפ</a>
+<a class="fg-btn fg-btn--outline" href="#">
+<svg class="fg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3A2.500 2.500 0 0 1 18.500 20 15.500 15.500 0 0 1 4 5.500 2.500 2.500 0 0 1 6.500 3z"></path></svg>
+חייגו</a>
+</div>
+<div style="margin-top: 32px; font-size: 16px; max-width: 36ch">אחרי אישור ההזמנה התאריך נשמר במיוחד בשבילכם, ולכן ביטול אינו מזכה בהחזר.</div>
+</div>
+<form class="fg-card" style="display: flex; flex-direction: column; gap: 18px; padding: 32px; box-shadow: 0 10px 0 var(--night)">
+<div class="fg-hearts" role="img" aria-label="מולאו 2 מתוך 3 שדות החובה" style="align-self: flex-start">
+<svg class="fg-heart fg-heart--on" viewBox="0 0 7 6" aria-hidden="true"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z"></path></svg>
+<svg class="fg-heart fg-heart--on" viewBox="0 0 7 6" aria-hidden="true"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z"></path></svg>
+<svg class="fg-heart" viewBox="0 0 7 6" aria-hidden="true"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z"></path></svg>
+</div>
+<div class="fg-field" style="max-width: none">
+<label class="fg-field__label" for="bd-name">שם מלא</label>
+<input class="fg-input" id="bd-name" type="text" value="דנה לוי">
+</div>
+<div class="fg-field" style="max-width: none">
+<label class="fg-field__label" for="bd-phone">טלפון נייד</label>
+<input class="fg-input" id="bd-phone" type="tel" inputmode="tel" dir="ltr" value="053-387-3891">
+</div>
+<div class="fg-field" style="max-width: none">
+<label class="fg-field__label" for="bd-date">תאריך מבוקש</label>
+<input class="fg-input" id="bd-date" type="date">
+<span class="fg-field__hint">עוד לא סגורים על התאריך? בחרו את המועדף, ונציע חלופות.</span>
+</div>
+<div class="fg-grid-2" style="gap: 16px">
+<div class="fg-field" style="max-width: none">
+<label class="fg-field__label" for="bd-kids">כמה ילדים בערך? <span class="fg-field__opt">(לא חובה)</span></label>
+<select class="fg-input" id="bd-kids"><option>עוד לא יודעים</option><option>עד 15</option><option>15–20</option><option>20–25</option><option>25 ומעלה</option></select>
+</div>
+<div class="fg-field" style="max-width: none">
+<label class="fg-field__label" for="bd-pack">חבילה <span class="fg-field__opt">(לא חובה)</span></label>
+<select class="fg-input" id="bd-pack"><option>עוד לא החלטנו</option><option>קלאסי</option><option>כולל לייזר טאג</option></select>
+</div>
+</div>
+<button class="fg-btn fg-btn--lg fg-btn--block" type="button">בדיקת תאריך פנוי</button>
+<div style="font-size: 14px; text-align: center">בלי התחייבות. חוזרים אליכם בהקדם, בימים א'–ה'.</div>
+</form>
+</div>
+</section>
+
+</div>
+
+<section id="clubs" class="fg-page" data-theme="laser" style="position: relative; background: var(--night); color: var(--cream); padding: 72px 0 80px; display: flex; flex-direction: column; gap: 36px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="fg-tag" style="align-self: flex-start">הטבות וקאשבק</span>
+<h2 style="margin: 0; font-size: clamp(34px, 4.4vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -.01em">חברים במועדון? משתלם לכם יותר.</h2>
+</div>
+<a class="fg-btn fg-btn--secondary" href="#">איך מממשים את ההטבה</a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; font-size: 20px; font-weight: 600; color: var(--lime)">עובדים עם מגוון מועדונים · מחירים מנצחים</div>
+<div class="fg-marq">
+<div class="fg-marq__track">
+<span class="fg-club"><img src="assets/clubs/a1.png" alt="טוב+"></span>
+<span class="fg-club"><img src="assets/clubs/a2.png" alt="מועדון הטבות"></span>
+<span class="fg-club"><img src="assets/clubs/a3.png" alt="MAX"></span>
+<span class="fg-club"><img src="assets/clubs/a4.png" alt="מועדון הטבות"></span>
+<span class="fg-club"><img src="assets/clubs/a5.png" alt="מנוי פיס"></span>
+<span class="fg-club"><img src="assets/clubs/a6.png" alt="שלך"></span>
+<span class="fg-club"><img src="assets/clubs/a7.png" alt="ביחד בשבילך"></span>
+<span class="fg-club"><img src="assets/clubs/a8.png" alt="Cal"></span>
+<span class="fg-club"><img src="assets/clubs/a1.png" alt="טוב+"></span>
+<span class="fg-club"><img src="assets/clubs/a2.png" alt="מועדון הטבות"></span>
+<span class="fg-club"><img src="assets/clubs/a3.png" alt="MAX"></span>
+<span class="fg-club"><img src="assets/clubs/a4.png" alt="מועדון הטבות"></span>
+<span class="fg-club"><img src="assets/clubs/a5.png" alt="מנוי פיס"></span>
+<span class="fg-club"><img src="assets/clubs/a6.png" alt="שלך"></span>
+<span class="fg-club"><img src="assets/clubs/a7.png" alt="ביחד בשבילך"></span>
+<span class="fg-club"><img src="assets/clubs/a8.png" alt="Cal"></span>
+
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; font-size: 20px; font-weight: 600; color: var(--lime)">חברי המועדונים האלה מקבלים קאשבק</div>
+<div class="fg-marq fg-marq--back">
+<div class="fg-marq__track">
+<span class="fg-club"><img src="assets/clubs/b1.png" alt="American Express"></span>
+<span class="fg-club"><img src="assets/clubs/b2.png" alt="Extra Members"></span>
+<span class="fg-club"><img src="assets/clubs/b3.png" alt="ישראכרט"></span>
+<span class="fg-club"><img src="assets/clubs/b9.png" alt="ישראכרט TOP"></span>
+<span class="fg-club"><img src="assets/clubs/b4.png" alt="מועדון נכון"></span>
+<span class="fg-club"><img src="assets/clubs/b5.png" alt="מכבי שפע"></span>
+<span class="fg-club"><img src="assets/clubs/b6.png" alt="LifeStyle"></span>
+<span class="fg-club"><img src="assets/clubs/b7.png" alt="משקארד"></span>
+<span class="fg-club"><img src="assets/clubs/b8.png" alt="אשמורת"></span>
+<span class="fg-club"><img src="assets/clubs/b1.png" alt="American Express"></span>
+<span class="fg-club"><img src="assets/clubs/b2.png" alt="Extra Members"></span>
+<span class="fg-club"><img src="assets/clubs/b3.png" alt="ישראכרט"></span>
+<span class="fg-club"><img src="assets/clubs/b9.png" alt="ישראכרט TOP"></span>
+<span class="fg-club"><img src="assets/clubs/b4.png" alt="מועדון נכון"></span>
+<span class="fg-club"><img src="assets/clubs/b5.png" alt="מכבי שפע"></span>
+<span class="fg-club"><img src="assets/clubs/b6.png" alt="LifeStyle"></span>
+<span class="fg-club"><img src="assets/clubs/b7.png" alt="משקארד"></span>
+<span class="fg-club"><img src="assets/clubs/b8.png" alt="אשמורת"></span>
+
+</div>
+</div>
+</div>
+</section>
+
+<footer class="fg-page fg-foot" data-theme="laser" style="position: relative; background: var(--night); color: var(--cream); padding: 88px clamp(16px, 6vw, 96px) 28px">
+<div aria-hidden="true" style="position: absolute; inset: -34px 0 auto 0; height: 68px; display: flex; justify-content: center; gap: 6px; overflow: hidden">
+<img src="assets/site/ball-orange.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-turquoise.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-yellow.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-indigo.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-orange.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-yellow.webp" alt="" style="width: 68px; height: 68px">
+<img src="assets/site/ball-turquoise.webp" alt="" style="width: 68px; height: 68px">
+</div>
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+<div class="fg-grid-4" style="gap: 32px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+<div style="background: #ffffff; border-radius: 18px; padding: 14px 18px">
+<img src="assets/site/full-games-logo.svg" alt="Full Games" style="display: block; height: 96px; width: auto">
+</div>
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">יום מלא בכיף.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 16px">
+<div style="font-size: 18px; font-weight: 600; color: var(--lime)">איפה אנחנו</div>
+<div>מרכז הסיירים, קומה א'</div>
+<div>המרכבה 40, חולון</div>
+<a href="#">ניווט ב-Waze ←</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 16px">
+<div style="font-size: 18px; font-weight: 600; color: var(--lime)">שעות פעילות</div>
+<div>א'–ה' <span dir="ltr">10:00–19:30</span></div>
+<div>שישי וערבי חג: עד שעתיים לפני כניסת השבת</div>
+<div>שבת וחג: סגור</div>
+<div style="color: var(--ink-muted)">הלייזר טאג נפתח בכל שעה, בתיאום מראש</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 16px">
+<div style="font-size: 18px; font-weight: 600; color: var(--lime)">דברו איתנו</div>
+<a href="#" dir="ltr" style="align-self: flex-start; font-size: 22px; font-weight: 600">053-387-3891</a>
+<div>טלפון ווואטסאפ</div>
+<a href="#" dir="ltr" style="align-self: flex-start">contact@full-games.co.il</a>
+</div>
+</div>
+<nav aria-label="קישורים" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; font-weight: 500; padding-top: 24px; border-top: 2px solid var(--line-soft)">
+<a href="birthday.html">ימי הולדת</a>
+<a href="#">כרטיסים מראש</a>
+<a href="#">מחירון</a>
+<a href="#">מידע שימושי</a>
+<a href="#">שיתופי פעולה</a>
+<a href="#">תקנון</a>
+<a href="#">הצהרת נגישות</a>
+</nav>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 14px; color: var(--ink-muted)">
+<div>חברי מועדוני הטבות נהנים מקאשבק</div>
+<div>© 2026 Full Games. כל הזכויות שמורות.</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="fg-mobile fg-page fg-world fg-world--home fg-grain" data-theme="home" id="fgMobile" hidden>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" aria-label="Full Games, לדף הבית" style="display: flex; align-items: center; height: 48px; padding: 0 14px; background: #ffffff; border: 2px solid var(--night); border-radius: 18px">
+<img src="assets/site/fg-mark.svg" alt="Full Games" style="display: block; height: 26px; width: auto">
+</a>
+<span class="fg-status fg-status--open" style="font-size: 14px"><span class="fg-status__dot"></span>פתוח עכשיו</span>
+<a class="fg-btn fg-btn--sm fg-btn--outline" href="#" id="fgClose" aria-label="סגירת התפריט" style="width: 48px; height: 48px; padding: 0; background: #ffffff">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+
+<a class="fg-world fg-world--birthday" data-theme="birthday" href="birthday.html" style="display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 2px solid var(--night); border-radius: 24px; box-shadow: 0 6px 0 var(--night); text-decoration: none">
+<span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>
+<span style="font-size: 30px; font-weight: 700; line-height: 1.05">ימי הולדת</span>
+<span style="font-size: 16px">החל מ-80 ₪ לילד · בדיקת תאריך פנוי ←</span>
+</a>
+
+<nav aria-label="המתחם" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a class="fg-card" href="index.html#jimbori" style="display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 20px; text-decoration: none"><span class="fg-chip fg-world--jimbori" style="width: 36px; height: 36px"></span><span style="font-weight: 600; line-height: 1.15">ג'ימבורי</span></a>
+<a class="fg-card" href="index.html#jump" style="display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 20px; text-decoration: none"><span class="fg-chip fg-world--jump" style="width: 36px; height: 36px"></span><span style="font-weight: 600; line-height: 1.15">טרמפולינות ונינג'ה</span></a>
+<a class="fg-card" href="index.html#arcade" style="display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 20px; text-decoration: none"><span class="fg-chip fg-world--arcade" style="width: 36px; height: 36px"></span><span style="font-weight: 600; line-height: 1.15">ארקייד</span></a>
+<a class="fg-card" href="index.html#laser" style="display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 20px; text-decoration: none"><span class="fg-chip fg-world--laser" style="width: 36px; height: 36px"></span><span style="font-weight: 600; line-height: 1.15">לייזר טאג</span></a>
+</nav>
+
+<nav aria-label="מידע" style="display: flex; flex-direction: column; background: #ffffff; border: 2px solid var(--night); border-radius: 24px; padding: 4px 16px; font-size: 20px; font-weight: 600">
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; border-bottom: 2px solid var(--line-soft)">כרטיסים מראש <span aria-hidden="true">←</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; border-bottom: 2px solid var(--line-soft)">מחירון <span aria-hidden="true">←</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; border-bottom: 2px solid var(--line-soft)">מידע שימושי <span aria-hidden="true">←</span></a>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none">צור קשר <span aria-hidden="true">←</span></a>
+</nav>
+
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a class="fg-btn fg-btn--secondary" href="#">
+<svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg>
+וואטסאפ</a>
+<a class="fg-btn fg-btn--outline" href="#" style="background: #ffffff">
+<svg class="fg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3A2.500 2.500 0 0 1 18.500 20 15.500 15.500 0 0 1 4 5.500 2.500 2.500 0 0 1 6.500 3z"></path></svg>
+חייגו</a>
+</div>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>
