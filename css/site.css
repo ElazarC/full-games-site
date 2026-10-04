@@ -109,9 +109,19 @@ a { color:#1b1f4b; }
 .fg-mobile { position:fixed; inset:0; z-index:9000; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:16px; }
 #fgMegaBtn[aria-expanded="true"] { background:var(--lime); }
 #fgMegaBtn[aria-expanded="true"] svg { transform:rotate(180deg); }
+/* One continuous sky: fixed layers behind the page cross-fade as you scroll, so no section has a visible colour seam */
+.fg-sky { position:fixed; inset:0; z-index:0; pointer-events:none; }
+.fg-sky i { position:absolute; inset:0; opacity:0; will-change:opacity; }
+.fg-sky i:first-child { opacity:1; }
+.has-sky body > .fg-page:not(.fg-mobile) { position:relative; z-index:1; background:transparent !important; }
+.has-sky .fg-skyed { background:transparent !important; }
+.has-sky .fgs::before { display:none; }
+/* the footer stays solid; the sky sinks into it through a soft fade */
+.has-sky footer.fg-page { position:relative; }
+.has-sky footer.fg-page::before { content:""; position:absolute; inset:auto 0 100% 0; height:120px; background:linear-gradient(to bottom,rgba(27,31,75,0),#1b1f4b); pointer-events:none; }
 /* Jimbori: the big ball drops into a physics ball pool and scatters it */
 .drop-ball { position:absolute; top:-6%; left:-8%; width:34%; height:auto; z-index:31; filter:drop-shadow(0 22px 26px rgba(27,31,75,.28)); will-change:transform; }
-.pool-wrap { position:absolute; z-index:30; inset:auto 0 0; height:55vh; pointer-events:none; }
+.pool-wrap { position:absolute; z-index:30; inset:auto 0 clamp(44px,7vh,80px); height:55vh; pointer-events:none; }
 .pool-phys { position:absolute; inset:0; overflow:visible; pointer-events:none; opacity:0; transition:opacity .2s; }
 .pool-phys.is-ready { opacity:1; }
 .pool-ball { position:absolute; top:0; left:0; border-radius:50%; will-change:transform; cursor:grab; pointer-events:auto; touch-action:none; user-select:none; }
