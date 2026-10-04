@@ -40,7 +40,7 @@ def header(P):
     mega = m[m.index(k):m.rindex('</div>')]
     mega = re.sub(r'data-theme="(jimbori|jump|arcade|laser)" href="#"', lambda x: 'data-theme="%s" href="%s#%s"' % (x.group(1), P, x.group(1)), mega)
     mega = re.sub(r'<img src="/_blob/[0-9a-f]{32}" alt="" style="[^"]*margin-bottom: auto">', '<span style="margin-bottom: auto"></span>', mega)
-    mega = re.sub(r'(<a class="fg-world fg-world--(\w+) fg-card--lift"[^>]*>)', lambda x: x.group(1) + '\n<img class="fg-prop fg-prop--float" src="assets/props/%s.webp" alt="">' % x.group(2), mega)
+    mega = re.sub(r'(<a class="fg-world fg-world--(\w+) fg-card--lift"[^>]*>)', lambda x: x.group(1) + '\n<img class="fg-prop fg-prop--float" src="assets/props/%s.webp" alt="" width="128" height="128">' % x.group(2), mega)
     mega = mega.replace(k, '<div id="fgMega" class="fg-mega" hidden>')
     return h.replace('</header>', mega + '\n</header>')
 
@@ -78,10 +78,10 @@ def page(name, out, title, desc, pool=False):
                    '<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>\n'
                    '<script src="js/pool.js"></script>\n' + scripts)
     b += '\n' + mobile(P)
-    b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="">' % x.group(1), b)
-    b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="">' % x.group(1), b)
+    b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="" width="52" height="52">' % x.group(1), b)
+    b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="" width="72" height="72">' % x.group(1), b)
     b = b.replace('<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="display: flex;', '<a class="fg-world fg-world--birthday" data-theme="birthday" href="Birthday.dc.html" style="position: relative; display: flex;')
-    b = b.replace('<span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>', '<img class="fg-prop fg-prop--float" src="assets/props/birthday.webp" alt="" style="width: 64px; height: 64px; top: 6px"><span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>')
+    b = b.replace('<span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>', '<img class="fg-prop fg-prop--float" src="assets/props/birthday.webp" alt="" width="64" height="64" style="width: 64px; height: 64px; top: 6px"><span class="fg-tag" style="align-self: flex-start; margin-bottom: 8px">הכי מבוקש</span>')
     b = b.replace('Main.dc.html', 'index.html').replace('Birthday.dc.html', 'birthday.html')
     b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
     html = '''<!doctype html>
@@ -100,6 +100,11 @@ def page(name, out, title, desc, pool=False):
 </body>
 </html>
 ''' % (title, desc, b, scripts)
+    import hashlib
+    def ver(m):
+        f = m.group(2)
+        return '%s="%s?v=%s"' % (m.group(1), f, hashlib.md5(open(f, 'rb').read()).hexdigest()[:8])
+    html = re.sub(r'(href|src)="((?:css|js)/[\w.]+)"', ver, html)
     open(out, 'w', encoding='utf-8').write(html)
     print(out, len(html), sorted(set(re.findall(r'\[[^\]\n]{3,60}\]', b))))
 
