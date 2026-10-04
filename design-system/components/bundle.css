@@ -1,0 +1,107 @@
+/* Full Games components. Every colour, size and radius is a token. */
+.fg-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-4); }
+.fg-stack { display:flex; flex-direction:column; gap:var(--space-4); }
+.fg-ico { width:20px; height:20px; flex:none; }
+
+/* Button: the arcade press */
+.fg-btn { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); box-sizing:border-box;
+  height:var(--control-md); padding:0 var(--space-5); border:2px solid var(--night); border-radius:var(--radius-md);
+  font-family:var(--font-sans); font-size:18px; font-weight:600; line-height:1.2; text-decoration:none; white-space:nowrap; cursor:pointer;
+  background:var(--primary); color:var(--night); box-shadow:var(--press-rest);
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out; }
+.fg-btn:hover { transform:translateY(-2px); box-shadow:var(--press-hover); }
+.fg-btn:active { transform:translateY(4px); box-shadow:0 0 0 var(--night); transition-duration:80ms; }
+.fg-btn:focus-visible, .fg-link:focus-visible, .fg-stepper__btn:focus-visible, .fg-input:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.fg-btn--secondary { background:var(--secondary); }
+.fg-btn--outline { background:transparent; color:var(--ink); border:2px solid var(--line); box-shadow:none; }
+.fg-btn--outline:hover { box-shadow:none; }
+.fg-btn--lg { height:var(--control-lg); padding:0 var(--space-6); font-size:20px; }
+.fg-btn--sm { height:var(--control-sm); padding:0 var(--space-btn-sm); font-size:16px; }
+.fg-btn--block { display:flex; width:100%; }
+.fg-btn--float { border-radius:var(--radius-pill); }
+.fg-btn[disabled], .fg-btn[aria-disabled="true"] { background:var(--disabled); color:var(--on-disabled); border-color:var(--disabled); box-shadow:none; transform:none; cursor:not-allowed; }
+.fg-btn--success { background:var(--lime); }
+.fg-link { color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--primary); text-decoration-thickness:2px; text-underline-offset:4px; }
+
+/* Quantity stepper */
+.fg-stepper { display:inline-flex; align-items:center; gap:var(--space-3); }
+.fg-stepper__btn { width:var(--stepper); height:var(--stepper); border-radius:var(--radius-pill); box-sizing:border-box; display:grid; place-items:center;
+  font-family:var(--font-sans); font-size:24px; font-weight:600; line-height:1; cursor:pointer; color:var(--night); }
+.fg-stepper__btn--minus { background:transparent; color:var(--ink); border:2px solid var(--line); }
+.fg-stepper__btn--plus { background:var(--lime); border:2px solid var(--night); box-shadow:var(--press-rest); }
+.fg-stepper__btn--plus:active { transform:translateY(4px); box-shadow:0 0 0 var(--night); }
+.fg-stepper__btn[disabled] { background:var(--disabled); color:var(--on-disabled); border-color:var(--disabled); cursor:not-allowed; }
+.fg-stepper__num { min-width:var(--space-6); text-align:center; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* Open / closed status */
+.fg-status { display:inline-flex; align-items:center; gap:var(--space-2); font-size:16px; font-weight:500; color:var(--ink); }
+.fg-status__dot { width:12px; height:12px; border-radius:var(--radius-pill); border:2px solid var(--line); background:var(--status-closed); flex:none; }
+.fg-status--open .fg-status__dot { background:var(--status-open); animation:fg-pulse 2s ease-in-out infinite; }
+.fg-status--soon .fg-status__dot { background:var(--status-soon); }
+.fg-status__sub { color:var(--ink-muted); font-weight:400; }
+@keyframes fg-pulse { 50% { transform:scale(1.25); } }
+
+/* Tag */
+.fg-tag { display:inline-flex; align-items:center; height:28px; padding:0 var(--space-3); border-radius:var(--radius-sm); box-sizing:border-box;
+  font-size:14px; font-weight:500; line-height:1.3; background:var(--lime); color:var(--night); border:2px solid var(--night); }
+.fg-tag--sun { background:var(--sun); }
+.fg-tag--plain { background:transparent; color:var(--ink); border-color:var(--line); }
+
+/* Ticket card */
+.fg-ticket { display:grid; grid-template-columns:1fr auto; gap:var(--space-3) var(--space-4); align-items:center; box-sizing:border-box;
+  padding:var(--space-5); border:2px solid var(--line); border-radius:var(--radius-lg); background:var(--surface-raised); color:var(--ink); }
+.fg-ticket__head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+.fg-ticket__title { margin:0; font-size:24px; font-weight:600; line-height:1.2; }
+.fg-ticket__desc { margin:0; grid-column:1 / -1; font-size:16px; line-height:1.5; color:var(--ink-muted); }
+.fg-ticket__price { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; direction:ltr; }
+.fg-ticket--selected { background:var(--lime); color:var(--night); border-color:var(--night); }
+.fg-ticket--selected .fg-ticket__desc { color:var(--night); }
+.fg-ticket--selected .fg-stepper__btn--minus { color:var(--night); border-color:var(--night); }
+.fg-ticket--selected .fg-stepper__btn--plus { background:var(--coral); }
+.fg-ticket--selected .fg-tag { background:var(--cream); }
+.fg-ticket__check { width:24px; height:24px; border-radius:var(--radius-pill); background:var(--night); color:var(--lime); display:grid; place-items:center; font-size:14px; font-weight:700; }
+
+/* Hearts progress: Gaimi's energy meter */
+.fg-hearts { display:inline-flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-3); border-radius:var(--radius-sm); background:var(--night); border:2px solid var(--sky); }
+.fg-heart { width:21px; height:18px; fill:var(--ink-muted); shape-rendering:crispEdges; }
+.fg-heart--on { fill:var(--coral); }
+.fg-steps { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); margin:var(--space-2) 0 0; padding:0; list-style:none; font-size:14px; color:var(--ink-muted); }
+.fg-steps [aria-current="step"] { color:var(--ink); font-weight:600; }
+
+/* Form field */
+.fg-field { display:flex; flex-direction:column; gap:var(--space-2); max-width:420px; }
+.fg-field__label { font-size:16px; font-weight:500; color:var(--ink); }
+.fg-field__opt { color:var(--ink-muted); font-weight:400; }
+.fg-input { height:var(--control-md); padding:0 var(--space-4); border:2px solid var(--line); border-radius:var(--radius-md); box-sizing:border-box;
+  background:var(--surface-raised); color:var(--ink); font-family:var(--font-sans); font-size:18px; }
+.fg-input::placeholder { color:var(--ink-muted); }
+.fg-field__hint { font-size:14px; line-height:1.4; color:var(--ink-muted); }
+.fg-field--error .fg-input { border-color:var(--coral); border-width:3px; }
+.fg-field__error { display:flex; align-items:center; gap:var(--space-2); font-size:14px; font-weight:500; color:var(--ink); }
+.fg-field__error::before { content:"!"; width:18px; height:18px; border-radius:var(--radius-pill); background:var(--coral); color:var(--night); display:grid; place-items:center; font-weight:700; flex:none; }
+
+/* Sticky summary bar */
+.fg-summary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); box-sizing:border-box;
+  padding:var(--space-3) var(--space-4); border-radius:var(--radius-lg); background:var(--night); color:var(--cream); border:2px solid var(--line-soft); box-shadow:var(--lift); }
+.fg-summary__text { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-btn, .fg-stepper__btn { transition:none; }
+  .fg-btn:hover, .fg-btn:active, .fg-stepper__btn--plus:active { transform:none; }
+  .fg-status--open .fg-status__dot { animation:none; }
+}
+
+/* Worlds: the sky behind every section. Put data-theme="<world>" on the same element so tokens follow. */
+.fg-world { position:relative; isolation:isolate; overflow:hidden; color:var(--ink); background:var(--surface); }
+.fg-world--home { background:var(--glow-home-1),var(--glow-home-2),var(--glow-home-3),var(--world-home); }
+.fg-world--birthday { background:var(--glow-birthday-1),var(--glow-birthday-2),var(--world-birthday); }
+.fg-world--jimbori { background:var(--glow-jimbori-1),var(--glow-jimbori-2),var(--glow-jimbori-3),var(--world-jimbori); }
+.fg-world--jump { background:var(--glow-jump-1),var(--glow-jump-2),var(--world-jump); }
+.fg-world--arcade { background:var(--glow-arcade-1),var(--glow-arcade-2),var(--glow-arcade-3),var(--world-arcade); }
+.fg-world--laser { background:var(--glow-laser-1),var(--glow-laser-2),var(--world-laser); }
+.fg-grain::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.22; mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.fg-giant { position:absolute; inset-inline:0; top:50%; z-index:-1; margin:0; transform:translateY(-50%); text-align:center; white-space:nowrap; pointer-events:none;
+  font-family:var(--font-sans); font-weight:700; line-height:.8; color:transparent; -webkit-text-stroke:2px var(--line-soft); }
+.fg-giant--fill { color:rgba(255,255,255,.34); -webkit-text-stroke-width:0; }
+.fg-btn--glass { background:rgba(255,255,255,.55); }

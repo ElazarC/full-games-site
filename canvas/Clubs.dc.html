@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מועדונים והטבות</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/fullgames/components/bundle.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section id="clubs" class="fg-page" data-theme="laser" style="position: relative; background: var(--night); color: var(--cream); padding: 72px 0 80px; display: flex; flex-direction: column; gap: 36px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="fg-tag" style="align-self: flex-start">הטבות וקאשבק</span>
+<h2 style="margin: 0; font-size: clamp(34px, 4.4vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -.01em">חברים במועדון? משתלם לכם יותר.</h2>
+</div>
+<a class="fg-btn fg-btn--secondary" href="#">איך מממשים את ההטבה</a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; font-size: 20px; font-weight: 600; color: var(--lime)">עובדים עם מגוון מועדונים · מחירים מנצחים</div>
+<div class="fg-marq">
+<div class="fg-marq__track">
+<sc-for list="{{rowA}}" as="c" hint-placeholder-count="8">
+<span class="fg-club"><img src="{{c.src}}" alt="{{c.alt}}"></span>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 6vw, 96px); box-sizing: content-box; font-size: 20px; font-weight: 600; color: var(--lime)">חברי המועדונים האלה מקבלים קאשבק</div>
+<div class="fg-marq fg-marq--back">
+<div class="fg-marq__track">
+<sc-for list="{{rowB}}" as="c" hint-placeholder-count="9">
+<span class="fg-club"><img src="{{c.src}}" alt="{{c.alt}}"></span>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":600}}'>
+class Component extends DCLogic {
+renderVals() {
+var a = [
+{ src: '/_blob/1fe51cb5a75af780f81d93dc80dd1672', alt: 'טוב+' },
+{ src: '/_blob/50aac7f042628e856a5152236249ed16', alt: 'מועדון הטבות' },
+{ src: '/_blob/d3b711c6f0d5b78b0ed04d4c025457fc', alt: 'MAX' },
+{ src: '/_blob/b0f2792c5c75369666c3002c35af0f35', alt: 'מועדון הטבות' },
+{ src: '/_blob/d89f9aafe3eea90c5be24bb504a342b1', alt: 'מנוי פיס' },
+{ src: '/_blob/29292301e977039b8335310557bd9cae', alt: 'שלך' },
+{ src: '/_blob/f93ff72e72b26ef8ac56a08fb45d8403', alt: 'ביחד בשבילך' },
+{ src: '/_blob/95a634e6b4c2022719e1b9ba853d6bf0', alt: 'Cal' }
+];
+var b = [
+{ src: '/_blob/6ca90d8aa566bead0696c98525834e48', alt: 'American Express' },
+{ src: '/_blob/52ff1345553a8754c1ed24389fb07029', alt: 'Extra Members' },
+{ src: '/_blob/faaff664d3b9a3fa843a76a92534f540', alt: 'ישראכרט' },
+{ src: '/_blob/334b1715cf9c87dc011b9c778baa8583', alt: 'ישראכרט TOP' },
+{ src: '/_blob/5bb052c7124555b6827873d18371b423', alt: 'מועדון נכון' },
+{ src: '/_blob/9ef270e5090f275bd90b1de49e1c6759', alt: 'מכבי שפע' },
+{ src: '/_blob/39c471d2a7dd8fbc4b3c3c9c7243957e', alt: 'LifeStyle' },
+{ src: '/_blob/bd93bd63a070b4c460dd8594a220d893', alt: 'משקארד' },
+{ src: '/_blob/e9058bf5a3f2d0eca69ede7aca444ccf', alt: 'אשמורת' }
+];
+return { rowA: a.concat(a), rowB: b.concat(b) };
+}
+}
+</script>
+</body>
+</html>

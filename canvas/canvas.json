@@ -1,0 +1,21 @@
+{
+ "v": 3,
+ "createdOnFiles": {"v": 1, "at": "2026-10-04T19:20:00Z"},
+ "title": "Full Games Website",
+ "launch": {"view": "canvas"},
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 6700, "title": "דף הבית", "expand": "fill"},
+  "Birthday.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 5600, "title": "ימי הולדת", "expand": "fill"},
+  "Header.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 120, "title": "הדר"},
+  "HeaderMenu.dc.html": {"x": 3040, "y": 240, "w": 1440, "h": 520, "title": "תפריט פתוח · דסקטופ"},
+  "Footer.dc.html": {"x": 3040, "y": 880, "w": 1440, "h": 470, "title": "פוטר"},
+  "MobileMenu.dc.html": {"x": 3040, "y": 1470, "w": 390, "h": 844, "title": "תפריט מובייל"},
+  "Clubs.dc.html": {"x": 3040, "y": 2434, "w": 1440, "h": 600, "title": "מועדונים והטבות"}
+ },
+ "order": ["Main.dc.html", "Birthday.dc.html", "Header.dc.html", "HeaderMenu.dc.html", "Footer.dc.html", "MobileMenu.dc.html", "Clubs.dc.html"],
+ "notes": {},
+ "designSystems": [
+  {"title": "Full Games", "namespace": "fullgames", "artifact": "https://claude.ai/artifact/SpgoAY6ybEPnAhUMQmeFTg", "version": "1791139969-27d8", "copiedAt": "2026-10-04T19:20:00Z"}
+ ]
+}

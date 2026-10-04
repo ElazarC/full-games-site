@@ -1,0 +1,179 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-04T18:08:12Z"
+ },
+ "title": "Full Games",
+ "namespace": "FullGames",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Gaimi",
+  "Elements"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "full-games-logo.svg",
+    "fg-mark.svg",
+    "jumpers.svg"
+   ],
+   "files": {
+    "full-games-logo.svg": {
+     "name": "full-games-logo.svg",
+     "blob": "86934a205f387a656603e4709f3850e5",
+     "size": 184060,
+     "type": "image/svg+xml"
+    },
+    "fg-mark.svg": {
+     "name": "fg-mark.svg",
+     "blob": "4fec1363058d9acc6277b2ce9b04d40f",
+     "size": 184061,
+     "type": "image/svg+xml"
+    },
+    "jumpers.svg": {
+     "name": "jumpers.svg",
+     "blob": "4eca26a850d5c84831e8712dab85ae9f",
+     "size": 184061,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Gaimi": {
+   "name": "Gaimi",
+   "tile": "l",
+   "order": [
+    "gaimi-jump.png",
+    "gaimi-turnaround.png",
+    "gaimi-jump-cutout.webp",
+    "gaimi-birthday.webp",
+    "gaimi-laser.webp"
+   ],
+   "files": {
+    "gaimi-jump.png": {
+     "name": "gaimi-jump.png",
+     "blob": "114ea1eab8a24145cc6937c068abdce3",
+     "size": 1251678,
+     "type": "image/png"
+    },
+    "gaimi-turnaround.png": {
+     "name": "gaimi-turnaround.png",
+     "blob": "79880ec7bf4e0deb42cdd6c1f575e85c",
+     "size": 1082445,
+     "type": "image/png"
+    },
+    "gaimi-jump-cutout.webp": {
+     "name": "gaimi-jump-cutout.webp",
+     "blob": "bc18c0810fb8682175e2f0ad84cc6e15",
+     "size": 61068,
+     "type": "image/webp"
+    },
+    "gaimi-birthday.webp": {
+     "name": "gaimi-birthday.webp",
+     "blob": "a659af5792baea32ba86a4305068db18",
+     "size": 75000,
+     "type": "image/webp"
+    },
+    "gaimi-laser.webp": {
+     "name": "gaimi-laser.webp",
+     "blob": "907bb1fa00d5371dfb7f5d0e281df672",
+     "size": 47812,
+     "type": "image/webp"
+    }
+   }
+  },
+  "Elements": {
+   "name": "Elements",
+   "tile": "m",
+   "order": [
+    "arcade-front-cutout.webp",
+    "arcade-front.jpg",
+    "arcade-right.jpg",
+    "arcade-left.jpg",
+    "arcade-back.jpg",
+    "ball-orange.webp",
+    "ball-yellow.webp",
+    "ball-indigo.webp",
+    "ball-turquoise.webp",
+    "ball-pit.jpg"
+   ],
+   "files": {
+    "arcade-front-cutout.webp": {
+     "name": "arcade-front-cutout.webp",
+     "blob": "a96bde85fbe7861736f1b6c224afb24f",
+     "size": 49232,
+     "type": "image/webp"
+    },
+    "arcade-front.jpg": {
+     "name": "arcade-front.jpg",
+     "blob": "c63564a12eff32fa63557d08f9a48869",
+     "size": 212436,
+     "type": "image/jpeg"
+    },
+    "arcade-right.jpg": {
+     "name": "arcade-right.jpg",
+     "blob": "3dbaafbfcfc9b02a3566ad7e3ab0c6c7",
+     "size": 184856,
+     "type": "image/jpeg"
+    },
+    "arcade-left.jpg": {
+     "name": "arcade-left.jpg",
+     "blob": "52ea5b2f692108bf7a244b784537a077",
+     "size": 201294,
+     "type": "image/jpeg"
+    },
+    "arcade-back.jpg": {
+     "name": "arcade-back.jpg",
+     "blob": "7ea56c517ba3560c7bab1413156f4198",
+     "size": 155344,
+     "type": "image/jpeg"
+    },
+    "ball-orange.webp": {
+     "name": "ball-orange.webp",
+     "blob": "c959993cda7761ac6075d04a47645cb3",
+     "size": 11164,
+     "type": "image/webp"
+    },
+    "ball-yellow.webp": {
+     "name": "ball-yellow.webp",
+     "blob": "99953b929eb7f700a7d3d2d74afe92c3",
+     "size": 9228,
+     "type": "image/webp"
+    },
+    "ball-indigo.webp": {
+     "name": "ball-indigo.webp",
+     "blob": "5da4dd375d666267c5d85a78ff539fb4",
+     "size": 9768,
+     "type": "image/webp"
+    },
+    "ball-turquoise.webp": {
+     "name": "ball-turquoise.webp",
+     "blob": "645e996ea173657fd5afc7af57436a6b",
+     "size": 9270,
+     "type": "image/webp"
+    },
+    "ball-pit.jpg": {
+     "name": "ball-pit.jpg",
+     "blob": "06c879ed3a3943808b55ff5792e13606",
+     "size": 841535,
+     "type": "image/jpeg"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Elazar",
+  "at": "2026-10-04T20:19:21Z",
+  "via": "Claude",
+  "note": "Two new Gaimi poses added: birthday (cake and balloons) and laser tag."
+ }
+}
