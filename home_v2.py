@@ -42,9 +42,8 @@ def hero():
 %s
 </div>
 </div>
-%s
 </section>''' % (img(V + 'gaimi-kick.webp', 'גיימי, הקמע של פול גיימס, בועט בכדור', 'v2-kicker', lazy=False).replace('<img', '<img id="v2Kicker"'),
-                 anchor('foot', 'left: 9%; top: 84%'), anchor('rest', 'left: clamp(28px, 7vw, 120px); bottom: 64px'))
+                 anchor('foot', 'left: 13%; top: 79%'))
 
 
 # ------------------------------------------------------------------ 02 quick selector
@@ -87,8 +86,7 @@ def pick():
 <div class="v2-tabs" role="tablist" aria-label="בחירת עולם">%s</div>
 %s
 </div>
-%s
-</section>''' % (tabs, panels, anchor('pick', 'left: clamp(6px, 2.4vw, 44px); top: 50%'))
+</section>''' % (tabs, panels)
 
 
 # ------------------------------------------------------------------ 03 benefits (commercial tier 1)
@@ -116,7 +114,7 @@ def benefits():
 <div>
 <span class="fg-tag">הטבות, קאשבק וקופונים</span>
 <h2>יש לכם מועדון? כנראה שמגיע לכם לשלם פחות.</h2>
-<p>עובדים עם מגוון מועדוני צרכנות וכרטיסי אשראי. מצאו את שלכם, ותדעו מה מגיע לכם לפני שאתם קונים.</p>
+<p>עובדים עם מגוון מועדוני צרכנות וכרטיסי אשראי. מצאו את שלכם כאן, ואת ההטבה עצמה תמצאו אצל המועדון.</p>
 </div>
 %s
 </div>
@@ -136,11 +134,15 @@ def benefits():
 <div class="v2-benefit" id="v2Benefit" aria-live="polite" hidden>
 <div class="v2-benefit__text">
 <h3 id="v2BenefitTitle"></h3>
-<p id="v2BenefitKind"></p>
-<p class="v2-benefit__terms">[איך מממשים: להשלים מהלקוח לכל מועדון]</p>
+<p>ההטבה נמצאת אצל המועדון, והוא שקובע את גובהה ואת המלאי.</p>
+<ol class="v2-benefit__steps">
+<li>נכנסים לאתר או לאפליקציה של המועדון.</li>
+<li>מחפשים שם "פול גיימס".</li>
+<li>מממשים את ההטבה אצל המועדון, כל עוד נותרה במלאי.</li>
+</ol>
 </div>
 <div class="fg-row">
-<a class="fg-btn" href="tickets.html" data-cta="benefits">ממשיכים לכרטיסים</a>
+<a class="fg-btn" href="tickets.html" data-cta="benefits">אין לי הטבה, לכרטיסים</a>
 <a class="fg-btn fg-btn--secondary" href="birthday.html" data-cta="benefits">לתכנון יום הולדת</a>
 </div>
 </div>
@@ -149,9 +151,7 @@ def benefits():
 <a class="fg-link" href="#" data-cta="benefits" style="color: var(--cream)">יש שאלה על הטבה? וואטסאפ ←</a>
 </div>
 </div>
-%s
-</section>''' % (img(V + 'gaimi-point.webp', 'גיימי מצביע על חיפוש המועדונים', 'v2-benefits__gaimi'), tiles,
-                 anchor('benefits', 'left: clamp(6px, 2.4vw, 44px); top: 55%'))
+</section>''' % (img(V + 'gaimi-point.webp', 'גיימי מצביע על חיפוש המועדונים', 'v2-benefits__gaimi'), tiles)
 
 
 # ------------------------------------------------------------------ 04 the journey
@@ -194,21 +194,13 @@ def jump():
 </div>
 </div>
 <div class="v2-tramp" id="v2Tramp" aria-hidden="true">
-<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
-<ellipse id="v2TrampShadow" cx="200" cy="196" rx="150" ry="12" fill="rgba(27,31,75,.16)"/>
-<g stroke="#1b1f4b" stroke-width="5" stroke-linecap="round">
-<path d="M52 92 L40 190 M348 92 L360 190" stroke="#ffd23f" stroke-width="12"/>
-<path d="M52 92 L40 190 M348 92 L360 190" fill="none" stroke-width="2.5" opacity=".9"/>
-</g>
-<g id="v2Springs" stroke="#ff4f5e" stroke-width="3" stroke-linecap="round" fill="none"></g>
-<path id="v2NetFill" d="" fill="#1b1f4b" opacity=".9"/>
-<path id="v2NetMesh" d="" fill="none" stroke="#5cc8f5" stroke-width="1.6" opacity=".55"/>
-<path id="v2Net" d="" fill="none" stroke="#1b1f4b" stroke-width="6" stroke-linecap="round"/>
-<g stroke="#1b1f4b" stroke-width="3">
-<rect x="14" y="60" width="70" height="36" rx="18" fill="#e6f866"/>
-<rect x="316" y="60" width="70" height="36" rx="18" fill="#e6f866"/>
-</g>
+<svg class="v2-tramp__frame" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
+<ellipse id="v2TrampShadow" cx="200" cy="200" rx="150" ry="12" fill="rgba(27,31,75,.16)"/>
+<path d="M52 92 L38 196 M348 92 L362 196" stroke="#1b1f4b" stroke-width="15" stroke-linecap="round"/>
+<path d="M52 92 L38 196 M348 92 L362 196" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/>
 </svg>
+<canvas class="v2-tramp__mesh" id="v2Mesh"></canvas>
+<i class="v2-pad v2-pad--a"></i><i class="v2-pad v2-pad--b"></i>
 <img class="v2-cube v2-cube--a" src="%scube-coral.webp" alt="" width="420" height="420" loading="lazy">
 <img class="v2-cube v2-cube--b" src="%scube-sky.webp" alt="" width="420" height="420" loading="lazy">
 </div>
@@ -218,10 +210,16 @@ def jump():
 
 def arcade():
     return '''
-<section id="arcade" class="fg-world fg-world--arcade fg-grain fgs v2-arcade" data-theme="arcade">
+<section id="arcade" class="fg-world fg-world--arcade fg-grain v2-arcade" data-theme="arcade">
+<div class="v2-arc" id="v2Arc">
 <p class="fg-giant" aria-hidden="true">ARCADE</p>
-<div class="fgs-in">
-<div class="fgs-copy">
+<div class="v2-arc__view" id="v2ArcView" data-src="js/v2/arcade.js" data-model="assets/v2/full-games-arcade.glb" role="img" aria-label="מכונת ארקייד תלת-ממדית">
+<div class="v2-cab" id="v2Cab">
+<img src="assets/site/arcade-front.webp" alt="" width="503" height="900" loading="lazy" decoding="async">
+<div class="v2-screen" id="v2Screen" aria-hidden="true"><i class="v2-screen__ball"></i><i class="v2-screen__pad"></i><b class="v2-screen__start">START</b></div>
+</div>
+</div>
+<div class="v2-arc__copy fgs-copy" id="v2ArcCopy">
 <span class="fg-tag fg-tag--plain">לכל הגילאים</span>
 <h2>לוחצים START. מתחילים.</h2>
 <p>מכונות שנדלקות, ניקוד שעולה ותחרות ידידותית בין אחים, חברים וגם ההורים.</p>
@@ -229,17 +227,7 @@ def arcade():
 <a class="fg-btn fg-btn--secondary" href="arcade.html" data-cta="journey">לכל המשחקים</a>
 </div>
 </div>
-<div class="v2-arcade__stage">
-<div class="v2-cab" id="v2Cab">
-<img src="assets/site/arcade-front.webp" alt="מכונת ארקייד" width="503" height="900" loading="lazy" decoding="async">
-<div class="v2-screen" id="v2Screen" aria-hidden="true">
-<i class="v2-screen__ball"></i>
-<i class="v2-screen__pad"></i>
-<b class="v2-screen__start">START</b>
-</div>
-</div>
 %s
-</div>
 </div>
 </section>''' % img(V + 'gaimi-reaction.webp', '', 'v2-arcade__gaimi')
 
@@ -390,4 +378,4 @@ def finale():
 
 def body():
     return ('<div class="v2-ball" id="v2Ball" aria-hidden="true"><img src="assets/elements/ball-hero.webp" alt="" width="160" height="160"></div>\n'
-            + hero() + pick() + benefits() + jimbori() + jump() + arcade() + laser() + quiet() + boss() + real() + finale())
+            + hero() + pick() + benefits() + jimbori() + jump() + arcade() + laser() + boss() + real() + finale())

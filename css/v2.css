@@ -72,21 +72,15 @@
 .v2-benefit[hidden] { display:none; }
 .v2-benefit h3 { font-size:28px; font-weight:700; line-height:1.1; }
 .v2-benefit p { margin:4px 0 0; font-size:18px; }
-.v2-benefit__terms { font-size:15px !important; opacity:.75; }
 .v2-benefits__foot { gap:16px 24px; }
 
 /* ---------- 04 the journey ---------- */
 .v2-jimbori { padding-bottom:calc(104px + 26vh + clamp(44px,7vh,80px)); min-height:820px; }
 .v2-jimbori__stage { min-height:0; aspect-ratio:auto; }
 .v2-jump { min-height:860px; padding-top:150px; }
-.v2-tramp { position:relative; width:100%; max-width:600px; margin:120px auto 0; }
-.v2-tramp svg { display:block; width:100%; height:auto; overflow:visible; }
 .v2-cube { position:absolute; width:22%; height:auto; filter:drop-shadow(0 10px 10px rgba(27,31,75,.25)); animation:fg-float 7s ease-in-out infinite; }
 .v2-cube--a { right:-6%; bottom:-6%; transform:rotate(-8deg); }
 .v2-cube--b { left:-4%; bottom:-10%; width:17%; animation-delay:-3s; }
-.v2-arcade { min-height:880px; }
-.v2-arcade__stage { position:relative; display:grid; place-items:center; min-height:560px; }
-.v2-cab { position:relative; width:min(300px,62%); aspect-ratio:503/900; transform-origin:52% 41.6%; will-change:transform; filter:drop-shadow(0 0 46px rgba(255,79,94,.45)); }
 .v2-cab > img { display:block; width:100%; height:100%; }
 .v2-screen { position:absolute; left:28.2%; top:28.6%; width:48.2%; height:26.2%; border-radius:9% / 8%; overflow:hidden; transform:perspective(600px) rotateY(-7deg) skewY(-1.2deg); background:#0b0f2a; opacity:0; transition:opacity 160ms; }
 .v2-screen.on { opacity:1; background:radial-gradient(120% 90% at 50% 40%,#3a2ea0 0%,#1b1f4b 70%); box-shadow:inset 0 0 22px rgba(92,200,245,.55); }
@@ -100,8 +94,6 @@
 @keyframes v2-px-x { from { left:8%; } to { left:80%; } }
 @keyframes v2-px-y { from { top:28%; } to { top:72%; } }
 @keyframes v2-blink { 50% { opacity:0; } }
-.v2-arcade__gaimi { position:absolute; right:-2%; bottom:0; width:34%; height:auto; opacity:0; transform:translateY(18px) scale(.9); transition:opacity 300ms, transform 420ms cubic-bezier(.3,1.5,.5,1); filter:drop-shadow(0 0 24px rgba(92,200,245,.4)); }
-.v2-arcade.is-on .v2-arcade__gaimi { opacity:1; transform:none; }
 .v2-laser { min-height:860px; }
 .v2-beam { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; overflow:visible; opacity:0; }
 .v2-beam.on { opacity:1; }
@@ -116,17 +108,6 @@
 .v2-target.hit i:nth-child(1) { animation:v2-ring 900ms ease-out 2; }
 .v2-target.hit i:nth-child(3) { animation:v2-pop 300ms cubic-bezier(.3,1.6,.5,1); box-shadow:0 0 26px #e6f866; }
 @keyframes v2-ring { from { transform:scale(.6); opacity:1; } to { transform:scale(1.7); opacity:0; } }
-
-/* ---------- 05 the quiet moment: almost no motion, a lot of air ---------- */
-.v2-quiet { position:relative; background:#fff8e8; color:#1b1f4b; padding:clamp(96px,14vw,180px) clamp(16px,6vw,96px); }
-.v2-quiet h2 { margin:0 0 20px; font-size:clamp(44px,7vw,104px); font-weight:700; line-height:.98; letter-spacing:-.01em; }
-.v2-facts { margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 48px; }
-.v2-fact { display:flex; flex-direction:column; gap:6px; padding-top:16px; border-top:2px solid #1b1f4b; }
-.v2-fact dt { font-size:15px; font-weight:600; letter-spacing:.02em; color:#56587a; }
-.v2-fact dd { margin:0; font-size:26px; font-weight:600; line-height:1.15; }
-.v2-fact small { font-size:16px; line-height:1.45; }
-.v2-fact .fg-status { margin-top:6px; }
-.v2-todo { font-size:17px; font-weight:400; opacity:.7; }
 
 /* ---------- 06 birthday, the boss level ---------- */
 .v2-boss { min-height:900px; }
@@ -201,13 +182,8 @@
   .v2-clubs { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   .v2-club__name { font-size:13px; }
   .v2-jimbori { min-height:0; }
-  .v2-jump, .v2-arcade, .v2-laser, .v2-boss, .v2-finale { min-height:0; }
+  .v2-jump, .v2-laser, .v2-boss, .v2-finale { min-height:0; }
   .v2-jump { padding-top:112px; }
-  .v2-tramp { max-width:340px; margin-top:150px; }
-  .v2-arcade__stage { min-height:420px; }
-  .v2-cab { width:min(220px,58%); }
-  .v2-facts { grid-template-columns:minmax(0,1fr); gap:22px; }
-  .v2-fact dd { font-size:22px; }
   .v2-boss__list { grid-template-columns:minmax(0,1fr); }
   .v2-when__row { grid-template-columns:minmax(0,1fr); }
   .v2-boss__stage, .v2-finale__stage { max-width:300px; }
@@ -226,6 +202,50 @@
   .v2-boss.is-in .v2-confetti i { animation:none; opacity:.9; top:var(--sy,10%); }
   .v2-tab, .v2-tab img, .v2-club, .v2-arcade__gaimi { transition:none; }
   .v2-screen.on .v2-screen__ball { left:44%; top:50%; }
+}
+
+/* ---------- trampoline: a frame in SVG and HTML, the bed is a spring mesh on canvas (js/v2/tramp.js) ---------- */
+.v2-tramp { position:relative; width:100%; max-width:600px; aspect-ratio:400/220; margin:120px auto 60px; }
+.v2-tramp__frame { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:visible; }
+.v2-tramp__mesh { position:absolute; left:15%; width:70%; top:calc(35.45% - 26px); height:250px; touch-action:pan-y; cursor:grab; }
+.v2-pad { position:absolute; top:calc(35.45% - 5%); width:17.5%; height:10%; min-height:26px; border-radius:999px; background:#e6f866; border:3px solid #1b1f4b; box-shadow:0 4px 0 #1b1f4b; }
+.v2-pad--a { left:3.5%; } .v2-pad--b { right:3.5%; }
+
+/* ---------- arcade: a pinned 3D scene. Scroll moves the camera into the screen; the screen opens onto the laser world ---------- */
+.v2-arcade { height:340vh; padding:0; }
+.v2-arc { position:absolute; top:0; left:0; right:0; height:100vh; height:100svh; overflow:hidden; }
+.v2-arc.is-pinned { position:fixed; }
+.v2-arc.is-after { top:auto; bottom:0; }
+.v2-arc .fg-giant { font-size:clamp(140px,28vw,400px); }
+.v2-arc__view { position:absolute; inset:0; --centre:0; transform:translate3d(calc((1 - var(--centre)) * -21vw),0,0); will-change:transform,opacity; }
+.v2-arc__canvas { display:block; width:100%; height:100%; }
+.v2-arc__view.is-3d .v2-cab { display:none; }
+.v2-cab { position:absolute; left:50%; top:50%; height:min(78vh,720px); aspect-ratio:503/900; margin:calc(min(78vh,720px) / -2) 0 0 calc(min(78vh,720px) * 503 / 900 / -2); transform-origin:52% 41.6%; will-change:transform; filter:drop-shadow(0 0 46px rgba(255,79,94,.45)); }
+.v2-arc__copy { position:absolute; z-index:3; top:50%; right:clamp(16px,6vw,96px); width:min(46%,560px); margin-top:-170px; will-change:transform,opacity; }
+.v2-arc__copy h2 { margin:18px 0 14px; font-weight:700; line-height:.98; letter-spacing:-.01em; font-size:clamp(40px,5.6vw,80px); text-wrap:balance; }
+.v2-arc__copy > p { margin:0 0 28px; max-width:32ch; font-size:clamp(18px,1.6vw,22px); line-height:1.55; }
+.v2-arcade__gaimi { position:absolute; z-index:2; left:clamp(8px,30vw,480px); bottom:6vh; width:clamp(110px,13vw,200px); height:auto; --hide:0; opacity:0; transform:translateY(18px) scale(.9); transition:opacity 300ms, transform 420ms cubic-bezier(.3,1.5,.5,1); filter:drop-shadow(0 0 24px rgba(92,200,245,.4)); pointer-events:none; }
+.v2-arcade.is-on .v2-arcade__gaimi { opacity:calc(1 - var(--hide)); transform:none; }
+/* reduced motion: the arcade is an ordinary section, nothing is pinned and the camera does not move */
+.v2-arcade--static { height:auto; min-height:760px; }
+.v2-arcade--static .v2-arc { position:relative; height:760px; }
+.v2-arcade--static .v2-arc__view { transform:translate3d(-21vw,0,0); opacity:1 !important; }
+
+.v2-benefit__steps { margin:10px 0 0; padding:0 20px 0 0; display:flex; flex-direction:column; gap:4px; font-size:17px; }
+.v2-benefit__text p { max-width:56ch; }
+
+@media (max-width:900px) {
+  .v2-tramp { max-width:340px; margin:150px auto 70px; }
+  .v2-tramp__mesh { height:215px; }
+  .v2-arcade { height:300vh; }
+  .v2-arc__view { transform:translate3d(0,calc((1 - var(--centre)) * 13vh),0); }
+  .v2-arc__copy { top:92px; right:16px; left:16px; width:auto; margin-top:0; }
+  .v2-arc__copy h2 { font-size:clamp(34px,9vw,44px); margin:12px 0 8px; }
+  .v2-arc__copy > p { font-size:16px; margin-bottom:14px; }
+  .v2-cab { height:min(52vh,460px); margin:calc(min(52vh,460px) / -2 + 12vh) 0 0 calc(min(52vh,460px) * 503 / 900 / -2); }
+  .v2-arcade__gaimi { left:6px; bottom:12vh; width:96px; }
+  .v2-arcade--static .v2-arc { height:680px; }
+  .v2-arcade--static .v2-arc__view { transform:translate3d(0,13vh,0); }
 }
 
 /* ---------- skip link ---------- */

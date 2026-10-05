@@ -373,7 +373,10 @@ def partners():
              gaimi('tickets', 'גיימי מחזיק כרטיסי כניסה וקורץ'))
     b += CLUBS
     redeem = '<div id="redeem" style="display: flex; flex-direction: column; gap: 16px">%s%s</div>' % (
-        h2('איך מממשים את ההטבה?'), ph('להשלים: אופן המימוש לכל מועדון (הצגת כרטיס בקופה, קוד קופון באתר או רכישה באתר המועדון) וגובה הקאשבק', '140px'))
+        h2('איך מממשים את ההטבה?'),
+        '<div class="fg-card" style="font-size: 18px; max-width: 80ch; padding: 28px">ההטבה נמצאת אצל המועדון, והוא שקובע את גובהה ואת המלאי.'
+        '<ol style="margin: 12px 0 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 6px">'
+        '<li>נכנסים לאתר או לאפליקציה של המועדון.</li><li>מחפשים שם "פול גיימס".</li><li>מממשים את ההטבה אצל המועדון, כל עוד נותרה במלאי.</li></ol></div>')
     form = lead_form('bz', 'פנייה עסקית', 'קייטנות מעל 100 משתתפים: 50 ₪ למשתתף. לקבוצות אחרות נבנה הצעה.',
                      [field('name', 'שם מלא'), field('org', 'ארגון', 'text', False), field('phone', 'טלפון נייד', 'tel'),
                       field('kind', 'סוג הפנייה', 'select', False, ['מועדון הטבות', 'קייטנה', 'בית ספר או גן', 'חברה', 'אחר']),

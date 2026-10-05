@@ -45,8 +45,7 @@
   }
   function pick(c, quiet){
     clubs.forEach(function(x){ x.setAttribute('aria-pressed', String(x === c)); });
-    $('v2BenefitTitle').textContent = 'חברי ' + c.dataset.name;
-    $('v2BenefitKind').textContent = c.dataset.kind === 'cash' ? 'מגיע לכם קאשבק על הרכישה בפול גיימס.' : 'מגיע לכם מחיר מיוחד לחברי המועדון.';
+    $('v2BenefitTitle').textContent = 'חברי ' + c.dataset.name + ': פול גיימס משתתף במועדון שלכם';
     box.hidden = false;
     if (!quiet) box.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }

@@ -135,7 +135,7 @@ def emit(b, out, title, desc, pool=False, head='', v2=False):
     if 'id="bd-name"' in b: scripts += '\n<script src="js/prefill.js"></script>'
     if v2:
         scripts = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>\n'
-                   '<script src="js/v2/pool.js"></script>\n<script src="js/v2/journey.js"></script>\n<script src="js/v2/ui.js"></script>\n' + scripts)
+                   '<script src="js/v2/pool.js"></script>\n<script src="js/v2/tramp.js"></script>\n<script src="js/v2/journey.js"></script>\n<script src="js/v2/ui.js"></script>\n' + scripts)
     b += '\n' + mobile(out)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="" width="52" height="52">' % x.group(1), b)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="" width="72" height="72">' % x.group(1), b)
@@ -306,5 +306,5 @@ for out, title, desc, fn in pages.PAGES:
 import home_v2
 emit(pages.WRAP % home_v2.body(), 'index-v2.html', 'Full Games חולון | ג\'ימבורי, טרמפולינות, לייזר טאג וימי הולדת',
      "מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.",
-     head='<link rel="stylesheet" href="css/v2.css">\n<link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">\n'
+     head='<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>\n<link rel="stylesheet" href="css/v2.css">\n<link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">\n'
           '<link rel="preload" as="image" href="assets/elements/ball-hero.webp">\n', v2=True)
