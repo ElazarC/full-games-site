@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const host = document.getElementById('v2ArcView');
-const API = window.FGArcade = { ready: false, failed: false, on: false, hole: 0 };
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+const API = window.FGArcade = { live: true,  ready: false, failed: false, on: false, hole: 0 };
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const range = (v, a, b) => clamp((v - a) / (b - a));
 const ease = (v) => v * v * (3 - 2 * v);
@@ -29,7 +30,7 @@ function init(){
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { API.failed = true; host.classList.add('no-webgl'); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.25 : 1.6));     /* a phone keeps its frame rate */
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -172,12 +173,13 @@ function place(p){
 API.render = function(target, instant){
   if (!API.ready) return;
   resize();
-  current = instant ? target : current + (target - current) * 0.2;       /* the camera eases after the scroll */
+  /* a wheel moves the page in steps, so the camera eases after it; a finger already scrolls smoothly, so there it follows at once */
+  current = instant ? target : current + (target - current) * (coarse ? 0.6 : 0.2);
   const zoom = place(current);
   /* the screen switches on: the glass becomes a window onto the page under the canvas, where the next world is laid
      onto the screen by the journey (see API.quad) */
   hole.visible = true;
-  const h = API.hole = instant ? (API.on ? 1 : 0) : API.hole + ((API.on ? 1 : 0) - API.hole) * 0.14;
+  const lit = API.on && API.live ? 1 : 0, h = API.hole = instant ? lit : API.hole + (lit - API.hole) * 0.14;
   hole.visible = h > 0.002; hole.material.uniforms.uHole.value = Math.min(1, h * 1.02);
   screen.visible = false;
   renderer.render(scene, camera);

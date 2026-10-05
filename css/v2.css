@@ -254,11 +254,11 @@
 .v2-tramp__mesh { position:absolute; left:13.47%; width:73.06%; top:11.62%; height:43.48%; touch-action:pan-y; cursor:grab; }
 
 /* ---------- arcade: a pinned 3D scene. Scroll moves the camera into the screen; the screen opens onto the laser world ---------- */
-.v2-arcade { position:relative; z-index:3; height:260vh; margin-bottom:-100vh; padding:0; pointer-events:none; }
+.v2-arcade { position:relative; z-index:3; height:260vh; margin-bottom:-100vh; padding:0; pointer-events:none; overflow:visible; }
 .v2-arcade .v2-arc__copy, .v2-arcade--static { pointer-events:auto; }
-.v2-arc { position:absolute; top:0; left:0; right:0; height:100vh; height:100svh; overflow:hidden; }
-.v2-arc.is-pinned { position:fixed; }
-.v2-arc.is-after { top:auto; bottom:0; }
+/* the scene is pinned by the browser itself (sticky), not by script: no jump when it catches or lets go. Its height is the
+   static viewport unit, so the address bar sliding away on a phone does not resize the canvas mid-scroll. */
+.v2-arc { position:sticky; top:0; height:100vh; overflow:hidden; contain:layout paint; }
 .v2-arc .fg-giant { font-size:clamp(140px,28vw,400px); }
 .v2-arc__view { position:absolute; inset:0; --centre:0; transform:translate3d(calc((1 - var(--centre)) * -21vw),0,0); will-change:transform,opacity; }
 .v2-arc__canvas { display:block; width:100%; height:100%; }
@@ -305,6 +305,8 @@
 
 /* the laser section while it is the picture on the arcade screen: only its first viewport, with its own sky behind it */
 .v2-laser__bg { display:none; position:absolute; z-index:-3; left:calc(var(--ex,0px) * -1); top:calc(var(--ey,0px) * -1); width:calc(var(--sw,100vw) + var(--ex,0px) * 2); height:calc(var(--sh,100vh) + var(--ey,0px) * 2); }
-.v2-laser.is-mini { pointer-events:none; will-change:transform; backface-visibility:hidden;
+.v2-laser.is-mini { position:fixed; top:0; left:0; width:100%; pointer-events:none; will-change:transform; backface-visibility:hidden;
   clip-path:inset(calc(var(--ey,0px) * -1) calc(var(--ex,0px) * -1) calc(100% - var(--sh,100vh) - var(--ey,0px)) calc(var(--ex,0px) * -1)); }
 .v2-laser.is-mini .v2-laser__bg { display:block; }
+/* the page wrapper must not be a scroll container, or the sticky arcade scene would have nothing to stick to */
+.fg-page.v2 { overflow:visible !important; overflow-x:clip !important; }

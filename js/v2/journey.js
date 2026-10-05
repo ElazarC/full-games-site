@@ -46,7 +46,6 @@
   function rect(el){ var r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }; }
   function point(name){ var el = document.querySelector('[data-ball="' + name + '"]'); if (!el) return { x: 0, y: 0 }; var r = rect(el); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
   function measure(){
-    miniOff(false);
     vh = window.innerHeight; vw = document.documentElement.clientWidth; size = ball.offsetWidth || 60; mobile = vw < 900;
     M.foot = point('foot'); M.drop = point('drop'); M.hands = point('hands');
     var hero = rect(sec.hero), pick = rect(sec.pick), ben = rect(sec.benefits);
@@ -55,7 +54,8 @@
     var mr = rect(mesh);
     M.mesh = mr; M.net = { x: mr.x + mr.w / 2, y: mr.y + mr.h / 2 };            /* the middle of the mat */
     M.quiet = [pick.y - 40, ben.y - vh * 0.12];                              /* beside the selector the ball is only connective tissue */
-    M.arc = rect(sec.arcade);
+    M.arc = rect(sec.arcade); M.stageH = arc.offsetHeight || vh;
+    if (!miniOn && !staticArcade) { var lh = laserPinEl.offsetHeight + 'px'; if (sec.laser.style.minHeight !== lh) sec.laser.style.minHeight = lh; }      /* the section keeps its place while its content is the picture */
     var ls = rect(sec.laser), tg = rect(target);
     M.laser = ls; M.target = { x: tg.x + tg.w / 2 - ls.x, y: tg.y + tg.h / 2 - ls.y };
     M.bossTop = rect(sec.boss).y;
@@ -261,14 +261,18 @@
   function arcadeFrame(sy){
     if (staticArcade) { if (window.FGArcade && FGArcade.ready && sy + vh > M.arc.y && sy < M.arc.y + M.arc.h) FGArcade.render(0, true); return; }
     /* the camera starts to move a little before the scene is pinned, once most of the machine is on screen */
-    var span = Math.max(1, M.arc.h - vh), lead = vh * 0.22, p = clamp((sy - (M.arc.y - lead)) / (span + lead), 0, 1);
-    var st = sy < M.arc.y ? 'before' : sy > M.arc.y + span ? 'after' : 'pinned';
-    if (st !== arcState) { arcState = st; arc.classList.toggle('is-pinned', st === 'pinned'); arc.classList.toggle('is-after', st === 'after'); }
-    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) { miniOff(true); return; }   /* not on screen: the laser section is an ordinary section */
+    var SH = M.stageH || vh, span = Math.max(1, M.arc.h - SH), lead = SH * 0.22, p = clamp((sy - (M.arc.y - lead)) / ((span + lead) * 0.93), 0, 1);   /* the last of the scroll is slack: the camera has arrived before the scene lets go */
+    var st = sy < M.arc.y ? 'before' : sy >= M.arc.y + span ? 'after' : 'pinned';
+    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) { arcState = st; miniOff(true); return; }   /* not on screen: the laser section is an ordinary section */
     var use3d = window.FGArcade && FGArcade.ready;
-    if (use3d) p = FGArcade.render(p);                                                       /* the camera eases after the scroll */
+    if (use3d) {
+      FGArcade.live = st !== 'before';                                 /* the screen lights only once the scene is held still */
+      /* past the end the scene is let go: the camera is put at its last position at once, nothing trails behind the page */
+      p = FGArcade.render(st === 'after' ? 1 : p, st === 'after');
+    }
+    var changed = st !== arcState; arcState = st;
     var hNow = use3d ? FGArcade.hole : 0;
-    if (Math.abs(p - arcP) < 0.0005 && arcP !== 0 && Math.abs(hNow - holeP) < 0.001) return;
+    if (!changed && Math.abs(p - arcP) < 0.0005 && arcP !== 0 && Math.abs(hNow - holeP) < 0.001) return;
     arcP = p; holeP = hNow;
     var copy = 1 - smooth(range(p, 0.1, 0.24));
     arcCopy.style.opacity = copy.toFixed(3); arcCopy.style.pointerEvents = copy < 0.4 ? 'none' : '';
@@ -279,27 +283,33 @@
     /* the laser world on the machine's screen: the whole section, laid onto the glass in perspective (a homography from
        the viewport-sized section to the four corners of the picture). The canvas has a window there. As the camera
        arrives the picture becomes the viewport itself, so at the end the section is simply in its place. */
-    if (use3d && p < 0.9995) {
+    if (use3d && st === 'pinned') {
       var hole = FGArcade.hole;
       if (hole > 0.002) {
-        var q = FGArcade.quad(), top = sec.laser.getBoundingClientRect().top;
-        if (!miniOn) { miniOn = true; laserPinEl.classList.add('is-mini'); }
-        laserPinEl.style.setProperty('--sw', q.w + 'px'); laserPinEl.style.setProperty('--sh', q.h + 'px');
-        laserPinEl.style.setProperty('--ex', (q.ex * q.w).toFixed(1) + 'px'); laserPinEl.style.setProperty('--ey', (q.ey * q.h).toFixed(1) + 'px');
-        laserPinEl.style.transform = homography(q.w, q.h, q.pts, top);
+        /* the section is taken out of the scroll (fixed) while it is the picture, so the page moving under the finger
+           cannot shake it: only the camera moves it */
+        var q = FGArcade.quad();
+        if (!miniOn) { miniOn = true; laserPinEl.classList.add('is-mini'); miniKey = ''; }
+        var key = q.w + '|' + q.h + '|' + q.ex.toFixed(3) + '|' + q.ey.toFixed(3);
+        if (key !== miniKey) {
+          miniKey = key;
+          laserPinEl.style.setProperty('--sw', q.w + 'px'); laserPinEl.style.setProperty('--sh', q.h + 'px');
+          laserPinEl.style.setProperty('--ex', (q.ex * q.w).toFixed(1) + 'px'); laserPinEl.style.setProperty('--ey', (q.ey * q.h).toFixed(1) + 'px');
+        }
+        laserPinEl.style.transform = homography(q.w, q.h, q.pts, 0);
         laserPinEl.style.opacity = hole > 0.995 ? '' : hole.toFixed(3);
         laserPinEl.style.visibility = '';
       } else { miniOff(false); laserPinEl.style.visibility = 'hidden'; }
-    } else if (use3d) miniOff(true);
-    else { miniOff(false); laserPinEl.style.visibility = (p > 0.86 || st === 'after') ? '' : 'hidden'; }
+    } else if (st === 'after' || (!use3d && p > 0.9)) miniOff(true);
+    else { miniOff(false); laserPinEl.style.visibility = 'hidden'; }
     var open = smooth(range(p, 0.93, 1));                                                    /* the last of the cabinet dissolves */
     arcView.style.opacity = (1 - open).toFixed(3);
-    arc.style.visibility = (st === 'after' && open > 0.99) ? 'hidden' : '';
+    arc.style.visibility = st === 'after' ? 'hidden' : '';
     if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.42, 0.9)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
   }
 
   var poolT = 0, emergeAt = 0;
-  var miniOn = false, holeP = -1;
+  var miniOn = false, holeP = -1, miniKey = '';
   function miniOff(show){
     if (miniOn) { miniOn = false; laserPinEl.classList.remove('is-mini'); laserPinEl.style.transform = ''; laserPinEl.style.opacity = ''; }
     if (show) laserPinEl.style.visibility = '';
@@ -364,7 +374,8 @@
 
   /* ------------------------------------------------------------------ go */
   measure();
-  window.addEventListener('resize', remeasure, { passive: true });
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function(){ var w = window.innerWidth; if (w === lastW && window.matchMedia('(pointer: coarse)').matches) return; lastW = w; remeasure(); }, { passive: true });
   window.addEventListener('load', function(){ measure(); });
   if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
