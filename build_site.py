@@ -71,16 +71,34 @@ def header(out):
     return linkify(h).replace('href="%s"' % out, 'href="%s" aria-current="page"' % out)
 
 def mobile(out):
+    """The phone menu, in the same language as the site: a night sky, the five worlds as doors with their props, then the
+    practical links and the two ways to talk to us. (The contact row and its icons come from the canvas source.)"""
     m, _ = raw('MobileMenu')
-    m = m.replace('style="width: 390px; height: 844px; display: flex; flex-direction: column; gap: 14px; padding: 16px"', 'id="fgMobile" hidden')
-    assert 'fgMobile' in m
-    if out == 'index-v2.html':
-        row = '<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; border-bottom: 2px solid var(--line-soft)">כרטיסים מראש <span aria-hidden="true">←</span></a>'
-        assert row in m
-        m = m.replace(row, row.replace('href="#"', 'href="#benefits"').replace('כרטיסים מראש', 'הטבות ומועדונים') + '\n' + row)
-    m = m.replace('href="Main.dc.html" aria-label="סגירת התפריט"', 'href="#" id="fgClose" aria-label="סגירת התפריט"')
-    m = m.replace('class="fg-page fg-world', 'class="fg-mobile fg-page fg-world')
-    return re.sub(r'<a class="fg-card" href="#"( style="[^"]*"><span class="fg-chip fg-world--(\w+))', lambda x: '<a class="fg-card" href="%s.html"%s' % (x.group(2), x.group(1)), m)
+    foot = m[m.index('<div style="margin-top: auto;'):]
+    foot = foot[:foot.index('</div>') + 6].replace('<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">', '<div class="fg-mob__foot">').replace(' style="background: #ffffff"', '')
+    home = 'index-v2.html' if out == 'index-v2.html' else 'index.html'
+    benefits = '#benefits' if out == 'index-v2.html' else 'partners.html'
+    doors = ''.join('<a class="fg-mob__door" data-theme="%s" href="%s.html"><i class="fg-mob__sky fg-world--%s" aria-hidden="true"></i>'
+                    '<img src="assets/props/%s.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>%s</b><small>%s</small></a>' % (w, w, w, w, n, l)
+                    for w, n, l in [('laser', 'לייזר טאג', 'גילאי 7–99'), ('jimbori', "ג'ימבורי", 'גילאי 0–6'), ('jump', "טרמפולינות ונינג'ה", 'לכל הגילאים'), ('arcade', 'ארקייד', 'לכל המשפחה')])
+    links = ''.join('<a href="%s">%s <span aria-hidden="true">←</span></a>' % (h, t) for t, h in
+                    [('כרטיסים מראש', 'tickets.html'), ('מחירון', 'prices.html'), ('מידע שימושי', 'info.html'), ('צור קשר', 'contact.html')])
+    return '''<div class="fg-mobile fg-mob fg-page fg-grain" data-theme="laser" id="fgMobile" hidden>
+<div class="fg-mob__bar">
+<a class="fg-mob__logo" href="%s" aria-label="Full Games, לדף הבית"><img src="assets/site/fg-mark.svg" alt="Full Games" width="60" height="26"></a>
+<span class="fg-status fg-status--open"><span class="fg-status__dot"></span>פתוח עכשיו</span>
+<a class="fg-mob__close" href="#" id="fgClose" aria-label="סגירת התפריט">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+<a class="fg-mob__door fg-mob__door--wide" data-theme="birthday" href="birthday.html"><i class="fg-mob__sky fg-world--birthday" aria-hidden="true"></i>
+<img src="assets/props/birthday.webp" alt="" width="140" height="140" aria-hidden="true">
+<span class="fg-tag">הכי מבוקש</span><b>ימי הולדת</b><small>החל מ-80 ₪ לילד · בדיקת תאריך פנוי ←</small></a>
+<nav class="fg-mob__doors" aria-label="המתחם">%s</nav>
+<a class="fg-mob__benefit" href="%s"><span class="fg-mob__pct" aria-hidden="true">%%</span><span><b>יש לכם הטבה?</b> מועדונים, קאשבק והנחות</span><span aria-hidden="true">←</span></a>
+<nav class="fg-mob__links" aria-label="מידע">%s</nav>
+%s
+</div>''' % (home, doors, benefits, links, foot)
 
 POOL = '''<div class="pool-wrap" id="poolWrap">
 <div class="pool-phys" id="pool" aria-label="בריכת כדורים: אפשר לתפוס כדור ולזרוק אותו"></div>
@@ -195,6 +213,48 @@ a { color:#1b1f4b; }
 [hidden] { display:none !important; }
 .fg-mega { max-width:1320px; margin:10px auto 0; }
 .fg-mobile { position:fixed; inset:0; z-index:9000; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:16px; }
+/* the phone menu: night sky, the worlds as doors, practical links, contact */
+.fg-mob { gap:12px; padding:14px 16px 18px; color:#fff8e8; background:radial-gradient(60% 34% at 88% 4%,rgba(92,200,245,.5) 0%,rgba(92,200,245,0) 70%),radial-gradient(70% 36% at 6% 30%,rgba(138,77,255,.55) 0%,rgba(138,77,255,0) 70%),radial-gradient(90% 34% at 50% 108%,rgba(255,79,94,.6) 0%,rgba(255,79,94,0) 70%),linear-gradient(170deg,#141846 0%,#2a2176 60%,#4a2787 100%); overscroll-behavior:contain; }
+.fg-mob a { text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.fg-mob__bar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.fg-mob__logo { display:flex; align-items:center; height:48px; padding:0 14px; background:#fff; border:2px solid #1b1f4b; border-radius:18px; box-shadow:0 4px 0 rgba(0,0,0,.28); }
+.fg-mob__logo img { display:block; height:26px; width:auto; }
+.fg-mob .fg-status { flex:1 1 auto; min-width:0; justify-content:center; font-size:13.5px; color:#fff8e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fg-mob .fg-status__sub { opacity:.75; }
+.fg-mob__close { display:grid; place-items:center; flex:none; width:48px; height:48px; color:#1b1f4b; background:#e6f866; border:2px solid #1b1f4b; border-radius:18px; box-shadow:0 4px 0 rgba(0,0,0,.28); }
+.fg-mob__door { --tilt:0deg; position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; gap:1px; min-height:92px; padding:12px 14px; color:var(--ink); border:2px solid #1b1f4b; border-radius:22px; box-shadow:0 6px 0 rgba(0,0,0,.32); transform:rotate(var(--tilt)); transition:transform 140ms ease, box-shadow 140ms ease; }
+.fg-mob__door:active { transform:translateY(4px) rotate(0deg); box-shadow:0 2px 0 rgba(0,0,0,.32); }
+.fg-mob__sky { position:absolute; inset:0; z-index:-1; border-radius:20px; }
+.fg-mob__door[data-theme="laser"] .fg-mob__sky, .fg-mob__door[data-theme="arcade"] .fg-mob__sky { box-shadow:inset 0 0 0 2px rgba(255,255,255,.2); }
+.fg-mob__door img { position:absolute; top:-12px; inset-inline-end:6px; width:66px; height:66px; object-fit:contain; filter:drop-shadow(0 8px 7px rgba(27,31,75,.3)); pointer-events:none; }
+.fg-mob__door b { font-size:19px; font-weight:700; line-height:1.05; max-width:8.5ch; }
+.fg-mob__door small { font-size:12.5px; font-weight:600; opacity:.85; }
+.fg-mob__door--wide { min-height:112px; padding:14px 16px; margin-top:8px; --tilt:-1deg; }
+.fg-mob__door--wide img { top:-18px; inset-inline-end:8px; width:112px; height:112px; }
+.fg-mob__door--wide b { font-size:32px; max-width:none; }
+.fg-mob__door--wide small { font-size:14.5px; }
+.fg-mob__door--wide .fg-tag { align-self:flex-start; margin-bottom:6px; }
+.fg-mob__doors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px; padding-top:10px; }
+.fg-mob__doors .fg-mob__door:nth-child(1) { --tilt:1.2deg; } .fg-mob__doors .fg-mob__door:nth-child(2) { --tilt:-1deg; } .fg-mob__doors .fg-mob__door:nth-child(3) { --tilt:-.8deg; } .fg-mob__doors .fg-mob__door:nth-child(4) { --tilt:1deg; }
+.fg-mob__benefit { display:flex; align-items:center; gap:10px; min-height:52px; padding:8px 16px 8px 10px; color:#1b1f4b !important; background:#e6f866; border:2px solid #1b1f4b; border-radius:999px; box-shadow:0 5px 0 rgba(0,0,0,.32); font-size:15.5px; line-height:1.2; }
+.fg-mob__benefit > span:nth-child(2) { flex:1 1 auto; }
+.fg-mob__benefit b { font-weight:700; }
+.fg-mob__pct { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:#1b1f4b; color:#e6f866; font-weight:700; }
+.fg-mob__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+.fg-mob__links a { display:flex; align-items:center; justify-content:space-between; min-height:50px; color:#fff8e8; font-size:18px; font-weight:600; border-bottom:2px solid rgba(255,248,232,.2); }
+.fg-mob__links a span { color:#e6f866; }
+.fg-mob__foot { margin-top:auto; padding-top:6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.fg-mob__foot .fg-btn--outline { color:#fff8e8; border-color:rgba(255,248,232,.7); background:rgba(255,255,255,.08); }
+.fg-mob:not([hidden]) > * { animation:fg-mob-in 380ms cubic-bezier(.2,1.2,.4,1) both; }
+.fg-mob:not([hidden]) > :nth-child(2) { animation-delay:40ms; } .fg-mob:not([hidden]) > :nth-child(3) { animation-delay:90ms; } .fg-mob:not([hidden]) > :nth-child(4) { animation-delay:140ms; } .fg-mob:not([hidden]) > :nth-child(5) { animation-delay:180ms; } .fg-mob:not([hidden]) > :nth-child(6) { animation-delay:220ms; }
+.fg-mob__doors .fg-mob__door { padding-inline-end:66px; }
+.fg-mob__doors .fg-mob__door b { font-size:18px; max-width:none; }
+.fg-mob__doors .fg-mob__door[data-theme="jump"] b { font-size:16px; letter-spacing:-.01em; }
+@media (max-width:409px) { .fg-mob .fg-status__sub { display:none; } }
+@media (max-width:379px) { .fg-mob__doors .fg-mob__door { padding-inline-end:58px; } .fg-mob__doors .fg-mob__door img { width:58px; height:58px; } .fg-mob__doors .fg-mob__door b { font-size:16.5px; } .fg-mob__benefit { font-size:14.5px; } }
+@media (min-height:800px) { .fg-mob { gap:16px; } .fg-mob__door { min-height:116px; } .fg-mob__door--wide { min-height:150px; } .fg-mob__door--wide b { font-size:38px; } .fg-mob__door--wide img { width:136px; height:136px; } .fg-mob__doors { gap:22px 12px; } .fg-mob__doors .fg-mob__door img { width:78px; height:78px; top:-16px; } .fg-mob__doors .fg-mob__door b { font-size:21px; } .fg-mob__doors .fg-mob__door[data-theme="jump"] b { font-size:18px; } .fg-mob__links a { min-height:60px; font-size:20px; } }
+@keyframes fg-mob-in { 0% { opacity:0; translate:0 18px; } 100% { opacity:1; translate:0 0; } }
+@media (prefers-reduced-motion:reduce) { .fg-mob:not([hidden]) > * { animation:none; } .fg-mob__door { transition:none; } }
 #fgMegaBtn[aria-expanded="true"] { background:var(--lime); }
 #fgMegaBtn[aria-expanded="true"] svg { transform:rotate(180deg); }
 /* One continuous sky: fixed layers behind the page cross-fade as you scroll, so no section has a visible colour seam */

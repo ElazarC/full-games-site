@@ -107,6 +107,48 @@ a { color:#1b1f4b; }
 [hidden] { display:none !important; }
 .fg-mega { max-width:1320px; margin:10px auto 0; }
 .fg-mobile { position:fixed; inset:0; z-index:9000; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:16px; }
+/* the phone menu: night sky, the worlds as doors, practical links, contact */
+.fg-mob { gap:12px; padding:14px 16px 18px; color:#fff8e8; background:radial-gradient(60% 34% at 88% 4%,rgba(92,200,245,.5) 0%,rgba(92,200,245,0) 70%),radial-gradient(70% 36% at 6% 30%,rgba(138,77,255,.55) 0%,rgba(138,77,255,0) 70%),radial-gradient(90% 34% at 50% 108%,rgba(255,79,94,.6) 0%,rgba(255,79,94,0) 70%),linear-gradient(170deg,#141846 0%,#2a2176 60%,#4a2787 100%); overscroll-behavior:contain; }
+.fg-mob a { text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.fg-mob__bar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.fg-mob__logo { display:flex; align-items:center; height:48px; padding:0 14px; background:#fff; border:2px solid #1b1f4b; border-radius:18px; box-shadow:0 4px 0 rgba(0,0,0,.28); }
+.fg-mob__logo img { display:block; height:26px; width:auto; }
+.fg-mob .fg-status { flex:1 1 auto; min-width:0; justify-content:center; font-size:13.5px; color:#fff8e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fg-mob .fg-status__sub { opacity:.75; }
+.fg-mob__close { display:grid; place-items:center; flex:none; width:48px; height:48px; color:#1b1f4b; background:#e6f866; border:2px solid #1b1f4b; border-radius:18px; box-shadow:0 4px 0 rgba(0,0,0,.28); }
+.fg-mob__door { --tilt:0deg; position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; gap:1px; min-height:92px; padding:12px 14px; color:var(--ink); border:2px solid #1b1f4b; border-radius:22px; box-shadow:0 6px 0 rgba(0,0,0,.32); transform:rotate(var(--tilt)); transition:transform 140ms ease, box-shadow 140ms ease; }
+.fg-mob__door:active { transform:translateY(4px) rotate(0deg); box-shadow:0 2px 0 rgba(0,0,0,.32); }
+.fg-mob__sky { position:absolute; inset:0; z-index:-1; border-radius:20px; }
+.fg-mob__door[data-theme="laser"] .fg-mob__sky, .fg-mob__door[data-theme="arcade"] .fg-mob__sky { box-shadow:inset 0 0 0 2px rgba(255,255,255,.2); }
+.fg-mob__door img { position:absolute; top:-12px; inset-inline-end:6px; width:66px; height:66px; object-fit:contain; filter:drop-shadow(0 8px 7px rgba(27,31,75,.3)); pointer-events:none; }
+.fg-mob__door b { font-size:19px; font-weight:700; line-height:1.05; max-width:8.5ch; }
+.fg-mob__door small { font-size:12.5px; font-weight:600; opacity:.85; }
+.fg-mob__door--wide { min-height:112px; padding:14px 16px; margin-top:8px; --tilt:-1deg; }
+.fg-mob__door--wide img { top:-18px; inset-inline-end:8px; width:112px; height:112px; }
+.fg-mob__door--wide b { font-size:32px; max-width:none; }
+.fg-mob__door--wide small { font-size:14.5px; }
+.fg-mob__door--wide .fg-tag { align-self:flex-start; margin-bottom:6px; }
+.fg-mob__doors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px; padding-top:10px; }
+.fg-mob__doors .fg-mob__door:nth-child(1) { --tilt:1.2deg; } .fg-mob__doors .fg-mob__door:nth-child(2) { --tilt:-1deg; } .fg-mob__doors .fg-mob__door:nth-child(3) { --tilt:-.8deg; } .fg-mob__doors .fg-mob__door:nth-child(4) { --tilt:1deg; }
+.fg-mob__benefit { display:flex; align-items:center; gap:10px; min-height:52px; padding:8px 16px 8px 10px; color:#1b1f4b !important; background:#e6f866; border:2px solid #1b1f4b; border-radius:999px; box-shadow:0 5px 0 rgba(0,0,0,.32); font-size:15.5px; line-height:1.2; }
+.fg-mob__benefit > span:nth-child(2) { flex:1 1 auto; }
+.fg-mob__benefit b { font-weight:700; }
+.fg-mob__pct { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:#1b1f4b; color:#e6f866; font-weight:700; }
+.fg-mob__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+.fg-mob__links a { display:flex; align-items:center; justify-content:space-between; min-height:50px; color:#fff8e8; font-size:18px; font-weight:600; border-bottom:2px solid rgba(255,248,232,.2); }
+.fg-mob__links a span { color:#e6f866; }
+.fg-mob__foot { margin-top:auto; padding-top:6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.fg-mob__foot .fg-btn--outline { color:#fff8e8; border-color:rgba(255,248,232,.7); background:rgba(255,255,255,.08); }
+.fg-mob:not([hidden]) > * { animation:fg-mob-in 380ms cubic-bezier(.2,1.2,.4,1) both; }
+.fg-mob:not([hidden]) > :nth-child(2) { animation-delay:40ms; } .fg-mob:not([hidden]) > :nth-child(3) { animation-delay:90ms; } .fg-mob:not([hidden]) > :nth-child(4) { animation-delay:140ms; } .fg-mob:not([hidden]) > :nth-child(5) { animation-delay:180ms; } .fg-mob:not([hidden]) > :nth-child(6) { animation-delay:220ms; }
+.fg-mob__doors .fg-mob__door { padding-inline-end:66px; }
+.fg-mob__doors .fg-mob__door b { font-size:18px; max-width:none; }
+.fg-mob__doors .fg-mob__door[data-theme="jump"] b { font-size:16px; letter-spacing:-.01em; }
+@media (max-width:409px) { .fg-mob .fg-status__sub { display:none; } }
+@media (max-width:379px) { .fg-mob__doors .fg-mob__door { padding-inline-end:58px; } .fg-mob__doors .fg-mob__door img { width:58px; height:58px; } .fg-mob__doors .fg-mob__door b { font-size:16.5px; } .fg-mob__benefit { font-size:14.5px; } }
+@media (min-height:800px) { .fg-mob { gap:16px; } .fg-mob__door { min-height:116px; } .fg-mob__door--wide { min-height:150px; } .fg-mob__door--wide b { font-size:38px; } .fg-mob__door--wide img { width:136px; height:136px; } .fg-mob__doors { gap:22px 12px; } .fg-mob__doors .fg-mob__door img { width:78px; height:78px; top:-16px; } .fg-mob__doors .fg-mob__door b { font-size:21px; } .fg-mob__doors .fg-mob__door[data-theme="jump"] b { font-size:18px; } .fg-mob__links a { min-height:60px; font-size:20px; } }
+@keyframes fg-mob-in { 0% { opacity:0; translate:0 18px; } 100% { opacity:1; translate:0 0; } }
+@media (prefers-reduced-motion:reduce) { .fg-mob:not([hidden]) > * { animation:none; } .fg-mob__door { transition:none; } }
 #fgMegaBtn[aria-expanded="true"] { background:var(--lime); }
 #fgMegaBtn[aria-expanded="true"] svg { transform:rotate(180deg); }
 /* One continuous sky: fixed layers behind the page cross-fade as you scroll, so no section has a visible colour seam */
