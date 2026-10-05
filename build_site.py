@@ -54,6 +54,10 @@ def clubs():
 def header(out):
     h, _ = raw('Header')
     if out == 'index-v2.html': h = h.replace('<a href="#">מחירון</a>', '<a href="#benefits">הטבות</a>\n<a href="#">מחירון</a>'); assert '#benefits' in h
+    # laser tag is a product of its own (like birthdays): its own entry in the main menu, with its prop
+    bd = re.search(r'<a href="[^"]*" style="[^"]*">ימי הולדת <span class="fg-tag"[^>]*>[^<]*</span></a>', h)
+    assert bd, 'birthday nav link changed'
+    h = h.replace(bd.group(0), bd.group(0) + '\n<a class="fg-nav__laser" href="laser.html"><img src="assets/props/laser.webp" alt="" width="34" height="34" aria-hidden="true">לייזר טאג</a>')
     h = h.replace('<a href="HeaderMenu.dc.html" style', '<a href="#" id="fgMegaBtn" aria-expanded="false" aria-controls="fgMega" style')
     h = h.replace('href="MobileMenu.dc.html" aria-label="פתיחת התפריט"', 'href="#" id="fgBurger" aria-label="פתיחת התפריט"')
     m, _ = raw('HeaderMenu')
@@ -212,8 +216,13 @@ a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 @media (prefers-reduced-motion:reduce) { .fg-prop { transition:none; } }
 /* Header on mid-width screens: nothing wraps; the long status text and then the menu give way */
 .fg-nav a, header .fg-status, header .fg-btn { white-space:nowrap; }
-@media (max-width:1240px) { header .fg-status__sub { display:none; } }
-@media (max-width:1080px) {
+/* laser tag in the main menu: its prop beside the name, and a small answer on hover */
+.fg-nav__laser { display:flex !important; align-items:center; gap:4px; }
+.fg-nav__laser img { flex:none; object-fit:contain; transform:rotate(-10deg); filter:drop-shadow(0 3px 3px rgba(27,31,75,.25)); transition:transform 220ms cubic-bezier(.3,1.5,.5,1), filter 220ms; }
+.fg-nav__laser:hover img { transform:rotate(-18deg) scale(1.14); filter:drop-shadow(0 0 8px #e6f866); }
+@media (prefers-reduced-motion:reduce) { .fg-nav__laser img { transition:none; } }
+@media (max-width:1380px) { header .fg-status__sub { display:none; } }
+@media (max-width:1250px) {
   .fg-nav, .fg-hide-m { display:none !important; }
   .fg-burger { display:inline-flex !important; }
   header .fg-btn:not(.fg-burger) { margin-inline-start:auto; }

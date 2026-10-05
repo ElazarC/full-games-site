@@ -137,27 +137,36 @@
   /* 3 · trampoline: anticipation → impact → compression → release. The ball's weight drags the spring mesh down; the ball
         itself rides on the mesh, so what you see is the net's own physics. Then it is fired up and away. */
   function playTramp(){
-    var D = (window.FGTramp && FGTramp.maxDip) || 34, st = { d: 0 }, ride = false, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
+    var T = window.FGTramp, D = (T && T.maxDip) || 34, st = { d: 0 }, ride = false, lx = M.net.x - M.mesh.x;
+    var rest = M.net.y - size * 0.46;                                  /* where the ball's centre is when it just touches the mat */
     S.o = 1;
-    function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = ny + (T && T.ready ? T.rimY() : st.d) - size * 0.46; }
+    function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = rest + (T && T.ready ? Math.max(0, T.rimY()) : st.d); }
+    /* a ball under gravity: the time of a fall or a rise is the square root of its height */
+    function air(h){ return Math.max(0.12, 0.03 * Math.sqrt(h)); }
     tl = G.timeline({ onUpdate: follow, onComplete: function(){ tl = null; } });
-    /* it leaves its lane early and falls onto the mat while the trampoline is still coming up the screen */
-    tl.to(S, { x: M.net.x, duration: 0.42, ease: 'sine.inOut' }, 0)
-      .to(S, { s: 1, duration: 0.42, ease: 'sine.inOut' }, 0)
-      .to(S, { y: ny - size * 0.46, duration: 0.42, ease: 'power2.in' }, 0)
-      .call(function(){ ride = true; if (T) T.hit(lx, 1.6); })
-      .addLabel('land')
-      .to(st, { d: D, duration: 0.5, ease: 'power3.out' }, 'land')                           /* the mat sinks, the ball slows */
-      .to(S, { sy: 0.8, sx: 1.14, duration: 0.3, ease: 'power2.out' }, 'land+=0.16')
-      .to(st, { d: D + 6, duration: 0.2, ease: 'sine.inOut' })                               /* tension at the lowest point */
-      .call(function(){ ride = false; if (T) T.release(2.3); })                              /* release: the mat kicks back */
-      .addLabel('fire')
-      .to(S, { y: ny - vh * 1.2, duration: 0.7, ease: 'power2.out' }, 'fire')                /* the ball is fired upwards */
-      .to(S, { s: 0.5, duration: 0.7, ease: 'power1.in' }, 'fire')                           /* and away from the camera */
-      .to(S, { sy: 1.26, sx: 0.84, duration: 0.14, ease: 'power2.out' }, 'fire')
-      .to(S, { sy: 1, sx: 1, duration: 0.36 }, 'fire+=0.14')
-      .to(S, { rot: '+=300', duration: 0.7 }, 'fire')
-      .set(S, { o: 0 }, 'fire+=0.72');
+    var fall = Math.max(40, rest - S.y), t0 = air(fall);
+    /* it leaves its lane and falls onto the mat while the trampoline is still coming up the screen */
+    tl.to(S, { x: M.net.x, s: 1, duration: t0, ease: 'sine.out' }, 0)
+      .to(S, { y: rest, duration: t0, ease: 'power2.in' }, 0)
+      .to(S, { rot: '+=' + Math.round(fall * 0.5), duration: t0, ease: 'none' }, 0);
+    /* three bounces, each lower than the last: the mat gives a little under the ball and hands most of the energy back */
+    var heights = [Math.min(vh * 0.27, fall * 0.78), 0, 0], dips = [1, 0.62, 0.36];
+    heights[1] = heights[0] * 0.48; heights[2] = heights[0] * 0.19;
+    heights.forEach(function(h, i){
+      var dip = D * dips[i], up = air(h), touch = 0.1 + 0.06 * dips[i];
+      tl.call(function(){ ride = true; st.d = 0; if (T) T.hit(lx, 0.5 + dips[i]); })
+        .to(st, { d: dip, duration: touch, ease: 'sine.out' })                                 /* the mat takes the weight */
+        .to(S, { sy: 1 - 0.14 * dips[i], sx: 1 + 0.1 * dips[i], duration: touch, ease: 'sine.out' }, '<')
+        .to(st, { d: 0, duration: touch, ease: 'sine.in' })                                    /* and pushes back */
+        .to(S, { sy: 1, sx: 1, duration: touch, ease: 'sine.in' }, '<')
+        .call(function(){ ride = false; if (T) T.release(0.5 + dips[i]); })
+        .to(S, { y: rest - h, duration: up, ease: 'power2.out' })                              /* up, slowing */
+        .to(S, { rot: '+=' + Math.round(40 * dips[i]), duration: up * 2, ease: 'none' }, '<')
+        .to(S, { y: rest, duration: up, ease: 'power2.in' });                                  /* and down again */
+    });
+    /* it comes to rest in a small hollow of its own */
+    tl.call(function(){ ride = true; st.d = 0; })
+      .to(st, { d: Math.min(9, D * 0.3), duration: 0.3, ease: 'sine.out' });
   }
   /* 4 · arcade: the ball arcs in from above, shrinks with depth and enters the SCREEN. The machine switches on. */
   function playArcade(){
