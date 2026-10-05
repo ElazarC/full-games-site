@@ -174,3 +174,33 @@
     progress();
   });
 })();
+
+/* Always a call to action: compact sticky header, and the action dock that appears once the hero buttons scroll away.
+   The dock steps aside while the section that holds the same action (a form) is on screen, and while a menu is open. */
+(function(){
+  var dock = document.getElementById('fgDock'), root = document.documentElement;
+  if (dock) root.classList.add('has-dock');
+  var target = dock && dock.getAttribute('data-hide') ? document.getElementById(dock.getAttribute('data-hide')) : null;
+  var footer = document.querySelector('footer.fg-page'), pulsed = false;
+  function onScreen(el, margin){ if (!el) return false; var r = el.getBoundingClientRect(); return r.top < window.innerHeight - margin && r.bottom > margin; }
+  function update(){
+    var y = window.scrollY;
+    root.classList.toggle('is-scrolled', y > 40);
+    if (!dock) return;
+    var mob = document.getElementById('fgMobile'), menuOpen = mob && !mob.hidden;
+    var show = y > Math.min(420, window.innerHeight * 0.5) && !onScreen(target, 120) && !menuOpen;
+    dock.classList.toggle('on', show);
+    /* one friendly nudge when the visitor reaches the last part of the page */
+    if (show && !pulsed && footer && footer.getBoundingClientRect().top < window.innerHeight * 1.6) { pulsed = true; dock.classList.add('pulse'); }
+  }
+  var tick = false;
+  window.addEventListener('scroll', function(){ if (!tick) { tick = true; requestAnimationFrame(function(){ tick = false; update(); }); } }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  document.addEventListener('click', function(e){
+    setTimeout(update, 0);
+    /* measurement hook: every action click reports where it was clicked (GA4/GTM picks this up in production) */
+    var a = e.target.closest && e.target.closest('a.fg-btn, a[data-cta]');
+    if (a && window.dataLayer) window.dataLayer.push({ event: 'cta_click', cta_text: a.textContent.trim(), cta_location: a.getAttribute('data-cta') || 'page', cta_target: a.getAttribute('href') });
+  });
+  update();
+})();

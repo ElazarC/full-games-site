@@ -6,12 +6,12 @@
 <title>שיתופי פעולה ומועדוני הטבות | Full Games חולון</title>
 <meta name="description" content="מועדוני הטבות, קייטנות, בתי ספר וחברות.">
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
-<link rel="stylesheet" href="css/site.css?v=84a01448">
+<link rel="stylesheet" href="css/site.css?v=9297a5b3">
 </head>
 <body>
 <div class="fg-page" style="position: relative; overflow: hidden; background: var(--night)">
 
-<div style="position: absolute; inset: 0 0 auto 0; z-index: 20">
+<div class="fg-hdr">
 <header class="fg-page" data-theme="home" style="padding: 20px clamp(16px, 4vw, 48px)">
 <div style="max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 12px; background: rgba(255,255,255,.86); border: 2px solid var(--night); border-radius: 28px; box-shadow: 0 6px 0 var(--night)">
 <a href="index.html" aria-label="Full Games, לדף הבית" style="display: flex; align-items: center; height: 48px; padding: 0 14px; background: #ffffff; border-radius: 18px">
@@ -155,6 +155,11 @@
 </form><div style="display: flex; flex-direction: column; gap: 16px"><div class="fg-card" style="display: flex; flex-direction: column; gap: 10px"><img src="assets/site/ball-yellow.webp" alt="" style="width: 44px; height: 44px"><div style="font-size: 22px; font-weight: 600; line-height: 1.2">מועדוני הטבות</div><div style="font-size: 16px">מביאים לחברים שלכם יום מלא בכיף, עם הטבות ומבצעים על כרטיסי כניסה.</div></div><div class="fg-card" style="display: flex; flex-direction: column; gap: 10px"><img src="assets/site/ball-orange.webp" alt="" style="width: 44px; height: 44px"><div style="font-size: 22px; font-weight: 600; line-height: 1.2">קייטנות ובתי ספר</div><div style="font-size: 16px">יום כיף לקבוצות גדולות: כל מתחמי המשחק תחת קורת גג אחת. מעל 100 משתתפים: 50 ₪ למשתתף.</div></div><div class="fg-card" style="display: flex; flex-direction: column; gap: 10px"><img src="assets/props/laser.webp" alt="" width="64" height="64" style="width: 64px; height: 64px; margin: -6px 0 -2px"><div style="font-size: 22px; font-weight: 600; line-height: 1.2">חברות וארגונים</div><div style="font-size: 16px">ימי משפחות, אירועי חברה ולייזר טאג לצוותים, בתיאום מראש.</div></div></div></div>
 </div>
 </section>
+<section class="fg-world fg-world--home fg-grain fgs" data-theme="home" style="padding-top: 96px; padding-bottom: 104px">
+<div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0">נתראה בפול גיימס?</h2><div class="fg-grid-3"><div class="fg-card" style="display: flex; flex-direction: column; gap: 8px"><span class="fg-status"><span class="fg-status__dot"></span>שעות פעילות</span><div style="font-size: 22px; font-weight: 600" data-fg-hours>א'–ה' <span dir="ltr">10:00–19:30</span></div><div style="font-size: 16px">שישי: עד שעתיים לפני השבת · שבת: סגור</div></div><div class="fg-card" style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 16px; font-weight: 500">איפה אנחנו</div><div style="font-size: 22px; font-weight: 600">המרכבה 40, חולון</div><div style="font-size: 16px">מרכז הסיירים, קומה א'</div></div><div class="fg-card" style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 16px; font-weight: 500">טלפון ווואטסאפ</div><a href="tel:+972533873891" dir="ltr" style="align-self: flex-start; font-size: 22px; font-weight: 600; text-decoration: none">053-387-3891</a><div style="font-size: 16px">תשובה מהירה בוואטסאפ, בימים א'–ה'</div></div></div><div class="fg-row"><a class="fg-btn fg-btn--lg" href="tickets.html">לכרטיסים מראש</a><a class="fg-btn fg-btn--lg fg-btn--outline" href="https://waze.com/ul?q=%D7%94%D7%9E%D7%A8%D7%9B%D7%91%D7%94%2040%20%D7%97%D7%95%D7%9C%D7%95%D7%9F&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a><a class="fg-btn fg-btn--lg fg-btn--outline" href="info.html">למידע שימושי</a></div>
+</div>
+</section>
 <footer class="fg-page fg-foot" data-theme="laser" style="position: relative; background: var(--night); color: var(--cream); padding: 88px clamp(16px, 6vw, 96px) 28px">
 <div aria-hidden="true" style="position: absolute; inset: -34px 0 auto 0; height: 68px; display: flex; justify-content: center; gap: 6px; overflow: hidden">
 <img src="assets/site/ball-orange.webp" alt="" style="width: 68px; height: 68px">
@@ -249,6 +254,11 @@
 חייגו</a>
 </div>
 </div>
-<script src="js/site.js?v=107ffcd9"></script>
+<div class="fg-dock" id="fgDock" data-hide="biz" data-theme="home">
+<a class="fg-btn fg-dock__main" href="#biz" data-cta="dock_main">לפנייה עסקית</a>
+<a class="fg-dock__ico fg-dock__wa" href="https://wa.me/972533873891" target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta="dock_whatsapp"><svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg><span>וואטסאפ</span></a>
+<a class="fg-dock__ico fg-dock__tel" href="tel:+972533873891" aria-label="חייגו" data-cta="dock_call"><svg class="fg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3A2.500 2.500 0 0 1 18.500 20 15.500 15.500 0 0 1 4 5.500 2.500 2.500 0 0 1 6.500 3z"></path></svg><span>חייגו</span></a>
+</div>
+<script src="js/site.js?v=6f92e7c6"></script>
 </body>
 </html>

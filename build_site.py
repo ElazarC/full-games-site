@@ -1,5 +1,6 @@
 """Builds index.html (home) and birthday.html from the design-canvas sources in canvas/."""
 import re, os, shutil
+import pages
 C = 'canvas/'
 SIZE = {os.path.getsize(p): p for d in ('assets/site', 'assets/clubs') for p in (os.path.join(d, f) for f in os.listdir(d))}
 BLOB = {  # canvas image id -> byte size of the uploaded file (svg sizes differ after upload, mapped by hand)
@@ -77,6 +78,32 @@ POOL = '''<div class="pool-wrap" id="poolWrap">
 <div class="grab-hint" id="grabHint">תפסו כדור וזרקו אותו ↑</div>
 </div>
 '''
+# The action that is always within reach, per page: (label, link, id of the section that already holds this action)
+DOCK = {
+    'index.html': ('לתכנון יום הולדת', 'birthday.html', ''),
+    'birthday.html': ('בדיקת תאריך פנוי', '#check-date', 'check-date'),
+    'jimbori.html': ('לכרטיסים מראש', 'tickets.html?type=jimbori', ''),
+    'jump.html': ('לכרטיסים מראש', 'tickets.html?type=combined', ''),
+    'arcade.html': ('לתכנון יום הולדת', 'birthday.html', ''),
+    'laser.html': ('להזמנת משחק לייזר', 'tickets.html?type=laser20', ''),
+    'prices.html': ('לכרטיסים מראש', 'tickets.html', ''),
+    'info.html': ('לכרטיסים מראש', 'tickets.html', ''),
+    'contact.html': ('לתכנון יום הולדת', 'birthday.html', ''),
+    'partners.html': ('לפנייה עסקית', '#biz', 'biz'),
+    'terms.html': ('לכרטיסים מראש', 'tickets.html', ''),
+    'accessibility.html': ('לכרטיסים מראש', 'tickets.html', ''),
+    '404.html': ('לתכנון יום הולדת', 'birthday.html', ''),
+}
+def dock(out):
+    if out not in DOCK: return ''   # the tickets page has its own summary bar
+    label, href, hide = DOCK[out]
+    return '''
+<div class="fg-dock" id="fgDock" data-hide="%s" data-theme="home">
+<a class="fg-btn fg-dock__main" href="%s" data-cta="dock_main">%s</a>
+<a class="fg-dock__ico fg-dock__wa" href="#" aria-label="וואטסאפ" data-cta="dock_whatsapp">%s<span>וואטסאפ</span></a>
+<a class="fg-dock__ico fg-dock__tel" href="#" aria-label="חייגו" data-cta="dock_call">%s<span>חייגו</span></a>
+</div>''' % (hide, href, label, pages.WA_ICO, pages.TEL_ICO)
+
 def page(name, out, title, desc, pool=False):
     emit(raw(name)[0], out, title, desc, pool)
 
@@ -112,6 +139,9 @@ def emit(b, out, title, desc, pool=False):
         b = b.replace('<button class="fg-btn fg-btn--lg fg-btn--block" type="button">בדיקת תאריך פנוי</button>', '<button class="fg-btn fg-btn--lg fg-btn--block" type="submit">בדיקת תאריך פנוי</button>')
         assert 'data-fg-form' in b and 'type="submit"' in b
     b = b.replace('href="#">לכרטיסים מראש</a>\n<a class="fg-btn fg-btn--secondary" href="#">לג\'ימבורי', 'href="tickets.html?type=jimbori">לכרטיסים מראש</a>\n<a class="fg-btn fg-btn--secondary" href="#">לג\'ימבורי')
+    b = b.replace('<div style="position: absolute; inset: 0 0 auto 0; z-index: 20">', '<div class="fg-hdr">')
+    assert 'class="fg-hdr"' in b
+    b += dock(out)
     b = linkify(b)
     b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
     html = '''<!doctype html>
@@ -175,6 +205,31 @@ a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
   .fg-burger { display:inline-flex !important; }
   header .fg-btn:not(.fg-burger) { margin-inline-start:auto; }
 }
+/* Always a call to action: the header stays with the visitor, and an action dock follows the scroll */
+.fg-hdr { position:fixed; inset:0 0 auto 0; z-index:300; transition:transform 260ms ease; }
+.fg-hdr header { transition:padding 200ms ease; }
+section[id], div[id="biz"], div[id="redeem"], #worlds { scroll-margin-top:104px; }
+.is-scrolled .fg-hdr header { padding-top:10px !important; padding-bottom:10px !important; }
+.is-scrolled .fg-hdr header > div:first-child { background:#ffffff !important; }
+.fg-dock { position:fixed; z-index:400; inset:auto auto 20px 20px; display:flex; align-items:center; gap:10px; padding:8px; border-radius:999px;
+  background:rgba(255,255,255,.92); border:2px solid var(--night); box-shadow:0 6px 0 var(--night), 0 18px 40px rgba(27,31,75,.28);
+  transform:translateY(140%); opacity:0; pointer-events:none; transition:transform 320ms cubic-bezier(.3,1.4,.5,1), opacity 200ms ease; }
+.fg-dock.on { transform:none; opacity:1; pointer-events:auto; }
+.fg-dock__main { border-radius:999px; white-space:nowrap; }
+.fg-dock__ico { display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:50%; border:2px solid var(--night); background:var(--lime); color:var(--night); box-shadow:0 4px 0 var(--night); transition:transform 150ms ease-out, box-shadow 150ms ease-out; }
+.fg-dock__ico:hover { transform:translateY(-2px); box-shadow:0 6px 0 var(--night); }
+.fg-dock__ico .fg-ico { width:24px; height:24px; }
+.fg-dock__ico span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.fg-dock__tel { background:#fff; display:none; }
+.fg-dock.pulse .fg-dock__main { animation:fg-nudge 900ms ease-in-out 2; }
+@keyframes fg-nudge { 30% { transform:translateY(-5px) rotate(-1.5deg); } 60% { transform:translateY(0) rotate(1deg); } }
+@media (max-width:900px) {
+  .fg-dock { inset:auto 10px 10px 10px; border-radius:26px; gap:8px; }
+  .fg-dock__main { flex:1; min-width:0; justify-content:center; }
+  .fg-dock__tel { display:grid; }
+  .has-dock footer.fg-page { padding-bottom:104px !important; }
+}
+@media (prefers-reduced-motion:reduce) { .fg-dock { transition:opacity 200ms ease; transform:none; } .fg-dock.pulse .fg-dock__main { animation:none; } }
 /* Inner pages */
 .fgs h1.fg-h1-sub { font-size:clamp(40px,5.4vw,76px); }
 .fgs h3 { letter-spacing:-.005em; }
@@ -195,7 +250,7 @@ a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 .fg-field__error[hidden] { display:none; }
 .fg-thanks { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
 /* Tickets form */
-.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:24px; }
+.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:110px; }
 .fg-tk__head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
 .fg-tk__step { display:flex; flex-direction:column; gap:16px; }
 .fg-tk__step[hidden] { display:none !important; }
@@ -231,6 +286,5 @@ for k, f in (('__B1__', 'ball-orange'), ('__B2__', 'ball-turquoise'), ('__B3__',
 open('js/pool.js', 'w', encoding='utf-8').write(p)
 page('Main', 'index.html', 'Full Games · יום מלא בכיף בחולון', "ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת במרכז הסיירים בחולון.", pool=True)
 page('Birthday', 'birthday.html', 'ימי הולדת בחולון · Full Games', 'חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.')
-import pages
 for out, title, desc, fn in pages.PAGES:
     emit(pages.WRAP % fn(), out, title, desc)

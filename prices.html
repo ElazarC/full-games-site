@@ -6,12 +6,12 @@
 <title>מחירון | Full Games חולון</title>
 <meta name="description" content="כל המחירים של פול גיימס חולון במקום אחד: כרטיסי כניסה, דילים, לייזר טאג וימי הולדת.">
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
-<link rel="stylesheet" href="css/site.css?v=84a01448">
+<link rel="stylesheet" href="css/site.css?v=9297a5b3">
 </head>
 <body>
 <div class="fg-page" style="position: relative; overflow: hidden; background: var(--night)">
 
-<div style="position: absolute; inset: 0 0 auto 0; z-index: 20">
+<div class="fg-hdr">
 <header class="fg-page" data-theme="home" style="padding: 20px clamp(16px, 4vw, 48px)">
 <div style="max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 12px; background: rgba(255,255,255,.86); border: 2px solid var(--night); border-radius: 28px; box-shadow: 0 6px 0 var(--night)">
 <a href="index.html" aria-label="Full Games, לדף הבית" style="display: flex; align-items: center; height: 48px; padding: 0 14px; background: #ffffff; border-radius: 18px">
@@ -249,6 +249,11 @@
 חייגו</a>
 </div>
 </div>
-<script src="js/site.js?v=107ffcd9"></script>
+<div class="fg-dock" id="fgDock" data-hide="" data-theme="home">
+<a class="fg-btn fg-dock__main" href="tickets.html" data-cta="dock_main">לכרטיסים מראש</a>
+<a class="fg-dock__ico fg-dock__wa" href="https://wa.me/972533873891" target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta="dock_whatsapp"><svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg><span>וואטסאפ</span></a>
+<a class="fg-dock__ico fg-dock__tel" href="tel:+972533873891" aria-label="חייגו" data-cta="dock_call"><svg class="fg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3A2.500 2.500 0 0 1 18.500 20 15.500 15.500 0 0 1 4 5.500 2.500 2.500 0 0 1 6.500 3z"></path></svg><span>חייגו</span></a>
+</div>
+<script src="js/site.js?v=6f92e7c6"></script>
 </body>
 </html>

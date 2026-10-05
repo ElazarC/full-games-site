@@ -134,6 +134,31 @@ a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
   .fg-burger { display:inline-flex !important; }
   header .fg-btn:not(.fg-burger) { margin-inline-start:auto; }
 }
+/* Always a call to action: the header stays with the visitor, and an action dock follows the scroll */
+.fg-hdr { position:fixed; inset:0 0 auto 0; z-index:300; transition:transform 260ms ease; }
+.fg-hdr header { transition:padding 200ms ease; }
+section[id], div[id="biz"], div[id="redeem"], #worlds { scroll-margin-top:104px; }
+.is-scrolled .fg-hdr header { padding-top:10px !important; padding-bottom:10px !important; }
+.is-scrolled .fg-hdr header > div:first-child { background:#ffffff !important; }
+.fg-dock { position:fixed; z-index:400; inset:auto auto 20px 20px; display:flex; align-items:center; gap:10px; padding:8px; border-radius:999px;
+  background:rgba(255,255,255,.92); border:2px solid var(--night); box-shadow:0 6px 0 var(--night), 0 18px 40px rgba(27,31,75,.28);
+  transform:translateY(140%); opacity:0; pointer-events:none; transition:transform 320ms cubic-bezier(.3,1.4,.5,1), opacity 200ms ease; }
+.fg-dock.on { transform:none; opacity:1; pointer-events:auto; }
+.fg-dock__main { border-radius:999px; white-space:nowrap; }
+.fg-dock__ico { display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:50%; border:2px solid var(--night); background:var(--lime); color:var(--night); box-shadow:0 4px 0 var(--night); transition:transform 150ms ease-out, box-shadow 150ms ease-out; }
+.fg-dock__ico:hover { transform:translateY(-2px); box-shadow:0 6px 0 var(--night); }
+.fg-dock__ico .fg-ico { width:24px; height:24px; }
+.fg-dock__ico span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.fg-dock__tel { background:#fff; display:none; }
+.fg-dock.pulse .fg-dock__main { animation:fg-nudge 900ms ease-in-out 2; }
+@keyframes fg-nudge { 30% { transform:translateY(-5px) rotate(-1.5deg); } 60% { transform:translateY(0) rotate(1deg); } }
+@media (max-width:900px) {
+  .fg-dock { inset:auto 10px 10px 10px; border-radius:26px; gap:8px; }
+  .fg-dock__main { flex:1; min-width:0; justify-content:center; }
+  .fg-dock__tel { display:grid; }
+  .has-dock footer.fg-page { padding-bottom:104px !important; }
+}
+@media (prefers-reduced-motion:reduce) { .fg-dock { transition:opacity 200ms ease; transform:none; } .fg-dock.pulse .fg-dock__main { animation:none; } }
 /* Inner pages */
 .fgs h1.fg-h1-sub { font-size:clamp(40px,5.4vw,76px); }
 .fgs h3 { letter-spacing:-.005em; }
@@ -154,7 +179,7 @@ a:hover > .fg-prop { transform:translateY(-4px) rotate(-6deg) scale(1.08); }
 .fg-field__error[hidden] { display:none; }
 .fg-thanks { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
 /* Tickets form */
-.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:24px; }
+.fg-tk { display:flex; flex-direction:column; gap:24px; max-width:860px; width:100%; margin:0 auto; scroll-margin-top:110px; }
 .fg-tk__head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
 .fg-tk__step { display:flex; flex-direction:column; gap:16px; }
 .fg-tk__step[hidden] { display:none !important; }
