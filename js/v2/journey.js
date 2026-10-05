@@ -174,14 +174,29 @@
   }
   /* 4 · arcade: the ball arcs in from above, shrinks with depth and enters the SCREEN. The machine switches on. */
   function playArcade(){
-    var sx = clamp(vw * 0.5 + (mobile ? 90 : 260), 0, vw), sy0 = window.scrollY - size, st = { k: 0 };
-    S.x = sx; S.y = sy0; S.o = 1; S.s = 0.6; S.sx = S.sy = 1;
+    var sx = clamp(vw * 0.5 + (mobile ? 110 : 300), 0, vw), sy0 = window.scrollY - size * 1.2, st = { k: 0 };
+    var big = mobile ? 1.9 : 2.3, small = mobile ? 0.75 : 0.85;       /* it comes in large, close to the camera, and is still a real ball when it hits */
+    S.x = sx; S.y = sy0; S.o = 1; S.s = big; S.sx = S.sy = 1;
     tl = G.timeline({ onComplete: function(){ tl = null; } });
-    tl.to(st, { k: 1, duration: 0.9, ease: 'none', onUpdate: function(){
+    tl.to(st, { k: 1, duration: 0.8, ease: 'power1.in', onUpdate: function(){
         var t = screenDoc(), k = st.k;                           /* the target moves with the camera: aim at it every frame */
-        S.x = sx + (t.x - sx) * k; S.y = sy0 + (t.y - sy0) * k * k; S.s = 0.6 + (0.16 - 0.6) * k; S.rot += 9; } })
-      .set(S, { o: 0 })
-      .call(function(){ screenOn(true); });
+        S.x = sx + (t.x - sx) * k; S.y = sy0 + (t.y - sy0) * k * k; S.s = big + (small - big) * k; S.rot += 11; } })
+      .call(function(){ var t = screenDoc(); impact(t.x - window.scrollX, t.y - window.scrollY); screenOn(true); })
+      .to(S, { sx: 1.35, sy: 0.6, duration: 0.07, ease: 'power2.out' })                        /* it flattens on the glass */
+      .to(S, { s: 0.15, o: 0, duration: 0.16, ease: 'power2.in' })                            /* and is swallowed by the screen */
+      .set(S, { sx: 1, sy: 1 });
+  }
+  /* the hit: a flash, two rings and sparks at the screen, and the cabinet takes the knock */
+  var hitEl = null;
+  function impact(x, y){
+    if (!hitEl) {
+      hitEl = document.createElement('div'); hitEl.className = 'v2-hit'; hitEl.setAttribute('aria-hidden', 'true');
+      var h = '<i class="v2-hit__flash"></i><i class="v2-hit__ring"></i><i class="v2-hit__ring v2-hit__ring--b"></i>';
+      for (var i = 0; i < 10; i++) h += '<i class="v2-hit__spark" style="--a:' + (i * 36 + (i % 2 ? 9 : -7)) + 'deg;--d:' + (i % 3 ? 1 : 0.72) + ';--c:' + ['#e6f866', '#ff4f5e', '#5cc8f5', '#ffd23f'][i % 4] + '"></i>';
+      hitEl.innerHTML = h; document.body.appendChild(hitEl);
+    }
+    hitEl.style.left = x + 'px'; hitEl.style.top = y + 'px';
+    hitEl.classList.remove('go'); arcView.classList.remove('is-hit'); void hitEl.offsetWidth; hitEl.classList.add('go'); arcView.classList.add('is-hit');
   }
   /* 5 · laser: the rule of the ball is broken here. A point of light stretches into a beam and hits the target. */
   function playLaser(){
@@ -241,7 +256,8 @@
     }
     emergeAt = throughPool ? performance.now() + (from === 0 ? 520 : 160) : 0;
     if (window.FGTramp && FGTramp.ready && !(to === 3 && fwd && anim)) FGTramp.still(M.net.x - M.mesh.x, to === 3 && !anim ? 14 : 0);
-    if (to < 4) screenOff(); else if (!(to === 4 && fwd && anim)) screenOn(false);
+    var intoArcade = anim && to === 4 && (from === 3 || from === 2);        /* also when a fast scroll jumped over the trampoline */
+    if (to < 4) screenOff(); else if (!intoArcade) screenOn(false);
     if (to < 5) beamOff(); else if (!(to === 5 && fwd && anim)) beamStatic();
     if (to !== 7) catcher.classList.remove('caught');
     switch (to) {
@@ -249,7 +265,7 @@
       case 1: S.o = 0; if (window.FGPool) FGPool.splash((fwd ? S.x : M.drop.x) - M.poolX, size * 0.72, fwd && anim ? (mobile ? 13 : 8) : 0, ballImg.src, mobile ? 1.8 : 1); break;
       case 2: S.o = 1; break;
       case 3: if (fwd && anim) playTramp(); else if (!anim) { S.x = M.net.x; S.y = M.net.y + 14 - size * 0.46; S.o = 1; } else S.o = 0; break;
-      case 4: S.o = 0; if (fwd && anim) playArcade(); break;
+      case 4: S.o = 0; if (intoArcade) playArcade(); break;
       case 5: S.o = 0; if (fwd && anim) playLaser(); break;
       case 6: S.o = 0; break;
       case 7: if (fwd && anim) playCatch(); else { S.x = M.hands.x; S.y = M.hands.y; S.rot = 0; S.o = 1; } break;
@@ -382,5 +398,5 @@
   S.x = M.foot.x; S.y = M.foot.y; S.o = 1;
   var s0 = stageAt(window.scrollY); stage = -1; enter(s0, -1);
   requestAnimationFrame(frame);
-  window.FGJourney = { state: function(){ return { stage: stage, x: Math.round(S.x), y: Math.round(S.y), s: +S.s.toFixed(2), o: S.o, arc: +arcP.toFixed(3), arcState: arcState }; } };
+  window.FGJourney = { impact: impact, state: function(){ return { stage: stage, x: Math.round(S.x), y: Math.round(S.y), s: +S.s.toFixed(2), o: S.o, arc: +arcP.toFixed(3), arcState: arcState }; } };
 })();
