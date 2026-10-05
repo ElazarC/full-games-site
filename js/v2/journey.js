@@ -27,7 +27,7 @@
   if (reduced) root.classList.add('v2-reduced');
   function $(id){ return document.getElementById(id); }
   var kicker = $('v2Kicker'), catcher = $('v2Catcher'), mesh = $('v2Mesh'), cab = $('v2Cab'), screen = $('v2Screen'),
-      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), arcWord = arc.querySelector('.fg-giant'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
+      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), arcWord = arc.querySelector('.fg-giant'), arcCover = $('v2ArcCover'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
   var sec = {}; ['hero', 'pick', 'benefits', 'jimbori', 'jump', 'arcade', 'laser', 'boss'].forEach(function(n){ sec[n] = $(n); });
   var arcGaimi = sec.arcade.querySelector('.v2-arcade__gaimi');
   var staticArcade = reduced;                               /* reduced motion: the arcade is a normal, un-pinned section */
@@ -45,13 +45,14 @@
   function rect(el){ var r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }; }
   function point(name){ var el = document.querySelector('[data-ball="' + name + '"]'); if (!el) return { x: 0, y: 0 }; var r = rect(el); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
   function measure(){
+    sec.laser.style.transform = ''; laserPin = 0;
     vh = window.innerHeight; vw = document.documentElement.clientWidth; size = ball.offsetWidth || 60; mobile = vw < 900;
     M.foot = point('foot'); M.drop = point('drop'); M.hands = point('hands');
     var hero = rect(sec.hero), pick = rect(sec.pick), ben = rect(sec.benefits);
     var pw = rect(poolWrap);
     M.poolX = pw.x; M.poolBottom = pw.y + pw.h; M.surface = M.poolBottom - vh * 0.20;
-    var mr = rect(mesh), top = (window.FGTramp && FGTramp.top) || 26;
-    M.mesh = mr; M.net = { x: mr.x + mr.w / 2, y: mr.y + top };
+    var mr = rect(mesh);
+    M.mesh = mr; M.net = { x: mr.x + mr.w / 2, y: mr.y + mr.h / 2 };            /* the middle of the mat */
     M.arc = rect(sec.arcade);
     var ls = rect(sec.laser), tg = rect(target);
     M.laser = ls; M.target = { x: tg.x + tg.w / 2 - ls.x, y: tg.y + tg.h / 2 - ls.y };
@@ -133,7 +134,7 @@
   /* 3 · trampoline: anticipation → impact → compression → release. The ball's weight drags the spring mesh down; the ball
         itself rides on the mesh, so what you see is the net's own physics. Then it is fired up and away. */
   function playTramp(){
-    var D = mobile ? 40 : 78, st = { d: 0 }, ride = true, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
+    var D = (window.FGTramp && FGTramp.maxDip) || 34, st = { d: 0 }, ride = true, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
     S.x = M.net.x; S.o = 1; S.s = 1;
     function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = ny + (T && T.ready ? T.rimY() : st.d) - size * 0.46; }
     if (T) T.hit(lx, 1.6);
@@ -208,7 +209,7 @@
     kill();
     S.s = 1; S.sx = S.sy = 1;
     if (window.FGPool && to !== 1) FGPool.removeBig();
-    if (window.FGTramp && FGTramp.ready && !(to === 3 && fwd && anim)) FGTramp.still(M.net.x - M.mesh.x, to === 3 && !anim ? 18 : 0);
+    if (window.FGTramp && FGTramp.ready && !(to === 3 && fwd && anim)) FGTramp.still(M.net.x - M.mesh.x, to === 3 && !anim ? 14 : 0);
     if (to < 4) screenOff(); else if (!(to === 4 && fwd && anim)) screenOn(false);
     if (to < 5) beamOff(); else if (!(to === 5 && fwd && anim)) beamStatic();
     if (to !== 7) catcher.classList.remove('caught');
@@ -231,9 +232,10 @@
     var span = Math.max(1, M.arc.h - vh), p = clamp((sy - M.arc.y) / span, 0, 1);
     var st = sy < M.arc.y ? 'before' : sy > M.arc.y + span ? 'after' : 'pinned';
     if (st !== arcState) { arcState = st; arc.classList.toggle('is-pinned', st === 'pinned'); arc.classList.toggle('is-after', st === 'after'); }
-    var lo = sy >= M.arc.y + span ? 1 : smooth(range(p, 0.84, 0.97));                         /* the laser world waits under the pinned scene, unseen */
-    if (lo !== laserO) { laserO = lo; sec.laser.style.opacity = lo === 1 ? '' : lo.toFixed(3); sec.laser.style.visibility = lo === 0 ? 'hidden' : ''; }
-    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) return;                 /* not on screen: do nothing */
+    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) {                        /* not on screen: leave the laser section as it is in the page */
+      if (laserVis !== true || laserPin) { laserVis = true; laserPin = 0; sec.laser.style.visibility = ''; sec.laser.style.transform = ''; arcCover.style.display = 'none'; }
+      return;
+    }
     var use3d = window.FGArcade && FGArcade.ready;
     if (use3d) p = FGArcade.render(p);                                                       /* the camera eases after the scroll */
     if (Math.abs(p - arcP) < 0.0005 && arcP !== 0) return;
@@ -242,15 +244,27 @@
     arcCopy.style.opacity = copy.toFixed(3); arcCopy.style.pointerEvents = copy < 0.4 ? 'none' : '';
     arcCopy.style.transform = 'translate3d(0,' + (-(1 - copy) * 30).toFixed(1) + 'px,0)';
     if (arcGaimi) arcGaimi.style.setProperty('--hide', (1 - copy).toFixed(3));
-    if (arcWord) arcWord.style.opacity = (1 - smooth(range(p, 0.4, 0.7))).toFixed(3);         /* the word leaves before the screen fills the view */
+    if (arcWord) arcWord.style.opacity = (1 - smooth(range(p, 0.25, 0.45))).toFixed(3);         /* the word leaves before the screen fills the view */
     arcView.style.setProperty('--centre', smooth(range(p, 0.04, 0.42)).toFixed(4));
-    var open = smooth(range(p, 0.9, 1));                                                     /* the dark screen dissolves: the laser world is already there, underneath */
+    /* the window in the machine: the laser world is held still at the top of the viewport, under the pinned scene.
+       A cover in the arcade's own sky hides it everywhere except through the screen. */
+    var h = use3d ? FGArcade.hole : (p > 0.86 ? 1 : 0), pinY = st === 'pinned' && h > 0.002 ? Math.round(sy - M.laser.y) : 0;
+    if (pinY !== laserPin) { laserPin = pinY; sec.laser.style.transform = pinY ? 'translate3d(0,' + pinY + 'px,0)' : ''; }
+    var vis = st === 'after' || h > 0.002;
+    if (vis !== laserVis) { laserVis = vis; sec.laser.style.visibility = vis ? '' : 'hidden'; arcCover.style.display = vis && st === 'pinned' && use3d ? 'block' : 'none'; }
+    if (st !== 'pinned') arcCover.style.display = 'none';
+    else if (vis && use3d) {
+      var q = FGArcade.quad(), clip;
+      clip = 'polygon(evenodd,0 0,' + vw + 'px 0,' + vw + 'px ' + vh + 'px,0 ' + vh + 'px,0 0,' + q.map(function(c){ return c[0].toFixed(1) + 'px ' + c[1].toFixed(1) + 'px'; }).join(',') + ',' + q[0][0].toFixed(1) + 'px ' + q[0][1].toFixed(1) + 'px)';
+      arcCover.style.clipPath = clip; arcCover.style.webkitClipPath = clip;
+    }
+    var open = smooth(range(p, 0.93, 1));                                                    /* the last of the cabinet dissolves */
     arcView.style.opacity = (1 - open).toFixed(3);
     arc.style.visibility = (st === 'after' && open > 0.99) ? 'hidden' : '';
     if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.42, 0.9)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
   }
 
-  var laserO = -1;
+  var laserPin = 0, laserVis = null;
   var tmp = { x: 0, s: 1 };
   function frame(now){
     if (M.ok) {

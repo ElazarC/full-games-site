@@ -79,8 +79,8 @@
 .v2-jimbori__stage { min-height:0; aspect-ratio:auto; }
 .v2-jump { min-height:860px; padding-top:150px; }
 .v2-cube { position:absolute; width:22%; height:auto; filter:drop-shadow(0 10px 10px rgba(27,31,75,.25)); animation:fg-float 7s ease-in-out infinite; }
-.v2-cube--a { right:-6%; bottom:-6%; transform:rotate(-8deg); }
-.v2-cube--b { left:-4%; bottom:-10%; width:17%; animation-delay:-3s; }
+.v2-cube--a { right:-7%; bottom:-10%; transform:rotate(-8deg); }
+.v2-cube--b { left:-6%; bottom:-14%; width:17%; animation-delay:-3s; }
 .v2-cab > img { display:block; width:100%; height:100%; }
 .v2-screen { position:absolute; left:28.2%; top:28.6%; width:48.2%; height:26.2%; border-radius:9% / 8%; overflow:hidden; transform:perspective(600px) rotateY(-7deg) skewY(-1.2deg); background:#0b0f2a; opacity:0; transition:opacity 160ms; }
 .v2-screen.on { opacity:1; background:radial-gradient(120% 90% at 50% 40%,#3a2ea0 0%,#1b1f4b 70%); box-shadow:inset 0 0 22px rgba(92,200,245,.55); }
@@ -205,10 +205,10 @@
 }
 
 /* ---------- trampoline: a frame in SVG and HTML, the bed is a spring mesh on canvas (js/v2/tramp.js) ---------- */
-.v2-tramp { position:relative; width:100%; max-width:680px; aspect-ratio:1279/532; margin:150px auto 70px; }
-.v2-tramp__frame { position:absolute; inset:0; display:block; width:100%; height:100%; filter:drop-shadow(0 14px 12px rgba(27,31,75,.22)); }
-.v2-tramp__shadow { position:absolute; left:4%; right:4%; bottom:-5%; height:10%; border-radius:50%; background:radial-gradient(closest-side,rgba(27,31,75,.3),rgba(27,31,75,0)); }
-.v2-tramp__mesh { position:absolute; left:25.5%; width:49%; top:calc(17.6% - 26px); height:230px; touch-action:pan-y; cursor:grab; }
+.v2-tramp { position:relative; width:100%; max-width:640px; aspect-ratio:1225/637; margin:140px auto 60px; }
+.v2-tramp__frame { position:absolute; inset:0; display:block; width:100%; height:100%; filter:drop-shadow(0 16px 14px rgba(27,31,75,.2)); }
+.v2-tramp__shadow { position:absolute; left:8%; right:8%; bottom:-3%; height:12%; border-radius:50%; background:radial-gradient(closest-side,rgba(27,31,75,.3),rgba(27,31,75,0)); }
+.v2-tramp__mesh { position:absolute; left:13.47%; width:73.06%; top:11.62%; height:43.48%; touch-action:pan-y; cursor:grab; }
 
 /* ---------- arcade: a pinned 3D scene. Scroll moves the camera into the screen; the screen opens onto the laser world ---------- */
 .v2-arcade { position:relative; z-index:3; height:260vh; margin-bottom:-100vh; padding:0; pointer-events:none; }
@@ -236,7 +236,6 @@
 
 @media (max-width:900px) {
   .v2-tramp { max-width:360px; margin:150px auto 70px; }
-  .v2-tramp__mesh { height:150px; }
   .v2-arcade { height:240vh; }
   .v2-arc__view { transform:translate3d(0,calc((1 - var(--centre)) * 13vh),0); }
   .v2-arc__copy { top:92px; right:16px; left:16px; width:auto; margin-top:0; }
@@ -259,3 +258,6 @@
 .v2-reduced .grab-hint.on { animation:none; opacity:1; }
 /* background words drift left with the scroll (js/v2/ui.js sets --drift) */
 .v2 .fg-giant { --drift:0px; transform:translate3d(var(--drift),-50%,0); will-change:transform; }
+
+/* the arcade's own sky, opaque, with a cut-out where the machine's screen is: the laser world shows only through the screen */
+.v2-arc__cover { display:none; position:absolute; inset:0; z-index:-2; }

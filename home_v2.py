@@ -195,7 +195,7 @@ def jump():
 </div>
 <div class="v2-tramp" id="v2Tramp" aria-hidden="true">
 <i class="v2-tramp__shadow"></i>
-<img class="v2-tramp__frame" src="%stramp-frame.webp" alt="" width="1279" height="532" loading="lazy" decoding="async">
+<img class="v2-tramp__frame" src="%strampoline.webp" alt="" width="1225" height="637" loading="lazy" decoding="async">
 <canvas class="v2-tramp__mesh" id="v2Mesh"></canvas>
 <img class="v2-cube v2-cube--a" src="%scube-coral.webp" alt="" width="420" height="420" loading="lazy">
 <img class="v2-cube v2-cube--b" src="%scube-sky.webp" alt="" width="420" height="420" loading="lazy">
@@ -208,6 +208,7 @@ def arcade():
     return '''
 <section id="arcade" class="fg-world fg-world--arcade fg-grain v2-arcade" data-theme="arcade">
 <div class="v2-arc" id="v2Arc">
+<i class="v2-arc__cover fg-world--arcade" id="v2ArcCover"></i>
 <p class="fg-giant" aria-hidden="true">ARCADE</p>
 <div class="v2-arc__view" id="v2ArcView" data-src="js/v2/arcade.js" data-model="assets/v2/full-games-arcade.glb" role="img" aria-label="מכונת ארקייד תלת-ממדית">
 <div class="v2-cab" id="v2Cab">
