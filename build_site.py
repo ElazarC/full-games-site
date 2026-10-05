@@ -53,6 +53,7 @@ def clubs():
 
 def header(out):
     h, _ = raw('Header')
+    if out == 'index-v2.html': h = h.replace('<a href="#">מחירון</a>', '<a href="#benefits">הטבות</a>\n<a href="#">מחירון</a>'); assert '#benefits' in h
     h = h.replace('<a href="HeaderMenu.dc.html" style', '<a href="#" id="fgMegaBtn" aria-expanded="false" aria-controls="fgMega" style')
     h = h.replace('href="MobileMenu.dc.html" aria-label="פתיחת התפריט"', 'href="#" id="fgBurger" aria-label="פתיחת התפריט"')
     m, _ = raw('HeaderMenu')
@@ -69,6 +70,10 @@ def mobile(out):
     m, _ = raw('MobileMenu')
     m = m.replace('style="width: 390px; height: 844px; display: flex; flex-direction: column; gap: 14px; padding: 16px"', 'id="fgMobile" hidden')
     assert 'fgMobile' in m
+    if out == 'index-v2.html':
+        row = '<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; border-bottom: 2px solid var(--line-soft)">כרטיסים מראש <span aria-hidden="true">←</span></a>'
+        assert row in m
+        m = m.replace(row, row.replace('href="#"', 'href="#benefits"').replace('כרטיסים מראש', 'הטבות ומועדונים') + '\n' + row)
     m = m.replace('href="Main.dc.html" aria-label="סגירת התפריט"', 'href="#" id="fgClose" aria-label="סגירת התפריט"')
     m = m.replace('class="fg-page fg-world', 'class="fg-mobile fg-page fg-world')
     return re.sub(r'<a class="fg-card" href="#"( style="[^"]*"><span class="fg-chip fg-world--(\w+))', lambda x: '<a class="fg-card" href="%s.html"%s' % (x.group(2), x.group(1)), m)
@@ -93,21 +98,22 @@ DOCK = {
     'terms.html': ('לכרטיסים מראש', 'tickets.html', ''),
     'accessibility.html': ('לכרטיסים מראש', 'tickets.html', ''),
     '404.html': ('לתכנון יום הולדת', 'birthday.html', ''),
+    'index-v2.html': ('לתכנון יום הולדת', 'birthday.html', 'boss'),
 }
 def dock(out):
     if out not in DOCK: return ''   # the tickets page has its own summary bar
     label, href, hide = DOCK[out]
     return '''
 <div class="fg-dock" id="fgDock" data-hide="%s" data-theme="home">
-<a class="fg-btn fg-dock__main" href="%s" data-cta="dock_main">%s</a>
+<a class="fg-btn fg-dock__main" href="%s" data-cta="dock_main">%s</a>%s
 <a class="fg-dock__ico fg-dock__wa" href="#" aria-label="וואטסאפ" data-cta="dock_whatsapp">%s<span>וואטסאפ</span></a>
 <a class="fg-dock__ico fg-dock__tel" href="#" aria-label="חייגו" data-cta="dock_call">%s<span>חייגו</span></a>
-</div>''' % (hide, href, label, pages.WA_ICO, pages.TEL_ICO)
+</div>''' % (hide, href, label, '\n<a class="fg-dock__link" href="#benefits" data-cta="dock_benefits">יש לי הטבה</a>' if out == 'index-v2.html' else '', pages.WA_ICO, pages.TEL_ICO)
 
 def page(name, out, title, desc, pool=False):
     emit(raw(name)[0], out, title, desc, pool)
 
-def emit(b, out, title, desc, pool=False):
+def emit(b, out, title, desc, pool=False, head='', v2=False):
     b = b.replace('<dc-import name="Header" hint-size="100%,120px"></dc-import>', header(out))
     b = b.replace('<dc-import name="Clubs" hint-size="100%,600px"></dc-import>', clubs())
     b = b.replace('<dc-import name="Footer" hint-size="100%,470px"></dc-import>', raw('Footer')[0])
@@ -126,6 +132,10 @@ def emit(b, out, title, desc, pool=False):
                    '<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>\n'
                    '<script src="js/pool.js"></script>\n' + scripts)
     if 'id="tk"' in b: scripts = '<script src="js/tickets.js"></script>\n' + scripts
+    if 'id="bd-name"' in b: scripts += '\n<script src="js/prefill.js"></script>'
+    if v2:
+        scripts = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>\n'
+                   '<script src="js/v2/pool.js"></script>\n<script src="js/v2/journey.js"></script>\n<script src="js/v2/ui.js"></script>\n' + scripts)
     b += '\n' + mobile(out)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)" style="[^"]*"></span>', lambda x: '<img class="fg-prop fg-prop--sm" src="assets/props/%s.webp" alt="" width="52" height="52">' % x.group(1), b)
     b = re.sub(r'<span class="fg-chip fg-world--(\w+)"></span>', lambda x: '<img class="fg-prop" src="assets/props/%s.webp" alt="" width="72" height="72">' % x.group(1), b)
@@ -142,6 +152,9 @@ def emit(b, out, title, desc, pool=False):
     b = b.replace('<div style="position: absolute; inset: 0 0 auto 0; z-index: 20">', '<div class="fg-hdr">')
     assert 'class="fg-hdr"' in b
     b += dock(out)
+    if v2: b = b.replace('href="index.html"', 'href="index-v2.html"')
+    if v2: b = '<a class="v2-skip" href="#pick">דלגו לתוכן</a>\n' + b
+    if v2: b = b.replace('<div class="fg-page" style="position: relative; overflow: hidden', '<div class="fg-page v2" style="position: relative; overflow: hidden', 1)
     b = linkify(b)
     b = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: FILES[m.group(1)], b)
     html = '''<!doctype html>
@@ -153,18 +166,18 @@ def emit(b, out, title, desc, pool=False):
 <meta name="description" content="%s">
 <link rel="stylesheet" href="css/bundle.css">
 <link rel="stylesheet" href="css/site.css">
-</head>
+%s</head>
 <body>
 %s
 %s
 </body>
 </html>
-''' % (title, desc, b, scripts)
+''' % (title, desc, head, b, scripts)
     import hashlib
     def ver(m):
         f = m.group(2)
         return '%s="%s?v=%s"' % (m.group(1), f, hashlib.md5(open(f, 'rb').read()).hexdigest()[:8])
-    html = re.sub(r'(href|src)="((?:css|js)/[\w.]+)"', ver, html)
+    html = re.sub(r'(href|src)="((?:css|js)/[\w./]+)"', ver, html)
     open(out, 'w', encoding='utf-8').write(html)
     print(out, len(html), 'dead links:', len(re.findall(r'href="#"', b)), sorted(set(re.findall(r'\[[^\]\n]{3,90}\]', b))))
 
@@ -288,3 +301,10 @@ page('Main', 'index.html', 'Full Games · יום מלא בכיף בחולון', 
 page('Birthday', 'birthday.html', 'ימי הולדת בחולון · Full Games', 'חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.')
 for out, title, desc, fn in pages.PAGES:
     emit(pages.WRAP % fn(), out, title, desc)
+
+# Homepage V2: lives next to index.html and never replaces it
+import home_v2
+emit(pages.WRAP % home_v2.body(), 'index-v2.html', 'Full Games חולון | ג\'ימבורי, טרמפולינות, לייזר טאג וימי הולדת',
+     "מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.",
+     head='<link rel="stylesheet" href="css/v2.css">\n<link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">\n'
+          '<link rel="preload" as="image" href="assets/elements/ball-hero.webp">\n', v2=True)
