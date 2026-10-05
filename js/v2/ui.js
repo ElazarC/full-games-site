@@ -89,3 +89,24 @@
     location.href = 'birthday.html' + (q.length ? '?' + q.join('&') : '') + '#check-date';
   });
 })();
+
+/* background words: a slow drift to the left while their section crosses the screen */
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var words = [].slice.call(document.querySelectorAll('.v2 .fg-giant')).map(function(el){ return { el: el, host: el.closest('section') || el.parentNode, last: null }; });
+  if (!words.length) return;
+  var tick = false;
+  function run(){
+    tick = false;
+    var vh = window.innerHeight, range = Math.min(window.innerWidth * 0.16, 190);
+    words.forEach(function(w){
+      var r = w.host.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      var t = (vh - r.top) / (vh + r.height), x = Math.round((0.5 - t) * range * 2) / 2;      /* enters from the right, leaves to the left */
+      if (x !== w.last) { w.last = x; w.el.style.setProperty('--drift', x + 'px'); }
+    });
+  }
+  window.addEventListener('scroll', function(){ if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
+  window.addEventListener('resize', run, { passive: true });
+  run();
+})();

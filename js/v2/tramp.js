@@ -21,19 +21,19 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var mobile = width < 380;
+    var mobile = width < 230;
     cols = Math.min(96, Math.max(mobile ? 34 : 46, Math.ceil(width / (mobile ? 9.5 : 8))));
-    rows = mobile ? 16 : 22;
-    var depth = API.depth = Math.min(height - API.top - 96, Math.max(96, width * 0.3));
+    rows = mobile ? 6 : 8;
+    var depth = API.depth = Math.max(26, Math.min(58, width * 0.17));    /* a mat with some thickness, not a deep skirt */
     points = [];
     for (var r = 0; r < rows; r++) {
-      var t = r / (rows - 1), curved = Math.pow(t, 1.5);
+      var t = r / (rows - 1), curved = Math.pow(t, 1.2);
       var y = API.top + depth * curved;
-      var half = width * (0.5 - t * 0.085);                       /* the bed narrows as it goes down, like a skirt */
+      var half = width * (0.5 - t * 0.03);
       for (var c = 0; c < cols; c++) {
         var u = (c / (cols - 1)) * 2 - 1, x = width * 0.5 + u * half;
-        /* the rim is free to dip under the ball; the sides and the bottom edge are fixed to the frame */
-        points.push({ x: x, y: y, ox: x, oy: y, vx: 0, vy: 0, pinned: r === rows - 1 || c === 0 || c === cols - 1 });
+        /* the rim is free to dip under the ball; only the two sides are fixed to the frame: the whole mat sags */
+        points.push({ x: x, y: y, ox: x, oy: y, vx: 0, vy: 0, pinned: c === 0 || c === cols - 1 });
       }
     }
     draw();
@@ -51,7 +51,7 @@
       if (c < cols - 1) spring(p, points[idx(r, c + 1)]);
       if (r < rows - 1) spring(p, points[idx(r + 1, c)]);
     }
-    var wy = API.top + weight.d, R = PRESS_RADIUS * (width < 380 ? 0.8 : 1.15);
+    var wy = API.top + weight.d, R = Math.min(PRESS_RADIUS * 1.15, width * 0.3);
     for (var i = 0; i < points.length; i++) {
       p = points[i];
       if (p.pinned) { p.x = p.ox; p.y = p.oy; continue; }
@@ -96,8 +96,8 @@
       ctx.strokeStyle = 'rgba(160,220,255,' + (0.16 + glow).toFixed(3) + ')'; ctx.lineWidth = 0.7 + glow * 1.8; ctx.stroke();
     }
     for (c = 1; c < cols - 1; c += 2) {
-      var e2 = 0; for (r = 0; r < rows; r += 3) { p = points[idx(r, c)]; e2 += Math.hypot(p.vx, p.vy); }
-      var glow2 = Math.min(0.5, e2 / (rows / 3) * 0.2);
+      var e2 = 0; for (r = 0; r < rows; r += 2) { p = points[idx(r, c)]; e2 += Math.hypot(p.vx, p.vy); }
+      var glow2 = Math.min(0.5, e2 / (rows / 2) * 0.2);
       ctx.beginPath(); for (r = 0; r < rows; r++) { p = points[idx(r, c)]; r ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
       ctx.strokeStyle = 'rgba(160,220,255,' + (0.1 + glow2).toFixed(3) + ')'; ctx.lineWidth = 0.6 + glow2 * 1.7; ctx.stroke();
     }
@@ -135,7 +135,7 @@
   API.hit = function(x, power){ pulseX = x; pulse = Math.max(pulse, power); wake(); };
   API.release = function(kick){                                    /* the bed snaps back up and overshoots the rest line */
     weight.on = false; pulse = 0; kick = kick || 1;
-    var R = PRESS_RADIUS * 1.5;
+    var R = Math.min(PRESS_RADIUS * 1.5, width * 0.4);
     for (var i = 0; i < points.length; i++) { var p = points[i], dx = Math.abs(weight.x - p.x); if (!p.pinned && dx < R) p.vy -= kick * 5.2 * Math.pow(1 - dx / R, 1.4) * Math.min(1, (p.y - p.oy) / 30 + 0.25); }
     wake();
   };

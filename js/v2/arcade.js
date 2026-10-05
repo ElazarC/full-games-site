@@ -19,7 +19,7 @@ const ease = (v) => v * v * (3 - 2 * v);
 const cubic = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
 
 /* where each move sits inside the scene's scroll (shorter than the original 520vh pin) */
-export const TIMING = { orbit: [0.12, 0.56], zoom: [0.6, 0.93], fade: [0.9, 0.995] };
+export const TIMING = { orbit: [0.04, 0.5], zoom: [0.42, 0.9], fade: [0.86, 1] };
 
 let renderer, scene, camera, model, metrics, screen, tex, tctx, current = 0, lastW = 0, lastH = 0, t0 = performance.now();
 
@@ -57,21 +57,45 @@ function init(){
   }, undefined, () => { API.failed = true; host.classList.add('no-webgl'); });
 }
 
-/* the live screen: a plane just in front of the glass, facing +X like the cabinet front */
+/* the live screen. The glass was measured on the model (front projection): it is a convex CRT that leans back under the
+   hood. The screen mesh is laid ON the glass: every vertex is dropped onto the model with a ray, so it sits inside the
+   bezel and follows its curve; the rounded corners are cut in the texture. */
+const GLASS = { top: 1.9675, bottom: 1.228, left: 0.423, right: -0.435, inset: 0.012 };   /* in normalised model units (height 2.72) */
 function addScreen(){
   const c = document.createElement('canvas'); c.width = c.height = 256; tctx = c.getContext('2d');
   tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
-  /* measured against the model: the glass is recessed under the hood and leans back a little */
-  const S = API.screenBox = { w: metrics.axisZ * 0.677, h: metrics.height * 0.254, y: metrics.height * 0.596, x: 0.2, tilt: -0.2 };
-  screen = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true, opacity: 0 }));
-  screen.rotation.order = 'YXZ'; screen.rotation.y = Math.PI / 2; screen.rotation.x = S.tilt;
-  screen.position.set(S.x, S.y, 0);
+  const k = metrics.height / 2.72, G = { top: GLASS.top * k - GLASS.inset, bottom: GLASS.bottom * k + GLASS.inset, left: GLASS.left * k - GLASS.inset, right: GLASS.right * k + GLASS.inset };
+  const N = 14, pos = [], uv = [], index = [], ray = new THREE.Raycaster(), dir = new THREE.Vector3(-1, 0, 0), from = new THREE.Vector3();
+  model.updateMatrixWorld(true);
+  const drop = (y, z) => { from.set(5, y, z); ray.set(from, dir); const h = ray.intersectObject(model, true)[0]; return h ? h.point.x : null; };
+  const xs = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const v = i / N, u = j / N, y = G.top + (G.bottom - G.top) * v, z = G.left + (G.right - G.left) * u;
+    xs.push(drop(y, z)); pos.push(0, y, z); uv.push(u, 1 - v);
+  }
+  /* the plane the glass lies in (from its top and bottom middle); a vertex whose ray caught the bezel is put back on it */
+  const yT = G.top - 0.06, yB = G.bottom + 0.06, xT = drop(yT, 0) ?? 0, xB = drop(yB, 0) ?? 0, slope = (xB - xT) / (yB - yT);
+  const planeX = (y) => xT + (y - yT) * slope;
+  for (let n = 0; n < xs.length; n++) {
+    const y = pos[n * 3 + 1], px = planeX(y);
+    let x = xs[n]; if (x === null || Math.abs(x - px) > 0.07) x = px;
+    pos[n * 3] = x + 0.006;
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + 1, d = a + N + 1, e = d + 1; index.push(a, d, b, b, d, e); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(index);
+  screen = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true, opacity: 0, side: THREE.DoubleSide }));
   scene.add(screen);
+  const cy = (G.top + G.bottom) / 2, tilt = Math.atan(slope);              /* the glass normal leans up by the same angle */
+  API.screenBox = { c: new THREE.Vector3(planeX(cy) + 0.03, cy, (G.left + G.right) / 2), n: new THREE.Vector3(Math.cos(tilt), -Math.sin(tilt), 0).normalize(),
+    w: Math.abs(G.left - G.right), h: (G.top - G.bottom) / Math.cos(tilt) };
   paintScreen(0, 0);
 }
 /* pixel game on the screen. As the camera closes in, the ball comes to the centre and turns into a point of light. */
 function paintScreen(time, zoom){
   const g = tctx, W = 256;
+  g.clearRect(0, 0, W, W); g.save();
+  g.beginPath(); g.roundRect(0, 0, W, W, 22); g.clip();
   const bg = g.createRadialGradient(W / 2, W * 0.45, 10, W / 2, W / 2, W * 0.75);
   bg.addColorStop(0, '#3a2ea0'); bg.addColorStop(1, '#12163c');
   g.fillStyle = bg; g.fillRect(0, 0, W, W);
@@ -79,20 +103,17 @@ function paintScreen(time, zoom){
   const bx = 24 + tri(time * 0.55) * (W - 72), by = 70 + tri(time * 1.5 + 0.3) * (W - 150);
   const k = ease(zoom), cx = bx + (W / 2 - 12 - bx) * k, cy = by + (W / 2 - 12 - by) * k;
   const snap = (v) => Math.round(v / px) * px;
-  if (k < 0.98) {
-    g.fillStyle = '#e6f866'; g.fillRect(snap(bx - 20 + (W / 2 - 32 - (bx - 20)) * k), W - 40, 64, 8);
-    g.globalAlpha = (1 - k) * (Math.floor(time * 2) % 2 ? 1 : 0.25);
-    g.fillStyle = '#ffd23f'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText('START', W / 2, 40);
-    g.globalAlpha = 1;
-  }
+  g.fillStyle = '#e6f866'; g.fillRect(snap(bx - 20 + (W / 2 - 32 - (bx - 20)) * k), W - 40, 64, 8);
+  g.globalAlpha = (1 - k) * (Math.floor(time * 2) % 2 ? 1 : 0.25);
+  g.fillStyle = '#ffd23f'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText('START', W / 2, 40);
+  g.globalAlpha = 1;
   g.fillStyle = '#ff9aa3'; g.fillRect(snap(cx), snap(cy), 24, 24);
   g.fillStyle = '#ff4f5e'; g.fillRect(snap(cx) + 4, snap(cy) + 4, 20, 20);
-  if (k > 0.05) {                                                  /* the ball becomes light */
-    const glow = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, 20 + k * 150);
-    glow.addColorStop(0, 'rgba(255,255,255,' + (0.95 * k) + ')'); glow.addColorStop(0.25, 'rgba(230,248,102,' + (0.7 * k) + ')'); glow.addColorStop(1, 'rgba(230,248,102,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, W, W);
-  }
   g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < W; y += 4) g.fillRect(0, y, W, 1);
+  /* closing in, the game sinks into the dark of the laser arena: the picture that fills the view is the next world's night */
+  const dark = ease(range(zoom, 0.45, 0.95));
+  if (dark > 0) { g.globalAlpha = dark; g.fillStyle = '#10143c'; g.fillRect(0, 0, W, W); g.globalAlpha = 1; }
+  g.restore();
   tex.needsUpdate = true;
 }
 
@@ -113,14 +134,15 @@ function fitDistance(angle, m){
 function place(p){
   const orbit = cubic(range(p, TIMING.orbit[0], TIMING.orbit[1])), zoom = cubic(range(p, TIMING.zoom[0], TIMING.zoom[1]));
   const angle = THREE.MathUtils.lerp(THREE.MathUtils.degToRad(30), THREE.MathUtils.degToRad(90), orbit);
-  const radius = fitDistance(angle, metrics) * THREE.MathUtils.lerp(1.12, 1, ease(range(p, 0.26, TIMING.orbit[1])));
+  const radius = fitDistance(angle, metrics) * THREE.MathUtils.lerp(1.12, 1, ease(range(p, 0.2, TIMING.orbit[1])));
   const fullView = new THREE.Vector3(Math.sin(angle) * radius, metrics.height * 0.49, Math.cos(angle) * radius);
-  const S = API.screenBox;
-  /* stop a little in front of the glass and look slightly inwards; never through the cabinet body */
-  const screenView = new THREE.Vector3(S.x + 0.62, S.y + 0.02, 0);
+  const S = API.screenBox, t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  /* end square in front of the glass, close enough that the screen alone fills the viewport */
+  const d = Math.min(S.h / (2 * t), S.w / (2 * t * camera.aspect)) * 0.8;
+  const screenView = S.c.clone().addScaledVector(S.n, d);
   camera.position.lerpVectors(fullView, screenView, zoom);
   const bodyTarget = new THREE.Vector3(0, metrics.height * 0.49, 0);
-  camera.lookAt(bodyTarget.lerp(new THREE.Vector3(S.x - 0.08, S.y, 0), zoom));
+  camera.lookAt(bodyTarget.lerp(S.c, Math.min(1, zoom * 1.5)));
   return zoom;
 }
 
@@ -128,7 +150,7 @@ function place(p){
 API.render = function(target, instant){
   if (!API.ready) return;
   resize();
-  current = instant ? target : current + (target - current) * 0.09;       /* the camera eases after the scroll */
+  current = instant ? target : current + (target - current) * 0.2;       /* the camera eases after the scroll */
   const zoom = place(current);
   const want = API.on ? 1 : 0, m = screen.material;
   m.opacity += (want - m.opacity) * 0.2; screen.visible = m.opacity > 0.01;
@@ -141,7 +163,7 @@ API.setOn = function(on){ API.on = on; };
 API.screenPoint = function(p){
   if (!API.ready) return null;
   resize(); place(p === undefined ? current : p); camera.updateMatrixWorld();
-  const v = new THREE.Vector3(API.screenBox.x, API.screenBox.y, 0).project(camera), r = host.getBoundingClientRect();
+  const v = API.screenBox.c.clone().project(camera), r = host.getBoundingClientRect();
   return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
 };
 

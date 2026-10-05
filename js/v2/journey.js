@@ -27,7 +27,7 @@
   if (reduced) root.classList.add('v2-reduced');
   function $(id){ return document.getElementById(id); }
   var kicker = $('v2Kicker'), catcher = $('v2Catcher'), mesh = $('v2Mesh'), cab = $('v2Cab'), screen = $('v2Screen'),
-      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
+      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), arcWord = arc.querySelector('.fg-giant'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
   var sec = {}; ['hero', 'pick', 'benefits', 'jimbori', 'jump', 'arcade', 'laser', 'boss'].forEach(function(n){ sec[n] = $(n); });
   var arcGaimi = sec.arcade.querySelector('.v2-arcade__gaimi');
   var staticArcade = reduced;                               /* reduced motion: the arcade is a normal, un-pinned section */
@@ -133,7 +133,7 @@
   /* 3 · trampoline: anticipation → impact → compression → release. The ball's weight drags the spring mesh down; the ball
         itself rides on the mesh, so what you see is the net's own physics. Then it is fired up and away. */
   function playTramp(){
-    var D = mobile ? 52 : 86, st = { d: 0 }, ride = true, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
+    var D = mobile ? 40 : 78, st = { d: 0 }, ride = true, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
     S.x = M.net.x; S.o = 1; S.s = 1;
     function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = ny + (T && T.ready ? T.rimY() : st.d) - size * 0.46; }
     if (T) T.hit(lx, 1.6);
@@ -196,7 +196,7 @@
   function stageAt(sy){
     if (sy + vh * 0.66 >= M.hands.y) return 7;
     if (sy + vh * 0.3 >= M.bossTop) return 6;
-    if (sy + vh * 0.5 >= M.laser.y + 70) return 5;
+    if (staticArcade ? sy + vh * 0.5 >= M.laser.y + 70 : sy >= M.laser.y - vh * 0.03) return 5;   /* the laser world is revealed in place when the arcade screen opens */
     if (sy + vh * (staticArcade ? 0.6 : 0.04) >= M.arc.y + (staticArcade ? M.arc.h * 0.4 : 0)) return 4;
     if (laneBY(sy) >= M.net.y - size * 0.46) return 3;
     if (laneBY(sy) >= M.poolBottom + size * 0.5) return 2;
@@ -231,20 +231,26 @@
     var span = Math.max(1, M.arc.h - vh), p = clamp((sy - M.arc.y) / span, 0, 1);
     var st = sy < M.arc.y ? 'before' : sy > M.arc.y + span ? 'after' : 'pinned';
     if (st !== arcState) { arcState = st; arc.classList.toggle('is-pinned', st === 'pinned'); arc.classList.toggle('is-after', st === 'after'); }
+    var lo = sy >= M.arc.y + span ? 1 : smooth(range(p, 0.84, 0.97));                         /* the laser world waits under the pinned scene, unseen */
+    if (lo !== laserO) { laserO = lo; sec.laser.style.opacity = lo === 1 ? '' : lo.toFixed(3); sec.laser.style.visibility = lo === 0 ? 'hidden' : ''; }
     if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) return;                 /* not on screen: do nothing */
     var use3d = window.FGArcade && FGArcade.ready;
     if (use3d) p = FGArcade.render(p);                                                       /* the camera eases after the scroll */
     if (Math.abs(p - arcP) < 0.0005 && arcP !== 0) return;
     arcP = p;
-    var copy = 1 - smooth(range(p, 0.06, 0.24));
+    var copy = 1 - smooth(range(p, 0.02, 0.14));
     arcCopy.style.opacity = copy.toFixed(3); arcCopy.style.pointerEvents = copy < 0.4 ? 'none' : '';
     arcCopy.style.transform = 'translate3d(0,' + (-(1 - copy) * 30).toFixed(1) + 'px,0)';
     if (arcGaimi) arcGaimi.style.setProperty('--hide', (1 - copy).toFixed(3));
-    arcView.style.setProperty('--centre', smooth(range(p, 0.08, 0.5)).toFixed(4));
-    arcView.style.opacity = (1 - smooth(range(p, 0.9, 0.995))).toFixed(3);                   /* the screen opens onto the laser world */
-    if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.6, 0.93)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
+    if (arcWord) arcWord.style.opacity = (1 - smooth(range(p, 0.4, 0.7))).toFixed(3);         /* the word leaves before the screen fills the view */
+    arcView.style.setProperty('--centre', smooth(range(p, 0.04, 0.42)).toFixed(4));
+    var open = smooth(range(p, 0.9, 1));                                                     /* the dark screen dissolves: the laser world is already there, underneath */
+    arcView.style.opacity = (1 - open).toFixed(3);
+    arc.style.visibility = (st === 'after' && open > 0.99) ? 'hidden' : '';
+    if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.42, 0.9)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
   }
 
+  var laserO = -1;
   var tmp = { x: 0, s: 1 };
   function frame(now){
     if (M.ok) {

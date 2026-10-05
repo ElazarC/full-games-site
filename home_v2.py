@@ -194,18 +194,14 @@ def jump():
 </div>
 </div>
 <div class="v2-tramp" id="v2Tramp" aria-hidden="true">
-<svg class="v2-tramp__frame" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
-<ellipse id="v2TrampShadow" cx="200" cy="200" rx="150" ry="12" fill="rgba(27,31,75,.16)"/>
-<path d="M52 92 L38 196 M348 92 L362 196" stroke="#1b1f4b" stroke-width="15" stroke-linecap="round"/>
-<path d="M52 92 L38 196 M348 92 L362 196" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/>
-</svg>
+<i class="v2-tramp__shadow"></i>
+<img class="v2-tramp__frame" src="%stramp-frame.webp" alt="" width="1279" height="532" loading="lazy" decoding="async">
 <canvas class="v2-tramp__mesh" id="v2Mesh"></canvas>
-<i class="v2-pad v2-pad--a"></i><i class="v2-pad v2-pad--b"></i>
 <img class="v2-cube v2-cube--a" src="%scube-coral.webp" alt="" width="420" height="420" loading="lazy">
 <img class="v2-cube v2-cube--b" src="%scube-sky.webp" alt="" width="420" height="420" loading="lazy">
 </div>
 </div>
-</section>''' % (V, V)
+</section>''' % (V, V, V)
 
 
 def arcade():
