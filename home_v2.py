@@ -18,31 +18,34 @@ def img(src, alt, cls='', style='', lazy=True, w=760, h=760):
 
 # ------------------------------------------------------------------ 01 hero
 def hero():
+    """One idea, seen at once: Gaimi, the ball, and the five worlds around him. One headline, one action."""
+    props = ''.join('<img class="v2-orbit v2-orbit--%s" src="assets/props/%s.webp" alt="" width="200" height="200" style="--i:%d" aria-hidden="true">' % (w, w, i)
+                    for i, w in enumerate(['birthday', 'laser', 'arcade', 'jimbori', 'jump']))
     return '''
-<section id="hero" class="fg-world fg-world--home fg-grain fgs v2-hero" data-theme="home">
-<p class="fg-giant fg-giant--fill" aria-hidden="true">כיף</p>
-<div class="fgs-in">
-<div class="fgs-copy">
-<span class="fg-tag fg-tag--plain">מרכז הסיירים, חולון</span>
-<h1>יום מלא בכיף.</h1>
-<p>ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וימי הולדת. הכל תחת קורת גג אחת.</p>
-<div class="fg-row">
+<section id="hero" class="fg-world fg-world--home fg-grain v2-hero" data-theme="home">
+<div class="v2-hero__in">
+<h1 class="v2-hero__title"><span class="v2-hero__w1">יום מלא</span> <span class="v2-hero__w2">בכיף.</span></h1>
+<div class="fg-stage v2-hero__stage">
+<i class="v2-hero__halo" aria-hidden="true"></i>
+<i class="v2-hero__rays" aria-hidden="true"></i>
+%s
+%s
+%s
+</div>
+<div class="v2-hero__copy">
+<p class="v2-hero__sub">חמישה עולמות תחת קורת גג אחת. <span>מרכז הסיירים, חולון</span></p>
+<div class="v2-hero__cta">
 <a class="fg-btn fg-btn--lg" href="birthday.html" data-cta="hero">לתכנון יום הולדת</a>
 <a class="fg-btn fg-btn--lg fg-btn--glass" href="#pick" data-cta="hero">גלו את המתחם</a>
 </div>
-<div style="margin-top: 20px; font-size: 16px">כבר יודעים שאתם מגיעים? <a class="fg-link" href="tickets.html" data-cta="hero">לכרטיסים מראש ←</a></div>
 <a class="v2-benefit-pill" href="#benefits" data-cta="hero_benefits">
 <span class="v2-benefit-pill__dot" aria-hidden="true">%%</span>
-<span><b>יש לכם הטבה?</b> מועדוני צרכנות, קאשבק והנחות</span>
+<span><b>יש לכם הטבה?</b> <span class="v2-benefit-pill__more">מועדוני צרכנות, קאשבק והנחות</span></span>
 <span aria-hidden="true">←</span>
 </a>
 </div>
-<div class="fg-stage v2-hero__stage">
-%s
-%s
 </div>
-</div>
-</section>''' % (img(V + 'gaimi-kick.webp', 'גיימי, הקמע של פול גיימס, בועט בכדור', 'v2-kicker', lazy=False).replace('<img', '<img id="v2Kicker"'),
+</section>''' % (props, img(V + 'gaimi-kick.webp', 'גיימי, הקמע של פול גיימס, בועט בכדור', 'v2-kicker', lazy=False).replace('<img', '<img id="v2Kicker"'),
                  anchor('foot', 'left: 13%; top: 79%'))
 
 

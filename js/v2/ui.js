@@ -111,3 +111,16 @@
   window.addEventListener('resize', run, { passive: true });
   run();
 })();
+/* hero: the worlds around Gaimi lean a little towards the pointer (desktop only) */
+(function(){
+  var hero = document.getElementById('hero');
+  if (!hero || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var props = [].slice.call(hero.querySelectorAll('.v2-orbit')), tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  function run(){
+    x += (tx - x) * 0.1; y += (ty - y) * 0.1;
+    props.forEach(function(p, i){ var k = 10 + (i % 3) * 7; p.style.setProperty('--px', (x * k).toFixed(1) + 'px'); p.style.setProperty('--py', (y * k).toFixed(1) + 'px'); });
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(run) : 0;
+  }
+  hero.addEventListener('pointermove', function(e){ var r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
+  hero.addEventListener('pointerleave', function(){ tx = ty = 0; if (!raf) raf = requestAnimationFrame(run); });
+})();

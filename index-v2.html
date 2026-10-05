@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=18df4ecd">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/v2.css?v=7c645c4c">
+<link rel="stylesheet" href="css/v2.css?v=2f0f836f">
 <link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/elements/ball-hero.webp">
 </head>
@@ -79,27 +79,27 @@
 </div>
 <div class="v2-ball" id="v2Ball" aria-hidden="true"><img src="assets/elements/ball-hero.webp" alt="" width="160" height="160"></div>
 
-<section id="hero" class="fg-world fg-world--home fg-grain fgs v2-hero" data-theme="home">
-<p class="fg-giant fg-giant--fill" aria-hidden="true">כיף</p>
-<div class="fgs-in">
-<div class="fgs-copy">
-<span class="fg-tag fg-tag--plain">מרכז הסיירים, חולון</span>
-<h1>יום מלא בכיף.</h1>
-<p>ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וימי הולדת. הכל תחת קורת גג אחת.</p>
-<div class="fg-row">
+<section id="hero" class="fg-world fg-world--home fg-grain v2-hero" data-theme="home">
+<div class="v2-hero__in">
+<h1 class="v2-hero__title"><span class="v2-hero__w1">יום מלא</span> <span class="v2-hero__w2">בכיף.</span></h1>
+<div class="fg-stage v2-hero__stage">
+<i class="v2-hero__halo" aria-hidden="true"></i>
+<i class="v2-hero__rays" aria-hidden="true"></i>
+<img class="v2-orbit v2-orbit--birthday" src="assets/props/birthday.webp" alt="" width="200" height="200" style="--i:0" aria-hidden="true"><img class="v2-orbit v2-orbit--laser" src="assets/props/laser.webp" alt="" width="200" height="200" style="--i:1" aria-hidden="true"><img class="v2-orbit v2-orbit--arcade" src="assets/props/arcade.webp" alt="" width="200" height="200" style="--i:2" aria-hidden="true"><img class="v2-orbit v2-orbit--jimbori" src="assets/props/jimbori.webp" alt="" width="200" height="200" style="--i:3" aria-hidden="true"><img class="v2-orbit v2-orbit--jump" src="assets/props/jump.webp" alt="" width="200" height="200" style="--i:4" aria-hidden="true">
+<img id="v2Kicker" class="v2-kicker" src="assets/v2/gaimi-kick.webp" alt="גיימי, הקמע של פול גיימס, בועט בכדור" width="760" height="760" fetchpriority="high">
+<i class="v2-anchor" data-ball="foot" style="left: 13%; top: 79%" aria-hidden="true"></i>
+</div>
+<div class="v2-hero__copy">
+<p class="v2-hero__sub">חמישה עולמות תחת קורת גג אחת. <span>מרכז הסיירים, חולון</span></p>
+<div class="v2-hero__cta">
 <a class="fg-btn fg-btn--lg" href="birthday.html" data-cta="hero">לתכנון יום הולדת</a>
 <a class="fg-btn fg-btn--lg fg-btn--glass" href="#pick" data-cta="hero">גלו את המתחם</a>
 </div>
-<div style="margin-top: 20px; font-size: 16px">כבר יודעים שאתם מגיעים? <a class="fg-link" href="tickets.html" data-cta="hero">לכרטיסים מראש ←</a></div>
 <a class="v2-benefit-pill" href="#benefits" data-cta="hero_benefits">
 <span class="v2-benefit-pill__dot" aria-hidden="true">%</span>
-<span><b>יש לכם הטבה?</b> מועדוני צרכנות, קאשבק והנחות</span>
+<span><b>יש לכם הטבה?</b> <span class="v2-benefit-pill__more">מועדוני צרכנות, קאשבק והנחות</span></span>
 <span aria-hidden="true">←</span>
 </a>
-</div>
-<div class="fg-stage v2-hero__stage">
-<img id="v2Kicker" class="v2-kicker" src="assets/v2/gaimi-kick.webp" alt="גיימי, הקמע של פול גיימס, בועט בכדור" width="760" height="760" fetchpriority="high">
-<i class="v2-anchor" data-ball="foot" style="left: 13%; top: 79%" aria-hidden="true"></i>
 </div>
 </div>
 </section>
@@ -472,7 +472,7 @@
 <script src="js/v2/pool.js?v=fc92bf3f"></script>
 <script src="js/v2/tramp.js?v=990182ba"></script>
 <script src="js/v2/journey.js?v=0cb48cde"></script>
-<script src="js/v2/ui.js?v=461839e3"></script>
+<script src="js/v2/ui.js?v=6d378ea0"></script>
 <script src="js/site.js?v=6f92e7c6"></script>
 </body>
 </html>
