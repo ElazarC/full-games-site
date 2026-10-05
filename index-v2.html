@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=9297a5b3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/v2.css?v=d4cec77f">
+<link rel="stylesheet" href="css/v2.css?v=e74f8977">
 <link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/elements/ball-hero.webp">
 </head>
@@ -246,9 +246,8 @@
 </section>
 <section id="arcade" class="fg-world fg-world--arcade fg-grain v2-arcade" data-theme="arcade">
 <div class="v2-arc" id="v2Arc">
-<i class="v2-arc__cover fg-world--arcade" id="v2ArcCover"></i>
 <p class="fg-giant" aria-hidden="true">ARCADE</p>
-<div class="v2-arc__view" id="v2ArcView" data-src="js/v2/arcade.js?v=b1a3ec89" data-model="assets/v2/full-games-arcade.glb" role="img" aria-label="מכונת ארקייד תלת-ממדית">
+<div class="v2-arc__view" id="v2ArcView" data-src="js/v2/arcade.js?v=2b5b11ff" data-model="assets/v2/full-games-arcade.glb" role="img" aria-label="מכונת ארקייד תלת-ממדית">
 <div class="v2-cab" id="v2Cab">
 <img src="assets/site/arcade-front.webp" alt="" width="503" height="900" loading="lazy" decoding="async">
 <div class="v2-screen" id="v2Screen" aria-hidden="true"><i class="v2-screen__ball"></i><i class="v2-screen__pad"></i><b class="v2-screen__start">START</b></div>
@@ -265,7 +264,9 @@
 <img class="v2-arcade__gaimi" src="assets/v2/gaimi-reaction.webp" alt="" width="760" height="760" loading="lazy" decoding="async" aria-hidden="true">
 </div>
 </section>
-<section id="laser" class="fg-world fg-world--laser fg-grain fgs v2-laser" data-theme="laser">
+<section id="laser" class="fg-world fg-world--laser v2-laser-host" data-theme="laser">
+<div class="fg-grain fgs v2-laser" id="v2LaserPin">
+<i class="v2-laser__bg fg-world--laser" aria-hidden="true"></i>
 <svg class="v2-beam" id="v2Beam" aria-hidden="true">
 <polyline id="v2BeamGlow" points="" fill="none" stroke="#e6f866" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline id="v2BeamCore" points="" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -285,6 +286,7 @@
 <div class="fg-stage v2-laser__stage">
 <div class="fg-photo" style="inset: 6% 0 12% 8%; transform: rotate(3deg); border-color: var(--lime); box-shadow: 0 0 40px rgba(230,248,102,.35)"><img src="assets/site/photo-laser.jpg" alt="קבוצת ילדים עם אפודים ורובי לייזר בזירה" loading="lazy" decoding="async"></div>
 <div class="v2-target" id="v2Target" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
 </div>
 </div>
 </section>
@@ -465,7 +467,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="js/v2/pool.js?v=502e5b33"></script>
 <script src="js/v2/tramp.js?v=990182ba"></script>
-<script src="js/v2/journey.js?v=8ffc026a"></script>
+<script src="js/v2/journey.js?v=f4158942"></script>
 <script src="js/v2/ui.js?v=dfded0fa"></script>
 <script src="js/site.js?v=6f92e7c6"></script>
 </body>

@@ -27,7 +27,7 @@
   if (reduced) root.classList.add('v2-reduced');
   function $(id){ return document.getElementById(id); }
   var kicker = $('v2Kicker'), catcher = $('v2Catcher'), mesh = $('v2Mesh'), cab = $('v2Cab'), screen = $('v2Screen'),
-      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), arcWord = arc.querySelector('.fg-giant'), arcCover = $('v2ArcCover'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
+      arc = $('v2Arc'), arcView = $('v2ArcView'), arcCopy = $('v2ArcCopy'), arcWord = arc.querySelector('.fg-giant'), laserPinEl = $('v2LaserPin'), beam = $('v2Beam'), target = $('v2Target'), poolWrap = $('poolWrap');
   var sec = {}; ['hero', 'pick', 'benefits', 'jimbori', 'jump', 'arcade', 'laser', 'boss'].forEach(function(n){ sec[n] = $(n); });
   var arcGaimi = sec.arcade.querySelector('.v2-arcade__gaimi');
   var staticArcade = reduced;                               /* reduced motion: the arcade is a normal, un-pinned section */
@@ -45,7 +45,7 @@
   function rect(el){ var r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }; }
   function point(name){ var el = document.querySelector('[data-ball="' + name + '"]'); if (!el) return { x: 0, y: 0 }; var r = rect(el); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
   function measure(){
-    sec.laser.style.transform = ''; laserPin = 0;
+    miniOff(false);
     vh = window.innerHeight; vw = document.documentElement.clientWidth; size = ball.offsetWidth || 60; mobile = vw < 900;
     M.foot = point('foot'); M.drop = point('drop'); M.hands = point('hands');
     var hero = rect(sec.hero), pick = rect(sec.pick), ben = rect(sec.benefits);
@@ -134,15 +134,20 @@
   /* 3 · trampoline: anticipation → impact → compression → release. The ball's weight drags the spring mesh down; the ball
         itself rides on the mesh, so what you see is the net's own physics. Then it is fired up and away. */
   function playTramp(){
-    var D = (window.FGTramp && FGTramp.maxDip) || 34, st = { d: 0 }, ride = true, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
-    S.x = M.net.x; S.o = 1; S.s = 1;
+    var D = (window.FGTramp && FGTramp.maxDip) || 34, st = { d: 0 }, ride = false, ny = M.net.y, lx = M.net.x - M.mesh.x, T = window.FGTramp;
+    S.o = 1;
     function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = ny + (T && T.ready ? T.rimY() : st.d) - size * 0.46; }
-    if (T) T.hit(lx, 1.6);
     tl = G.timeline({ onUpdate: follow, onComplete: function(){ tl = null; } });
-    tl.to(st, { d: D, duration: 0.5, ease: 'power3.out' })                                   /* the bed sinks, the ball slows */
-      .to(S, { sy: 0.8, sx: 1.14, duration: 0.3, ease: 'power2.out' }, 0.16)
+    /* it leaves its lane early and falls onto the mat while the trampoline is still coming up the screen */
+    tl.to(S, { x: M.net.x, duration: 0.42, ease: 'sine.inOut' }, 0)
+      .to(S, { s: 1, duration: 0.42, ease: 'sine.inOut' }, 0)
+      .to(S, { y: ny - size * 0.46, duration: 0.42, ease: 'power2.in' }, 0)
+      .call(function(){ ride = true; if (T) T.hit(lx, 1.6); })
+      .addLabel('land')
+      .to(st, { d: D, duration: 0.5, ease: 'power3.out' }, 'land')                           /* the mat sinks, the ball slows */
+      .to(S, { sy: 0.8, sx: 1.14, duration: 0.3, ease: 'power2.out' }, 'land+=0.16')
       .to(st, { d: D + 6, duration: 0.2, ease: 'sine.inOut' })                               /* tension at the lowest point */
-      .call(function(){ ride = false; if (T) T.release(2.3); })                              /* release: the bed kicks back */
+      .call(function(){ ride = false; if (T) T.release(2.3); })                              /* release: the mat kicks back */
       .addLabel('fire')
       .to(S, { y: ny - vh * 1.2, duration: 0.7, ease: 'power2.out' }, 'fire')                /* the ball is fired upwards */
       .to(S, { s: 0.5, duration: 0.7, ease: 'power1.in' }, 'fire')                           /* and away from the camera */
@@ -198,8 +203,8 @@
     if (sy + vh * 0.66 >= M.hands.y) return 7;
     if (sy + vh * 0.3 >= M.bossTop) return 6;
     if (staticArcade ? sy + vh * 0.5 >= M.laser.y + 70 : sy >= M.laser.y - vh * 0.03) return 5;   /* the laser world is revealed in place when the arcade screen opens */
-    if (sy + vh * (staticArcade ? 0.6 : 0.04) >= M.arc.y + (staticArcade ? M.arc.h * 0.4 : 0)) return 4;
-    if (laneBY(sy) >= M.net.y - size * 0.46) return 3;
+    if (sy + vh * (staticArcade ? 0.6 : 0.5) >= M.arc.y + (staticArcade ? M.arc.h * 0.4 : 0)) return 4;
+    if (sy + vh * (mobile ? 0.86 : 0.8) >= M.net.y) return 3;                                 /* the mat is in the lower part of the screen: the ball drops onto it now */
     if (laneBY(sy) >= M.poolBottom + size * 0.5) return 2;
     if (laneY(sy) >= M.surface - size * 0.5) return 1;
     return 0;
@@ -229,42 +234,57 @@
   /* ------------------------------------------------------------------ the pinned arcade scene: scroll moves the camera */
   function arcadeFrame(sy){
     if (staticArcade) { if (window.FGArcade && FGArcade.ready && sy + vh > M.arc.y && sy < M.arc.y + M.arc.h) FGArcade.render(0, true); return; }
-    var span = Math.max(1, M.arc.h - vh), p = clamp((sy - M.arc.y) / span, 0, 1);
+    /* the camera starts to move a little before the scene is pinned, once most of the machine is on screen */
+    var span = Math.max(1, M.arc.h - vh), lead = vh * 0.22, p = clamp((sy - (M.arc.y - lead)) / (span + lead), 0, 1);
     var st = sy < M.arc.y ? 'before' : sy > M.arc.y + span ? 'after' : 'pinned';
     if (st !== arcState) { arcState = st; arc.classList.toggle('is-pinned', st === 'pinned'); arc.classList.toggle('is-after', st === 'after'); }
-    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) {                        /* not on screen: leave the laser section as it is in the page */
-      if (laserVis !== true || laserPin) { laserVis = true; laserPin = 0; sec.laser.style.visibility = ''; sec.laser.style.transform = ''; arcCover.style.display = 'none'; }
-      return;
-    }
+    if (sy + vh * 1.3 < M.arc.y || sy > M.arc.y + M.arc.h + vh * 0.3) { miniOff(true); return; }   /* not on screen: the laser section is an ordinary section */
     var use3d = window.FGArcade && FGArcade.ready;
     if (use3d) p = FGArcade.render(p);                                                       /* the camera eases after the scroll */
-    if (Math.abs(p - arcP) < 0.0005 && arcP !== 0) return;
-    arcP = p;
-    var copy = 1 - smooth(range(p, 0.02, 0.14));
+    var hNow = use3d ? FGArcade.hole : 0;
+    if (Math.abs(p - arcP) < 0.0005 && arcP !== 0 && Math.abs(hNow - holeP) < 0.001) return;
+    arcP = p; holeP = hNow;
+    var copy = 1 - smooth(range(p, 0.1, 0.24));
     arcCopy.style.opacity = copy.toFixed(3); arcCopy.style.pointerEvents = copy < 0.4 ? 'none' : '';
     arcCopy.style.transform = 'translate3d(0,' + (-(1 - copy) * 30).toFixed(1) + 'px,0)';
     if (arcGaimi) arcGaimi.style.setProperty('--hide', (1 - copy).toFixed(3));
     if (arcWord) arcWord.style.opacity = (1 - smooth(range(p, 0.25, 0.45))).toFixed(3);         /* the word leaves before the screen fills the view */
-    arcView.style.setProperty('--centre', smooth(range(p, 0.04, 0.42)).toFixed(4));
-    /* the window in the machine: the laser world is held still at the top of the viewport, under the pinned scene.
-       A cover in the arcade's own sky hides it everywhere except through the screen. */
-    var h = use3d ? FGArcade.hole : (p > 0.86 ? 1 : 0), pinY = st === 'pinned' && h > 0.002 ? Math.round(sy - M.laser.y) : 0;
-    if (pinY !== laserPin) { laserPin = pinY; sec.laser.style.transform = pinY ? 'translate3d(0,' + pinY + 'px,0)' : ''; }
-    var vis = st === 'after' || h > 0.002;
-    if (vis !== laserVis) { laserVis = vis; sec.laser.style.visibility = vis ? '' : 'hidden'; arcCover.style.display = vis && st === 'pinned' && use3d ? 'block' : 'none'; }
-    if (st !== 'pinned') arcCover.style.display = 'none';
-    else if (vis && use3d) {
-      var q = FGArcade.quad(), clip;
-      clip = 'polygon(evenodd,0 0,' + vw + 'px 0,' + vw + 'px ' + vh + 'px,0 ' + vh + 'px,0 0,' + q.map(function(c){ return c[0].toFixed(1) + 'px ' + c[1].toFixed(1) + 'px'; }).join(',') + ',' + q[0][0].toFixed(1) + 'px ' + q[0][1].toFixed(1) + 'px)';
-      arcCover.style.clipPath = clip; arcCover.style.webkitClipPath = clip;
-    }
+    arcView.style.setProperty('--centre', smooth(range(p, 0.12, 0.46)).toFixed(4));
+    /* the laser world on the machine's screen: the whole section, laid onto the glass in perspective (a homography from
+       the viewport-sized section to the four corners of the picture). The canvas has a window there. As the camera
+       arrives the picture becomes the viewport itself, so at the end the section is simply in its place. */
+    if (use3d && p < 0.9995) {
+      var hole = FGArcade.hole;
+      if (hole > 0.002) {
+        var q = FGArcade.quad(), top = sec.laser.getBoundingClientRect().top;
+        if (!miniOn) { miniOn = true; laserPinEl.classList.add('is-mini'); }
+        laserPinEl.style.setProperty('--sw', q.w + 'px'); laserPinEl.style.setProperty('--sh', q.h + 'px');
+        laserPinEl.style.setProperty('--ex', (q.ex * q.w).toFixed(1) + 'px'); laserPinEl.style.setProperty('--ey', (q.ey * q.h).toFixed(1) + 'px');
+        laserPinEl.style.transform = homography(q.w, q.h, q.pts, top);
+        laserPinEl.style.opacity = hole > 0.995 ? '' : hole.toFixed(3);
+        laserPinEl.style.visibility = '';
+      } else { miniOff(false); laserPinEl.style.visibility = 'hidden'; }
+    } else if (use3d) miniOff(true);
+    else { miniOff(false); laserPinEl.style.visibility = (p > 0.86 || st === 'after') ? '' : 'hidden'; }
     var open = smooth(range(p, 0.93, 1));                                                    /* the last of the cabinet dissolves */
     arcView.style.opacity = (1 - open).toFixed(3);
     arc.style.visibility = (st === 'after' && open > 0.99) ? 'hidden' : '';
     if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.42, 0.9)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
   }
 
-  var laserPin = 0, laserVis = null;
+  var miniOn = false, holeP = -1;
+  function miniOff(show){
+    if (miniOn) { miniOn = false; laserPinEl.classList.remove('is-mini'); laserPinEl.style.transform = ''; laserPinEl.style.opacity = ''; }
+    if (show) laserPinEl.style.visibility = '';
+  }
+  /* CSS matrix3d that maps the rectangle (0,0,w,h) onto four viewport points; `top` is where the element really is */
+  function homography(w, h, q, top){
+    var x0 = q[0][0], y0 = q[0][1] - top, x1 = q[1][0], y1 = q[1][1] - top, x2 = q[2][0], y2 = q[2][1] - top, x3 = q[3][0], y3 = q[3][1] - top;
+    var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, det = dx1 * dy2 - dx2 * dy1 || 1e-6;
+    var g = (sx * dy2 - dx2 * sy) / det, k = (dx1 * sy - sx * dy1) / det;
+    var a = (x1 - x0 + g * x1) / w, d = (y1 - y0 + g * y1) / w, b = (x3 - x0 + k * x3) / h, e = (y3 - y0 + k * y3) / h;
+    return 'matrix3d(' + [a, d, 0, g / w, b, e, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].map(function(n){ return +n.toFixed(7); }).join(',') + ')';
+  }
   var tmp = { x: 0, s: 1 };
   function frame(now){
     if (M.ok) {

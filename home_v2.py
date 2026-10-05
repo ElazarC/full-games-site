@@ -208,7 +208,6 @@ def arcade():
     return '''
 <section id="arcade" class="fg-world fg-world--arcade fg-grain v2-arcade" data-theme="arcade">
 <div class="v2-arc" id="v2Arc">
-<i class="v2-arc__cover fg-world--arcade" id="v2ArcCover"></i>
 <p class="fg-giant" aria-hidden="true">ARCADE</p>
 <div class="v2-arc__view" id="v2ArcView" data-src="js/v2/arcade.js" data-model="assets/v2/full-games-arcade.glb" role="img" aria-label="מכונת ארקייד תלת-ממדית">
 <div class="v2-cab" id="v2Cab">
@@ -231,7 +230,9 @@ def arcade():
 
 def laser():
     return '''
-<section id="laser" class="fg-world fg-world--laser fg-grain fgs v2-laser" data-theme="laser">
+<section id="laser" class="fg-world fg-world--laser v2-laser-host" data-theme="laser">
+<div class="fg-grain fgs v2-laser" id="v2LaserPin">
+<i class="v2-laser__bg fg-world--laser" aria-hidden="true"></i>
 <svg class="v2-beam" id="v2Beam" aria-hidden="true">
 <polyline id="v2BeamGlow" points="" fill="none" stroke="#e6f866" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline id="v2BeamCore" points="" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -251,6 +252,7 @@ def laser():
 <div class="fg-stage v2-laser__stage">
 <div class="fg-photo" style="inset: 6% 0 12% 8%; transform: rotate(3deg); border-color: var(--lime); box-shadow: 0 0 40px rgba(230,248,102,.35)"><img src="assets/site/photo-laser.jpg" alt="קבוצת ילדים עם אפודים ורובי לייזר בזירה" loading="lazy" decoding="async"></div>
 <div class="v2-target" id="v2Target" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
 </div>
 </div>
 </section>'''

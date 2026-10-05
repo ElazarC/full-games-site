@@ -96,11 +96,10 @@ function addScreen(){
     fragmentShader: 'varying vec2 vUv; uniform float uHole; void main(){ vec2 q = abs(vUv - 0.5) - 0.5 + 0.085; float d = length(max(q, 0.0)) - 0.085; if (d > 0.0) discard; gl_FragColor = vec4(0.0, 0.0, 0.0, uHole); }'
   }));
   hole.renderOrder = 1; hole.visible = false; scene.add(hole);
-  const grow = 0.035;                                                     /* the cover's cut-out reaches a little under the bezel */
-  API.corners = [[G.top + grow, G.left + grow], [G.top + grow, G.right - grow], [G.bottom - grow, G.right - grow], [G.bottom - grow, G.left + grow]]
-    .map((c) => new THREE.Vector3(planeX(c[0]), c[0], c[1]));
   const cy = (G.top + G.bottom) / 2, tilt = Math.atan(slope);              /* the glass normal leans up by the same angle */
+  /* the glass as a flat plane: centre, normal, the "up" and "left" directions lying in it, and its true size */
   API.screenBox = { c: new THREE.Vector3(planeX(cy) + 0.03, cy, (G.left + G.right) / 2), n: new THREE.Vector3(Math.cos(tilt), -Math.sin(tilt), 0).normalize(),
+    up: new THREE.Vector3(slope, 1, 0).normalize(), left: new THREE.Vector3(0, 0, 1),
     w: Math.abs(G.left - G.right), h: (G.top - G.bottom) / Math.cos(tilt) };
   paintScreen(0, 0);
 }
@@ -141,15 +140,28 @@ function fitDistance(angle, m){
   const byHeight = (m.height * 0.5) / Math.tan(vfov / 2) / 0.8, byWidth = (projectedWidth * 0.5) / Math.tan(hfov / 2) / 0.8;
   return Math.max(byHeight, byWidth);
 }
+/* the picture shown on the screen is the whole next section, so it has the viewport's proportions: the largest such
+   rectangle that fits on the glass (a little inside it, so the bezel never shows when it fills the view) */
+let pic = null;
+function picture(){
+  const A = camera.aspect, S = API.screenBox;
+  if (pic && Math.abs(pic.A - A) < 0.0005) return pic;
+  let w = S.w * 0.9, h = w / A; if (h > S.h * 0.9) { h = S.h * 0.9; w = h * A; }
+  const hw = S.left.clone().multiplyScalar(w / 2), hh = S.up.clone().multiplyScalar(h / 2), c = S.c;
+  pic = { A: A, w: w, h: h, pad: 0.03,
+    corners: [c.clone().add(hh).add(hw), c.clone().add(hh).sub(hw), c.clone().sub(hh).sub(hw), c.clone().sub(hh).add(hw)] };
+  /* how far the picture's own background must reach beyond it to cover the whole glass, as a share of its size */
+  pic.ex = Math.max(0, (S.w + 0.07 - w) / 2 / w) + 0.01; pic.ey = Math.max(0, (S.h + 0.07 - h) / 2 / h) + 0.01;
+  return pic;
+}
 function place(p){
   const orbit = cubic(range(p, TIMING.orbit[0], TIMING.orbit[1])), zoom = cubic(range(p, TIMING.zoom[0], TIMING.zoom[1]));
   const angle = THREE.MathUtils.lerp(THREE.MathUtils.degToRad(30), THREE.MathUtils.degToRad(90), orbit);
   const radius = fitDistance(angle, metrics) * THREE.MathUtils.lerp(1.12, 1, ease(range(p, 0.2, TIMING.orbit[1])));
   const fullView = new THREE.Vector3(Math.sin(angle) * radius, metrics.height * 0.49, Math.cos(angle) * radius);
-  const S = API.screenBox, t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  /* end square in front of the glass, close enough that the screen alone fills the viewport */
-  const d = Math.min(S.h / (2 * t), S.w / (2 * t * camera.aspect)) * 0.8;
-  const screenView = S.c.clone().addScaledVector(S.n, d);
+  const S = API.screenBox, t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), P = picture();
+  /* end square in front of the glass, at the one distance where the picture on the screen is exactly the viewport */
+  const screenView = S.c.clone().addScaledVector(S.n, P.h / (2 * t));
   camera.position.lerpVectors(fullView, screenView, zoom);
   const bodyTarget = new THREE.Vector3(0, metrics.height * 0.49, 0);
   camera.lookAt(bodyTarget.lerp(S.c, Math.min(1, zoom * 1.5)));
@@ -162,21 +174,23 @@ API.render = function(target, instant){
   resize();
   current = instant ? target : current + (target - current) * 0.2;       /* the camera eases after the scroll */
   const zoom = place(current);
-  /* as the camera starts to close in, the game on the screen gives way to the window */
-  const h = API.hole = ease(range(zoom, 0.04, 0.4));
-  hole.visible = h > 0.002; hole.material.uniforms.uHole.value = h;
-  const want = (API.on ? 1 : 0) * (1 - h), m = screen.material;
-  m.opacity += (want - m.opacity) * 0.25; screen.visible = m.opacity > 0.01;
-  if (screen.visible) paintScreen((performance.now() - t0) / 1000, zoom);
+  /* the screen switches on: the glass becomes a window onto the page under the canvas, where the next world is laid
+     onto the screen by the journey (see API.quad) */
+  hole.visible = true;
+  const h = API.hole = instant ? (API.on ? 1 : 0) : API.hole + ((API.on ? 1 : 0) - API.hole) * 0.14;
+  hole.visible = h > 0.002; hole.material.uniforms.uHole.value = Math.min(1, h * 1.02);
+  screen.visible = false;
   renderer.render(scene, camera);
   return current;
 };
 API.setOn = function(on){ API.on = on; };
-/* the four corners of the window on the page, in viewport pixels (clockwise from the top left) */
+/* the four corners of the picture on the page, in viewport pixels (clockwise from the top left), the size of the
+   canvas it was projected for, and how far its background must overhang */
 API.quad = function(){
   if (!API.ready) return null;
-  camera.updateMatrixWorld(); const r = host.getBoundingClientRect(), v = new THREE.Vector3();
-  return API.corners.map((c) => { v.copy(c).project(camera); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; });
+  camera.updateMatrixWorld(); const r = host.getBoundingClientRect(), v = new THREE.Vector3(), P = picture();
+  return { w: r.width, h: r.height, ex: P.ex, ey: P.ey,
+    pts: P.corners.map((c) => { v.copy(c).project(camera); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; }) };
 };
 /* where the screen is on the page right now, in viewport pixels (the ball aims here) */
 API.screenPoint = function(p){

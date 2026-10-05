@@ -94,7 +94,9 @@
 @keyframes v2-px-x { from { left:8%; } to { left:80%; } }
 @keyframes v2-px-y { from { top:28%; } to { top:72%; } }
 @keyframes v2-blink { 50% { opacity:0; } }
-.v2-laser { min-height:860px; }
+.v2-laser-host { padding:0; overflow:visible; }
+.v2-laser { position:relative; isolation:isolate; min-height:100vh; display:flex; flex-direction:column; justify-content:center; transform-origin:0 0; }
+.v2-laser > .fgs-in { width:100%; }
 .v2-beam { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; overflow:visible; opacity:0; }
 .v2-beam.on { opacity:1; }
 .v2-beam.dim { opacity:.34; transition:opacity 900ms ease; }
@@ -259,5 +261,9 @@
 /* background words drift left with the scroll (js/v2/ui.js sets --drift) */
 .v2 .fg-giant { --drift:0px; transform:translate3d(var(--drift),-50%,0); will-change:transform; }
 
-/* the arcade's own sky, opaque, with a cut-out where the machine's screen is: the laser world shows only through the screen */
-.v2-arc__cover { display:none; position:absolute; inset:0; z-index:-2; }
+
+/* the laser section while it is the picture on the arcade screen: only its first viewport, with its own sky behind it */
+.v2-laser__bg { display:none; position:absolute; z-index:-3; left:calc(var(--ex,0px) * -1); top:calc(var(--ey,0px) * -1); width:calc(var(--sw,100vw) + var(--ex,0px) * 2); height:calc(var(--sh,100vh) + var(--ey,0px) * 2); }
+.v2-laser.is-mini { pointer-events:none; will-change:transform; backface-visibility:hidden;
+  clip-path:inset(calc(var(--ey,0px) * -1) calc(var(--ex,0px) * -1) calc(100% - var(--sh,100vh) - var(--ey,0px)) calc(var(--ex,0px) * -1)); }
+.v2-laser.is-mini .v2-laser__bg { display:block; }
