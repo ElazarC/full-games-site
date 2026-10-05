@@ -26,22 +26,57 @@
 /* ---------- 02 quick selector: a navigation tool first ---------- */
 .v2-pick { padding-top:40px; padding-bottom:96px; }
 .v2-pick h2 { margin:0; }
-.v2-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
-.v2-tab { display:flex; align-items:center; gap:10px; min-height:76px; padding:8px 14px 8px 10px; font:inherit; font-size:18px; font-weight:600; line-height:1.15; text-align:start; color:#1b1f4b; background:#fff; border:2px solid #1b1f4b; border-radius:22px; box-shadow:0 6px 0 #1b1f4b; cursor:pointer; transition:transform 150ms ease-out, box-shadow 150ms ease-out, background 150ms; }
-.v2-tab img { width:56px; height:56px; flex:none; object-fit:contain; transition:transform 260ms cubic-bezier(.3,1.6,.5,1); }
-.v2-tab:hover { transform:translateY(-3px); box-shadow:0 9px 0 #1b1f4b; }
-.v2-tab:hover img, .v2-tab[aria-selected="true"] img { transform:rotate(-8deg) scale(1.14); }
-.v2-tab[aria-selected="true"] { background:#e6f866; transform:translateY(3px); box-shadow:0 3px 0 #1b1f4b; }
-.v2-tab:focus-visible { outline:3px solid #1b1f4b; outline-offset:3px; }
-.v2-panel { display:grid; grid-template-columns:minmax(0,220px) minmax(0,1fr); align-items:center; gap:28px; padding:28px 32px; border:2px solid #1b1f4b; border-radius:28px; box-shadow:0 8px 0 #1b1f4b; }
-.v2-panel[hidden] { display:none; }
-.v2-panel__prop { width:100%; height:auto; max-width:220px; filter:drop-shadow(0 14px 14px rgba(27,31,75,.3)); }
-.v2-panel.is-in .v2-panel__prop { animation:v2-pop 420ms cubic-bezier(.3,1.6,.5,1); }
-@keyframes v2-pop { 0% { transform:scale(.7) rotate(8deg); } 100% { transform:none; } }
-.v2-panel__body { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
-.v2-panel__body h3 { font-size:clamp(30px,3.6vw,48px); font-weight:700; line-height:1; }
-.v2-panel__body p { margin:0; font-size:19px; max-width:44ch; }
-.v2-panel__fact { font-size:22px; font-weight:700; margin-bottom:6px; }
+/* the selector: five doors into the worlds, and one showcase under them. Fast navigation first, personality second. */
+.v2-doors { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; padding-top:34px; }
+.v2-door { --tilt:0deg; position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:4px; min-height:176px; padding:16px 16px 15px;
+  font:inherit; text-align:start; color:var(--ink); background:none; border:2px solid #1b1f4b; border-radius:26px; box-shadow:0 7px 0 #1b1f4b; cursor:pointer;
+  transform:rotate(var(--tilt)); transition:transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease; -webkit-tap-highlight-color:transparent; }
+.v2-door:nth-child(1) { --tilt:-1.4deg; } .v2-door:nth-child(2) { --tilt:1deg; } .v2-door:nth-child(3) { --tilt:-.6deg; } .v2-door:nth-child(4) { --tilt:1.5deg; } .v2-door:nth-child(5) { --tilt:-1deg; }
+.v2-door__sky { position:absolute; inset:0; z-index:-1; border-radius:24px; }
+.v2-door__sky::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(to top,rgba(27,31,75,.34),rgba(27,31,75,0) 58%); opacity:0; }
+.v2-door[data-theme="arcade"] .v2-door__sky::after, .v2-door[data-theme="laser"] .v2-door__sky::after { opacity:1; }
+.v2-door__prop { position:absolute; top:-30px; inset-inline-end:8px; width:112px; height:112px; object-fit:contain; filter:drop-shadow(0 10px 9px rgba(27,31,75,.28)); transform-origin:50% 80%; transition:transform 220ms cubic-bezier(.3,1.5,.5,1); pointer-events:none; }
+.v2-door:nth-child(2) .v2-door__prop { top:-24px; inset-inline-end:14px; width:104px; height:104px; } .v2-door:nth-child(3) .v2-door__prop { top:-36px; width:118px; height:118px; }
+.v2-door:nth-child(4) .v2-door__prop { top:-22px; inset-inline-end:4px; } .v2-door:nth-child(5) .v2-door__prop { top:-32px; inset-inline-end:12px; width:108px; height:108px; }
+.v2-door__name { font-size:clamp(18px,1.7vw,24px); font-weight:700; line-height:1.04; letter-spacing:-.01em; max-width:9ch; }
+.v2-door__line { font-size:13px; font-weight:600; opacity:.82; }
+.v2-door:focus-visible { outline:3px solid #1b1f4b; outline-offset:4px; }
+.v2-door[aria-selected="true"] { transform:translateY(5px) rotate(0deg); box-shadow:0 2px 0 #1b1f4b, 0 0 0 4px #e6f866, 0 0 0 6px #1b1f4b; }
+.v2-door[aria-selected="true"] .v2-door__prop { transform:scale(1.12) rotate(-5deg); }
+.v2-door[aria-selected="true"] .v2-door__name { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; text-decoration-color:#e6f866; }
+.v2-door[aria-selected="true"]::after { content:""; position:absolute; left:50%; bottom:-20px; width:16px; height:16px; margin-left:-8px; background:#1b1f4b; transform:rotate(45deg); border-radius:3px; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-door:not([aria-selected="true"]):hover { transform:translateY(-4px) rotate(0deg); box-shadow:0 11px 0 #1b1f4b; }
+  /* one small answer per world, once per hover */
+  .v2-door--birthday:hover .v2-door__prop { animation:v2-rise 340ms cubic-bezier(.3,1.4,.5,1) both; }
+  .v2-door--jimbori:hover .v2-door__prop { animation:v2-bump 320ms ease-out; }
+  .v2-door--jump:hover .v2-door__prop { animation:v2-door-hop 340ms cubic-bezier(.3,0,.4,1); }
+  .v2-door--arcade:hover .v2-door__prop { animation:v2-press 280ms ease-out; }
+  .v2-door--laser:hover .v2-door__prop { animation:v2-flash 300ms ease-out; }
+}
+@keyframes v2-pop { 0% { transform:scale(.7) rotate(-12deg); } 100% { transform:none; } }
+@keyframes v2-rise { to { transform:translateY(-9px) rotate(-4deg); } }
+@keyframes v2-bump { 35% { transform:translateX(-9px) rotate(-12deg); } 70% { transform:translateX(3px) rotate(4deg); } }
+@keyframes v2-door-hop { 40% { transform:translateY(-14px) scaleY(1.05); } 78% { transform:translateY(0) scaleY(.93); } }
+@keyframes v2-press { 40% { transform:translateY(5px) scale(.93); filter:drop-shadow(0 4px 4px rgba(27,31,75,.3)) brightness(1.25); } }
+@keyframes v2-flash { 40% { transform:scale(1.1); filter:drop-shadow(0 0 16px #e6f866) brightness(1.35); } }
+
+.v2-show { position:relative; isolation:isolate; display:grid; border:2px solid #1b1f4b; border-radius:34px; box-shadow:0 9px 0 #1b1f4b; overflow:hidden; }
+.v2-show__skies, .v2-show__sky { position:absolute; inset:0; z-index:-1; }
+.v2-show__sky { opacity:0; transition:opacity 380ms ease; }
+.v2-show__sky.is-on { opacity:1; }
+.v2-panel { grid-area:1 / 1; display:grid; grid-template-columns:minmax(0,.4fr) minmax(0,.6fr); align-items:center; gap:clamp(20px,4vw,56px); padding:clamp(26px,3.6vw,48px); color:var(--ink);
+  opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms; }
+.v2-panel.is-on { opacity:1; visibility:visible; transform:none; transition:opacity 300ms ease 110ms, transform 380ms cubic-bezier(.2,.8,.2,1) 110ms, visibility 0s; }
+.v2-panel__visual { display:grid; place-items:center; }
+.v2-panel__prop { width:100%; max-width:270px; height:auto; filter:drop-shadow(0 16px 14px rgba(27,31,75,.3)); transform:translateX(-16px) rotate(-10deg) scale(.9); transition:transform 420ms cubic-bezier(.3,1.4,.5,1) 110ms; }
+.v2-panel.is-on .v2-panel__prop { transform:rotate(-4deg); }
+.v2-panel__body { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.v2-panel__eyebrow { font-size:13px; font-weight:700; letter-spacing:.16em; opacity:.74; }
+.v2-panel__body h3 { margin:0; font-size:clamp(34px,4.4vw,60px); font-weight:700; line-height:.98; letter-spacing:-.015em; text-wrap:balance; }
+.v2-panel__body p { margin:0; font-size:clamp(17px,1.5vw,20px); line-height:1.5; max-width:40ch; }
+.v2-panel__facts { display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 8px; padding:0; list-style:none; }
+.v2-panel__facts li { padding:7px 14px; font-size:15px; font-weight:700; border:2px solid var(--line,#1b1f4b); border-radius:999px; background:rgba(255,255,255,.16); }
 
 /* ---------- 03 benefits: commercial tier 1 ---------- */
 .v2-benefits { position:relative; background:#1b1f4b; color:#fff8e8; padding:96px clamp(16px,6vw,96px) 104px; }
@@ -171,12 +206,17 @@
   .v2-hero__stage { max-width:300px; }
   .v2-benefit-pill { font-size:15px; padding:8px 14px 8px 10px; }
   .v2-pick { padding-top:24px; }
-  .v2-tabs { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(132px,40%); overflow-x:auto; padding:4px 2px 12px; margin:0 -16px; padding-inline:16px; scroll-snap-type:x proximity; scrollbar-width:none; }
-  .v2-tabs::-webkit-scrollbar { display:none; }
-  .v2-tab { scroll-snap-align:start; min-height:64px; font-size:16px; }
-  .v2-tab img { width:44px; height:44px; }
-  .v2-panel { grid-template-columns:minmax(0,1fr); gap:6px; padding:20px; }
-  .v2-panel__prop { max-width:120px; }
+  .v2-doors { display:flex; gap:12px; overflow-x:auto; margin:0 -16px; padding:38px 16px 26px; scroll-padding-inline:16px; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
+  .v2-doors::-webkit-scrollbar { display:none; }
+  .v2-door { flex:0 0 68%; max-width:270px; min-height:150px; scroll-snap-align:start; }
+  .v2-door__name { font-size:22px; }
+  .v2-show { border-radius:26px; }
+  .v2-panel { grid-template-columns:minmax(0,1fr); gap:4px; padding:22px 20px 24px; }
+  .v2-panel__visual { place-items:start; }
+  .v2-panel__prop { max-width:104px; }
+  .v2-panel__body { gap:9px; }
+  .v2-panel__body h3 { font-size:34px; }
+  .v2-panel__facts li { font-size:14px; padding:6px 12px; }
   .v2-benefits { padding:72px 16px 80px; }
   .v2-benefits__head { grid-template-columns:minmax(0,1fr); }
   .v2-benefits__gaimi { display:none; }
@@ -195,14 +235,15 @@
   .v2-shot--a, .v2-shot--b, .v2-shot--c { transform:none; }
   .fg-dock__link { display:none; }
 }
-@media (min-width:901px) and (max-width:1180px) { .v2-tab { font-size:16px; padding-inline:8px; } .v2-tab img { width:44px; height:44px; } }
+@media (min-width:901px) and (max-width:1180px) { .v2-doors { gap:10px; } .v2-door { padding-inline:12px; } .v2-door__prop { width:88px !important; height:88px !important; } }
 
 /* ---------- reduced motion: the story still reads, as state changes instead of flight ---------- */
 @media (prefers-reduced-motion:reduce) {
-  .v2-kicker.kick, .v2-panel.is-in .v2-panel__prop, .v2-boss.is-in .v2-boss__gaimi, .v2-catcher.caught, .v2-cube, .v2-balloon, .v2-screen.flash,
+  .v2-kicker.kick, .v2-door__prop, .v2-boss.is-in .v2-boss__gaimi, .v2-catcher.caught, .v2-cube, .v2-balloon, .v2-screen.flash,
   .v2-target.hit i, .v2-screen.on .v2-screen__ball, .v2-screen.on .v2-screen__pad, .v2-screen.on .v2-screen__start { animation:none !important; }
   .v2-boss.is-in .v2-confetti i { animation:none; opacity:.9; top:var(--sy,10%); }
-  .v2-tab, .v2-tab img, .v2-club, .v2-arcade__gaimi { transition:none; }
+  .v2-door, .v2-door__prop, .v2-panel, .v2-panel__prop, .v2-show__sky, .v2-club, .v2-arcade__gaimi { transition:none !important; }
+  .v2-door { transform:none !important; }
   .v2-screen.on .v2-screen__ball { left:44%; top:50%; }
 }
 

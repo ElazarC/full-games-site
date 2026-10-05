@@ -47,46 +47,55 @@ def hero():
 
 
 # ------------------------------------------------------------------ 02 quick selector
-WORLDS = [
-    ('birthday', 'ימי הולדת', 'הכי מבוקש', 'חדר פרטי, הפעלה, פיצות וכל המתחם. אתם רק מגיעים.', 'החל מ-80 ₪ לילד',
-     [('לתכנון יום הולדת', 'birthday.html', ''), ('מתי חוגגים?', '#boss', 'secondary')]),
-    ('jimbori', "ג'ימבורי", 'גילאי 0–6', 'בריכת כדורים, מתקנים רכים ומתחם תינוקות. עולם שלם לקטנטנים.', 'כניסה 49 ₪',
-     [("לג'ימבורי", 'jimbori.html', ''), ('לכרטיסים מראש', 'tickets.html?type=jimbori', 'secondary')]),
-    ('jump', "טרמפולינות ונינג'ה", 'לכל הגילאים', 'קופצים גבוה, נוחתים בבור הספוגים ועוברים כל מכשול.', 'כניסה משולבת 59 ₪',
-     [("לטרמפולינות ולנינג'ה", 'jump.html', ''), ('לכרטיסים מראש', 'tickets.html?type=combined', 'secondary')]),
-    ('arcade', 'ארקייד', 'לכל הגילאים', 'משחקי ארקייד שכולם אוהבים, מהקלאסיקות ועד הלהיטים.', 'לכל המשפחה',
-     [('לכל המשחקים', 'arcade.html', 'secondary')]),
-    ('laser', 'לייזר טאג', 'גילאי 7–99 · בתיאום מראש', 'זירה, צוותים ואסטרטגיה. וכל אחד יוצא גיבור.', '20 דקות · 60 ₪',
-     [('להזמנת משחק לייזר', 'tickets.html?type=laser20', ''), ('עוד על הלייזר', 'laser.html', 'secondary')]),
+WORLDS = [  # id, name, eyebrow, short line on the card, headline, text, facts, links (first = the way into the world)
+    ('birthday', 'ימי הולדת', 'BIRTHDAYS', 'הכי מבוקש', 'יום הולדת שמדברים עליו.', 'חדר פרטי, הפעלה, פיצות וכל המתחם. אתם רק מגיעים.',
+     ['הכי מבוקש', 'החל מ-80 ₪ לילד'], [('לימי ההולדת', 'birthday.html', ''), ('מתי חוגגים?', '#boss', 'secondary')]),
+    ('jimbori', "ג'ימבורי", 'JIMBORI', 'גילאי 0–6', 'עולם רך לקטנטנים.', 'בריכת כדורים, מתקנים רכים ומתחם תינוקות. עולם שלם לקטנטנים.',
+     ['גילאי 0–6', 'כניסה 49 ₪'], [("לעולם הג'ימבורי", 'jimbori.html', ''), ('לכרטיסים מראש', 'tickets.html?type=jimbori', 'secondary')]),
+    ('jump', "טרמפולינות ונינג'ה", 'JUMP', 'לכל הגילאים', 'קופצים. נוחתים. שוב.', 'קופצים גבוה, נוחתים בבור הספוגים ועוברים כל מכשול.',
+     ['לכל הגילאים', 'כניסה משולבת 59 ₪'], [("לטרמפולינות ולנינג'ה", 'jump.html', ''), ('לכרטיסים מראש', 'tickets.html?type=combined', 'secondary')]),
+    ('arcade', 'ארקייד', 'ARCADE', 'לכל המשפחה', 'לוחצים START.', 'משחקי ארקייד שכולם אוהבים, מהקלאסיקות ועד הלהיטים.',
+     ['לכל הגילאים', 'לכל המשפחה'], [('לעולם הארקייד', 'arcade.html', '')]),
+    ('laser', 'לייזר טאג', 'LASER TAG', 'גילאי 7–99', 'כל אחד יוצא גיבור.', 'זירה, צוותים ואסטרטגיה. וכל אחד יוצא גיבור.',
+     ['גילאי 7–99 · בתיאום מראש', '20 דקות · 60 ₪'], [('לעולם הלייזר', 'laser.html', ''), ('להזמנת משחק לייזר', 'tickets.html?type=laser20', 'secondary')]),
 ]
 
 
 def pick():
-    tabs = panels = ''
-    for i, (wid, name, tag, text, fact, links) in enumerate(WORLDS):
-        tabs += ('<button class="v2-tab" role="tab" id="v2tab-%s" aria-controls="v2panel-%s" aria-selected="%s" tabindex="%s" type="button">'
-                 '<img src="assets/props/%s.webp" alt="" width="72" height="72" aria-hidden="true"><span>%s</span></button>'
-                 % (wid, wid, 'true' if i == 0 else 'false', '0' if i == 0 else '-1', wid, name))
-        btns = ''.join('<a class="fg-btn%s" href="%s" data-cta="selector">%s</a>' % ((' fg-btn--' + k) if k else '', h, t) for t, h, k in links)
+    """Five doors into the worlds (tabs, semantically) and one showcase under them whose content changes."""
+    tabs = panels = skies = ''
+    for i, (wid, name, eyebrow, line, head, text, facts, links) in enumerate(WORLDS):
+        on = i == 0
+        tabs += ('<button class="v2-door v2-door--%s" data-theme="%s" data-world="%s" role="tab" id="v2tab-%s" aria-controls="v2panel-%s" aria-selected="%s" tabindex="%s" type="button">'
+                 '<i class="v2-door__sky fg-world--%s" aria-hidden="true"></i>'
+                 '<img class="v2-door__prop" src="assets/props/%s.webp" alt="" width="160" height="160" aria-hidden="true">'
+                 '<span class="v2-door__name">%s</span><span class="v2-door__line">%s</span></button>'
+                 % (wid, wid, wid, wid, wid, 'true' if on else 'false', '0' if on else '-1', wid, wid, name, line))
+        skies += '<i class="v2-show__sky fg-world--%s%s" data-world="%s"></i>' % (wid, ' is-on' if on else '', wid)
+        btns = ''.join('<a class="fg-btn%s" href="%s" data-cta="selector">%s%s</a>' % ((' fg-btn--' + k) if k else '', h, t, '' if k else ' <span aria-hidden="true">←</span>') for t, h, k in links)
         panels += '''
-<div class="v2-panel fg-world fg-world--%s" data-theme="%s" role="tabpanel" id="v2panel-%s" aria-labelledby="v2tab-%s"%s>
-<img class="v2-panel__prop" src="assets/props/%s.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel%s" data-theme="%s" role="tabpanel" id="v2panel-%s" aria-labelledby="v2tab-%s"%s>
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/%s.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">%s</span>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">%s</span>
 <h3>%s</h3>
 <p>%s</p>
-<div class="v2-panel__fact">%s</div>
+<ul class="v2-panel__facts">%s</ul>
 <div class="fg-row">%s</div>
 </div>
-</div>''' % (wid, wid, wid, wid, '' if i == 0 else ' hidden', wid, tag, name, text, fact, btns)
+</div>''' % (' is-on' if on else '', wid, wid, wid, '' if on else ' aria-hidden="true" inert', wid, eyebrow, head, text,
+               ''.join('<li>%s</li>' % f for f in facts), btns)
     return '''
 <section id="pick" class="fg-world fg-world--home fg-grain fgs v2-pick" data-theme="home">
 <div class="v2-wrap">
 <h2>מה בא לכם לשחק?</h2>
-<div class="v2-tabs" role="tablist" aria-label="בחירת עולם">%s</div>
+<div class="v2-doors" id="v2Doors" role="tablist" aria-label="בחירת עולם">%s</div>
+<div class="v2-show" id="v2Show" data-world="birthday">
+<div class="v2-show__skies" aria-hidden="true">%s</div>
 %s
 </div>
-</section>''' % (tabs, panels)
+</div>
+</section>''' % (tabs, skies, panels)
 
 
 # ------------------------------------------------------------------ 03 benefits (commercial tier 1)

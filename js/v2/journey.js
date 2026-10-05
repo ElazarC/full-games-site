@@ -33,6 +33,7 @@
   var staticArcade = reduced;                               /* reduced motion: the arcade is a normal, un-pinned section */
   if (staticArcade) sec.arcade.classList.add('v2-arcade--static');
 
+  var mute = 1;
   var S = { x: 0, y: 0, s: 1, rot: 0, sx: 1, sy: 1, o: 0 };   /* the ball: document x/y, depth, spin, squash, opacity */
   var M = { ok: false }, size = 60, vh = 0, vw = 0, stage = -1, tl = null, mobile = false, kicked = false, lastBlur = -1, lastFar = null, arcP = 0, arcState = '';
 
@@ -53,6 +54,7 @@
     M.poolX = pw.x; M.poolBottom = pw.y + pw.h; M.surface = M.poolBottom - vh * 0.20;
     var mr = rect(mesh);
     M.mesh = mr; M.net = { x: mr.x + mr.w / 2, y: mr.y + mr.h / 2 };            /* the middle of the mat */
+    M.quiet = [pick.y - 40, ben.y - vh * 0.12];                              /* beside the selector the ball is only connective tissue */
     M.arc = rect(sec.arcade);
     var ls = rect(sec.laser), tg = rect(target);
     M.laser = ls; M.target = { x: tg.x + tg.w / 2 - ls.x, y: tg.y + tg.h / 2 - ls.y };
@@ -64,9 +66,9 @@
     M.laneA = [
       { y: M.foot.y, x: M.foot.x, s: 1 },
       { y: hero.y + hero.h - 30, x: vw * 0.15, s: 1.4 },                      /* towards the camera as it leaves the hero */
-      { y: pick.y + 74, x: vw * 0.56, s: 0.5 },                                /* away, behind the selector's heading */
+      { y: pick.y + 40, x: vw * 0.9, s: 0.5 },                                 /* away and out to the edge: it does not perform around the doors */
       { y: pick.y + pick.h * 0.56, x: vw * edge, s: 0.42 },                    /* far out at the right edge */
-      { y: ben.y + 6, x: vw * 0.5, s: near },                                  /* close past the camera, between two scenes */
+      { y: ben.y + 6, x: vw * 0.5, s: Math.min(near, 1.5) },                                  /* close past the camera, between two scenes */
       { y: ben.y + (mobile ? 150 : 200), x: vw * 0.1, s: 0.56 },               /* round behind Gaimi */
       { y: ben.y + ben.h * 0.56, x: vw * (1 - edge), s: 0.46 },                /* far out at the left edge */
       { y: ben.y + ben.h - 26, x: vw * 0.47, s: mobile ? 1.5 : 1.75 },         /* forward again */
@@ -92,7 +94,8 @@
   function paint(){
     var y = S.y - window.scrollY, px = size * S.s;
     if (S.o <= 0.001 || y < -px * 1.5 || y > vh + px * 1.5) { ball.style.opacity = '0'; return; }
-    ball.style.opacity = S.o < 1 ? S.o.toFixed(3) : '1';
+    var q = M.quiet && stage === 0 && S.y > M.quiet[0] && S.y < M.quiet[1] ? 0.5 : 1; mute += (q - mute) * 0.12;
+    var o = S.o * mute; ball.style.opacity = o < 0.995 ? o.toFixed(3) : '1';
     ball.style.transform = 'translate3d(' + (S.x - size / 2).toFixed(1) + 'px,' + (y - size / 2).toFixed(1) + 'px,0) rotate(' + S.rot.toFixed(1) + 'deg) scale(' + (S.s * S.sx).toFixed(3) + ',' + (S.s * S.sy).toFixed(3) + ')';
     var far = S.s < 0.8;                                    /* far away: it passes BEHIND headings and cards */
     if (far !== lastFar) { lastFar = far; ball.style.zIndex = far ? '0' : '120'; }

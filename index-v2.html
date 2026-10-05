@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=9297a5b3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/v2.css?v=e74f8977">
+<link rel="stylesheet" href="css/v2.css?v=c3c6df0a">
 <link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/elements/ball-hero.webp">
 </head>
@@ -105,56 +105,59 @@
 <section id="pick" class="fg-world fg-world--home fg-grain fgs v2-pick" data-theme="home">
 <div class="v2-wrap">
 <h2>מה בא לכם לשחק?</h2>
-<div class="v2-tabs" role="tablist" aria-label="בחירת עולם"><button class="v2-tab" role="tab" id="v2tab-birthday" aria-controls="v2panel-birthday" aria-selected="true" tabindex="0" type="button"><img src="assets/props/birthday.webp" alt="" width="72" height="72" aria-hidden="true"><span>ימי הולדת</span></button><button class="v2-tab" role="tab" id="v2tab-jimbori" aria-controls="v2panel-jimbori" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jimbori.webp" alt="" width="72" height="72" aria-hidden="true"><span>ג'ימבורי</span></button><button class="v2-tab" role="tab" id="v2tab-jump" aria-controls="v2panel-jump" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jump.webp" alt="" width="72" height="72" aria-hidden="true"><span>טרמפולינות ונינג'ה</span></button><button class="v2-tab" role="tab" id="v2tab-arcade" aria-controls="v2panel-arcade" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/arcade.webp" alt="" width="72" height="72" aria-hidden="true"><span>ארקייד</span></button><button class="v2-tab" role="tab" id="v2tab-laser" aria-controls="v2panel-laser" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/laser.webp" alt="" width="72" height="72" aria-hidden="true"><span>לייזר טאג</span></button></div>
+<div class="v2-doors" id="v2Doors" role="tablist" aria-label="בחירת עולם"><button class="v2-door v2-door--birthday" data-theme="birthday" data-world="birthday" role="tab" id="v2tab-birthday" aria-controls="v2panel-birthday" aria-selected="true" tabindex="0" type="button"><i class="v2-door__sky fg-world--birthday" aria-hidden="true"></i><img class="v2-door__prop" src="assets/props/birthday.webp" alt="" width="160" height="160" aria-hidden="true"><span class="v2-door__name">ימי הולדת</span><span class="v2-door__line">הכי מבוקש</span></button><button class="v2-door v2-door--jimbori" data-theme="jimbori" data-world="jimbori" role="tab" id="v2tab-jimbori" aria-controls="v2panel-jimbori" aria-selected="false" tabindex="-1" type="button"><i class="v2-door__sky fg-world--jimbori" aria-hidden="true"></i><img class="v2-door__prop" src="assets/props/jimbori.webp" alt="" width="160" height="160" aria-hidden="true"><span class="v2-door__name">ג'ימבורי</span><span class="v2-door__line">גילאי 0–6</span></button><button class="v2-door v2-door--jump" data-theme="jump" data-world="jump" role="tab" id="v2tab-jump" aria-controls="v2panel-jump" aria-selected="false" tabindex="-1" type="button"><i class="v2-door__sky fg-world--jump" aria-hidden="true"></i><img class="v2-door__prop" src="assets/props/jump.webp" alt="" width="160" height="160" aria-hidden="true"><span class="v2-door__name">טרמפולינות ונינג'ה</span><span class="v2-door__line">לכל הגילאים</span></button><button class="v2-door v2-door--arcade" data-theme="arcade" data-world="arcade" role="tab" id="v2tab-arcade" aria-controls="v2panel-arcade" aria-selected="false" tabindex="-1" type="button"><i class="v2-door__sky fg-world--arcade" aria-hidden="true"></i><img class="v2-door__prop" src="assets/props/arcade.webp" alt="" width="160" height="160" aria-hidden="true"><span class="v2-door__name">ארקייד</span><span class="v2-door__line">לכל המשפחה</span></button><button class="v2-door v2-door--laser" data-theme="laser" data-world="laser" role="tab" id="v2tab-laser" aria-controls="v2panel-laser" aria-selected="false" tabindex="-1" type="button"><i class="v2-door__sky fg-world--laser" aria-hidden="true"></i><img class="v2-door__prop" src="assets/props/laser.webp" alt="" width="160" height="160" aria-hidden="true"><span class="v2-door__name">לייזר טאג</span><span class="v2-door__line">גילאי 7–99</span></button></div>
+<div class="v2-show" id="v2Show" data-world="birthday">
+<div class="v2-show__skies" aria-hidden="true"><i class="v2-show__sky fg-world--birthday is-on" data-world="birthday"></i><i class="v2-show__sky fg-world--jimbori" data-world="jimbori"></i><i class="v2-show__sky fg-world--jump" data-world="jump"></i><i class="v2-show__sky fg-world--arcade" data-world="arcade"></i><i class="v2-show__sky fg-world--laser" data-world="laser"></i></div>
 
-<div class="v2-panel fg-world fg-world--birthday" data-theme="birthday" role="tabpanel" id="v2panel-birthday" aria-labelledby="v2tab-birthday">
-<img class="v2-panel__prop" src="assets/props/birthday.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel is-on" data-theme="birthday" role="tabpanel" id="v2panel-birthday" aria-labelledby="v2tab-birthday">
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/birthday.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">הכי מבוקש</span>
-<h3>ימי הולדת</h3>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">BIRTHDAYS</span>
+<h3>יום הולדת שמדברים עליו.</h3>
 <p>חדר פרטי, הפעלה, פיצות וכל המתחם. אתם רק מגיעים.</p>
-<div class="v2-panel__fact">החל מ-80 ₪ לילד</div>
-<div class="fg-row"><a class="fg-btn" href="birthday.html" data-cta="selector">לתכנון יום הולדת</a><a class="fg-btn fg-btn--secondary" href="#boss" data-cta="selector">מתי חוגגים?</a></div>
+<ul class="v2-panel__facts"><li>הכי מבוקש</li><li>החל מ-80 ₪ לילד</li></ul>
+<div class="fg-row"><a class="fg-btn" href="birthday.html" data-cta="selector">לימי ההולדת <span aria-hidden="true">←</span></a><a class="fg-btn fg-btn--secondary" href="#boss" data-cta="selector">מתי חוגגים?</a></div>
 </div>
 </div>
-<div class="v2-panel fg-world fg-world--jimbori" data-theme="jimbori" role="tabpanel" id="v2panel-jimbori" aria-labelledby="v2tab-jimbori" hidden>
-<img class="v2-panel__prop" src="assets/props/jimbori.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel" data-theme="jimbori" role="tabpanel" id="v2panel-jimbori" aria-labelledby="v2tab-jimbori" aria-hidden="true" inert>
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/jimbori.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">גילאי 0–6</span>
-<h3>ג'ימבורי</h3>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">JIMBORI</span>
+<h3>עולם רך לקטנטנים.</h3>
 <p>בריכת כדורים, מתקנים רכים ומתחם תינוקות. עולם שלם לקטנטנים.</p>
-<div class="v2-panel__fact">כניסה 49 ₪</div>
-<div class="fg-row"><a class="fg-btn" href="jimbori.html" data-cta="selector">לג'ימבורי</a><a class="fg-btn fg-btn--secondary" href="tickets.html?type=jimbori" data-cta="selector">לכרטיסים מראש</a></div>
+<ul class="v2-panel__facts"><li>גילאי 0–6</li><li>כניסה 49 ₪</li></ul>
+<div class="fg-row"><a class="fg-btn" href="jimbori.html" data-cta="selector">לעולם הג'ימבורי <span aria-hidden="true">←</span></a><a class="fg-btn fg-btn--secondary" href="tickets.html?type=jimbori" data-cta="selector">לכרטיסים מראש</a></div>
 </div>
 </div>
-<div class="v2-panel fg-world fg-world--jump" data-theme="jump" role="tabpanel" id="v2panel-jump" aria-labelledby="v2tab-jump" hidden>
-<img class="v2-panel__prop" src="assets/props/jump.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel" data-theme="jump" role="tabpanel" id="v2panel-jump" aria-labelledby="v2tab-jump" aria-hidden="true" inert>
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/jump.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">לכל הגילאים</span>
-<h3>טרמפולינות ונינג'ה</h3>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">JUMP</span>
+<h3>קופצים. נוחתים. שוב.</h3>
 <p>קופצים גבוה, נוחתים בבור הספוגים ועוברים כל מכשול.</p>
-<div class="v2-panel__fact">כניסה משולבת 59 ₪</div>
-<div class="fg-row"><a class="fg-btn" href="jump.html" data-cta="selector">לטרמפולינות ולנינג'ה</a><a class="fg-btn fg-btn--secondary" href="tickets.html?type=combined" data-cta="selector">לכרטיסים מראש</a></div>
+<ul class="v2-panel__facts"><li>לכל הגילאים</li><li>כניסה משולבת 59 ₪</li></ul>
+<div class="fg-row"><a class="fg-btn" href="jump.html" data-cta="selector">לטרמפולינות ולנינג'ה <span aria-hidden="true">←</span></a><a class="fg-btn fg-btn--secondary" href="tickets.html?type=combined" data-cta="selector">לכרטיסים מראש</a></div>
 </div>
 </div>
-<div class="v2-panel fg-world fg-world--arcade" data-theme="arcade" role="tabpanel" id="v2panel-arcade" aria-labelledby="v2tab-arcade" hidden>
-<img class="v2-panel__prop" src="assets/props/arcade.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel" data-theme="arcade" role="tabpanel" id="v2panel-arcade" aria-labelledby="v2tab-arcade" aria-hidden="true" inert>
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/arcade.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">לכל הגילאים</span>
-<h3>ארקייד</h3>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">ARCADE</span>
+<h3>לוחצים START.</h3>
 <p>משחקי ארקייד שכולם אוהבים, מהקלאסיקות ועד הלהיטים.</p>
-<div class="v2-panel__fact">לכל המשפחה</div>
-<div class="fg-row"><a class="fg-btn fg-btn--secondary" href="arcade.html" data-cta="selector">לכל המשחקים</a></div>
+<ul class="v2-panel__facts"><li>לכל הגילאים</li><li>לכל המשפחה</li></ul>
+<div class="fg-row"><a class="fg-btn" href="arcade.html" data-cta="selector">לעולם הארקייד <span aria-hidden="true">←</span></a></div>
 </div>
 </div>
-<div class="v2-panel fg-world fg-world--laser" data-theme="laser" role="tabpanel" id="v2panel-laser" aria-labelledby="v2tab-laser" hidden>
-<img class="v2-panel__prop" src="assets/props/laser.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
+<div class="v2-panel" data-theme="laser" role="tabpanel" id="v2panel-laser" aria-labelledby="v2tab-laser" aria-hidden="true" inert>
+<div class="v2-panel__visual"><img class="v2-panel__prop" src="assets/props/laser.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true"></div>
 <div class="v2-panel__body">
-<span class="fg-tag fg-tag--plain">גילאי 7–99 · בתיאום מראש</span>
-<h3>לייזר טאג</h3>
+<span class="v2-panel__eyebrow" lang="en" dir="ltr">LASER TAG</span>
+<h3>כל אחד יוצא גיבור.</h3>
 <p>זירה, צוותים ואסטרטגיה. וכל אחד יוצא גיבור.</p>
-<div class="v2-panel__fact">20 דקות · 60 ₪</div>
-<div class="fg-row"><a class="fg-btn" href="tickets.html?type=laser20" data-cta="selector">להזמנת משחק לייזר</a><a class="fg-btn fg-btn--secondary" href="laser.html" data-cta="selector">עוד על הלייזר</a></div>
+<ul class="v2-panel__facts"><li>גילאי 7–99 · בתיאום מראש</li><li>20 דקות · 60 ₪</li></ul>
+<div class="fg-row"><a class="fg-btn" href="laser.html" data-cta="selector">לעולם הלייזר <span aria-hidden="true">←</span></a><a class="fg-btn fg-btn--secondary" href="tickets.html?type=laser20" data-cta="selector">להזמנת משחק לייזר</a></div>
+</div>
 </div>
 </div>
 </div>
@@ -467,8 +470,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="js/v2/pool.js?v=502e5b33"></script>
 <script src="js/v2/tramp.js?v=990182ba"></script>
-<script src="js/v2/journey.js?v=f4158942"></script>
-<script src="js/v2/ui.js?v=dfded0fa"></script>
+<script src="js/v2/journey.js?v=de7f6de1"></script>
+<script src="js/v2/ui.js?v=461839e3"></script>
 <script src="js/site.js?v=6f92e7c6"></script>
 </body>
 </html>
