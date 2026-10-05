@@ -80,7 +80,8 @@
   }
 
   /* the travelling ball becomes a real body: it lands with weight and nudges the balls around it */
-  API.splash = function(cx, r, vy, src){
+  API.splash = function(cx, r, vy, src, power){
+    power = power || 1;
     if (!API.ready) return;
     API.removeBig(true);
     var cy = worldH - visibleH - r * 0.9, id = nextId++;
@@ -95,13 +96,13 @@
     Body.setVelocity(big, { x: 0, y: vy });
     bigBody = big;
     if (vy > 0) {
-      var reach = r * 2.6;
+      var reach = Math.max(r * 2.6, 92) * Math.sqrt(power);
       for (var i = 0; i < bodies.length; i++) {
         var nb = bodies[i]; if (nb === big || nb.isStatic) continue;
         var dx = nb.position.x - cx, dy = nb.position.y - (cy + r), distance = Math.hypot(dx, dy);
         if (distance > reach || distance < 1) continue;
         var falloff = Math.pow(1 - distance / reach, 1.5);
-        Body.applyForce(nb, nb.position, { x: (dx / distance) * 0.0085 * falloff * nb.mass * 7, y: (-0.013 - Math.abs(dy / distance) * 0.005) * falloff * nb.mass * 8 });
+        Body.applyForce(nb, nb.position, { x: (dx / distance) * 0.0085 * falloff * nb.mass * 7 * power, y: (-0.013 - Math.abs(dy / distance) * 0.005) * falloff * nb.mass * 8 * power });
         Body.setAngularVelocity(nb, nb.angularVelocity + (dx > 0 ? 1 : -1) * falloff * 0.22);
       }
     }

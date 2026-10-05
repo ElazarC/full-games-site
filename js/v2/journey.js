@@ -136,37 +136,41 @@
   /* ------------------------------------------------------------------ the events */
   /* 3 · trampoline: anticipation → impact → compression → release. The ball's weight drags the spring mesh down; the ball
         itself rides on the mesh, so what you see is the net's own physics. Then it is fired up and away. */
+  /* 3 · trampoline. Not a tween: the ball is simulated. Gravity pulls it down all the time; while it is in the mat, the
+        mat pushes back like a spring and takes a little of the energy. So the speed never jumps: it falls, sinks, is
+        carried up, leaves the mat, slows, falls again, each time a little lower, and comes to rest. */
   function playTramp(){
-    var T = window.FGTramp, D = (T && T.maxDip) || 34, st = { d: 0 }, ride = false, lx = M.net.x - M.mesh.x;
-    var rest = M.net.y - size * 0.46;                                  /* where the ball's centre is when it just touches the mat */
+    var T = window.FGTramp, D = (T && T.maxDip) || 34, lx = M.net.x - M.mesh.x;
+    var rest = M.net.y - size * 0.46;                                  /* the ball's centre when it just touches the mat */
+    var GRAV = 2300, fall = Math.max(60, rest - S.y);
+    var K = 2 * GRAV * (fall + D) / (D * D);                           /* stiff enough that the first landing sinks about D */
+    var C = 2 * Math.sqrt(K) * 0.09;                                  /* what the mat keeps: each bounce is about half the last */
+    var y = S.y, vy = Math.max(0, 0.35 * Math.sqrt(2 * GRAV * 40)), x0 = S.x, s0 = S.s, t = 0, tx = Math.sqrt(2 * fall / GRAV), spin = fall * 0.9;
+    var inMat = false, calm = 0, last = performance.now(), prox = { k: 0 };
     S.o = 1;
-    function follow(){ if (!ride) return; if (T) T.press(lx, st.d); S.y = rest + (T && T.ready ? Math.max(0, T.rimY()) : st.d); }
-    /* a ball under gravity: the time of a fall or a rise is the square root of its height */
-    function air(h){ return Math.max(0.12, 0.03 * Math.sqrt(h)); }
-    tl = G.timeline({ onUpdate: follow, onComplete: function(){ tl = null; } });
-    var fall = Math.max(40, rest - S.y), t0 = air(fall);
-    /* it leaves its lane and falls onto the mat while the trampoline is still coming up the screen */
-    tl.to(S, { x: M.net.x, s: 1, duration: t0, ease: 'sine.out' }, 0)
-      .to(S, { y: rest, duration: t0, ease: 'power2.in' }, 0)
-      .to(S, { rot: '+=' + Math.round(fall * 0.5), duration: t0, ease: 'none' }, 0);
-    /* three bounces, each lower than the last: the mat gives a little under the ball and hands most of the energy back */
-    var heights = [Math.min(vh * 0.27, fall * 0.78), 0, 0], dips = [1, 0.62, 0.36];
-    heights[1] = heights[0] * 0.48; heights[2] = heights[0] * 0.19;
-    heights.forEach(function(h, i){
-      var dip = D * dips[i], up = air(h), touch = 0.1 + 0.06 * dips[i];
-      tl.call(function(){ ride = true; st.d = 0; if (T) T.hit(lx, 0.5 + dips[i]); })
-        .to(st, { d: dip, duration: touch, ease: 'sine.out' })                                 /* the mat takes the weight */
-        .to(S, { sy: 1 - 0.14 * dips[i], sx: 1 + 0.1 * dips[i], duration: touch, ease: 'sine.out' }, '<')
-        .to(st, { d: 0, duration: touch, ease: 'sine.in' })                                    /* and pushes back */
-        .to(S, { sy: 1, sx: 1, duration: touch, ease: 'sine.in' }, '<')
-        .call(function(){ ride = false; if (T) T.release(0.5 + dips[i]); })
-        .to(S, { y: rest - h, duration: up, ease: 'power2.out' })                              /* up, slowing */
-        .to(S, { rot: '+=' + Math.round(40 * dips[i]), duration: up * 2, ease: 'none' }, '<')
-        .to(S, { y: rest, duration: up, ease: 'power2.in' });                                  /* and down again */
-    });
-    /* it comes to rest in a small hollow of its own */
-    tl.call(function(){ ride = true; st.d = 0; })
-      .to(st, { d: Math.min(9, D * 0.3), duration: 0.3, ease: 'sine.out' });
+    function step(){
+      var now = performance.now(), dt = Math.min(0.034, (now - last) / 1000); last = now;
+      var n = 4, h = dt / n, i;
+      for (i = 0; i < n; i++) {
+        var pen = y - rest, acc = GRAV;
+        if (pen > 0) acc += -K * pen - C * vy;
+        vy += acc * h; y += vy * h;
+      }
+      t += dt;
+      var kx = smooth(clamp(t / tx, 0, 1)); S.x = x0 + (M.net.x - x0) * kx; S.s = s0 + (1 - s0) * kx;
+      var dip = Math.max(0, y - rest);
+      if (dip > 0.5) {
+        if (!inMat) { inMat = true; if (T) T.hit(lx, Math.min(1.6, Math.abs(vy) / 700)); }
+        if (T) T.press(lx, dip);
+      } else if (inMat) { inMat = false; if (T) T.release(Math.min(1.4, Math.abs(vy) / 800)); }
+      S.y = y;
+      var sq = Math.min(1, dip / D); S.sy = 1 - 0.16 * sq; S.sx = 1 + 0.12 * sq;
+      spin *= Math.pow(0.35, dt); S.rot += spin * dt;
+      /* at rest: lying in a small hollow of its own */
+      calm = (Math.abs(vy) < 26 && Math.abs(y - (rest + GRAV / K)) < 2.5) ? calm + dt : 0;
+      if (calm > 0.25) { S.sx = S.sy = 1; if (T) T.still(lx, Math.max(5, GRAV / K + 4)); S.y = rest + Math.max(5, GRAV / K + 4) * 0.8; tl.kill(); tl = null; }
+    }
+    tl = G.to(prox, { k: 1, duration: 12, ease: 'none', onUpdate: step, onComplete: function(){ tl = null; } });
   }
   /* 4 · arcade: the ball arcs in from above, shrinks with depth and enters the SCREEN. The machine switches on. */
   function playArcade(){
@@ -225,14 +229,24 @@
     var fwd = to === from + 1 && from >= 0;      /* one step forward: play the event. Anything else: jump to the still state. */
     kill();
     S.s = 1; S.sx = S.sy = 1;
-    if (window.FGPool && to !== 1) FGPool.removeBig();
+    /* into the pool and out of it. A fast flick of the thumb can jump straight over the pool's short stretch of scroll:
+       the ball still lands in it, and only then comes out underneath. */
+    var throughPool = anim && to === 2 && (from === 1 || from === 0);
+    clearTimeout(poolT);
+    if (window.FGPool && to !== 1) {
+      if (throughPool) {
+        if (from === 0) FGPool.splash(M.drop.x - M.poolX, size * 0.72, mobile ? 13 : 9, ballImg.src, mobile ? 2 : 1.4);
+        poolT = setTimeout(function(){ FGPool.removeBig(); }, 700);
+      } else FGPool.removeBig();
+    }
+    emergeAt = throughPool ? performance.now() + (from === 0 ? 520 : 160) : 0;
     if (window.FGTramp && FGTramp.ready && !(to === 3 && fwd && anim)) FGTramp.still(M.net.x - M.mesh.x, to === 3 && !anim ? 14 : 0);
     if (to < 4) screenOff(); else if (!(to === 4 && fwd && anim)) screenOn(false);
     if (to < 5) beamOff(); else if (!(to === 5 && fwd && anim)) beamStatic();
     if (to !== 7) catcher.classList.remove('caught');
     switch (to) {
       case 0: S.o = 1; break;
-      case 1: S.o = 0; if (window.FGPool) FGPool.splash((fwd ? S.x : M.drop.x) - M.poolX, size * 0.72, fwd && anim ? 8 : 0, ballImg.src); break;
+      case 1: S.o = 0; if (window.FGPool) FGPool.splash((fwd ? S.x : M.drop.x) - M.poolX, size * 0.72, fwd && anim ? (mobile ? 13 : 8) : 0, ballImg.src, mobile ? 1.8 : 1); break;
       case 2: S.o = 1; break;
       case 3: if (fwd && anim) playTramp(); else if (!anim) { S.x = M.net.x; S.y = M.net.y + 14 - size * 0.46; S.o = 1; } else S.o = 0; break;
       case 4: S.o = 0; if (fwd && anim) playArcade(); break;
@@ -284,6 +298,7 @@
     if (!use3d) cab.style.transform = 'scale(' + (1 + cubic(range(p, 0.42, 0.9)) * 6).toFixed(3) + ')';   /* no WebGL: the still image moves in instead */
   }
 
+  var poolT = 0, emergeAt = 0;
   var miniOn = false, holeP = -1;
   function miniOff(show){
     if (miniOn) { miniOn = false; laserPinEl.classList.remove('is-mini'); laserPinEl.style.transform = ''; laserPinEl.style.opacity = ''; }
@@ -317,7 +332,7 @@
         }
       } else if (stage === 2) {
         if (!anim) S.o = 0;
-        else { var yb = clamp(laneBY(sy), M.laneB[0].y, M.laneB[2].y); lane(yb, M.laneB, tmp); S.x = tmp.x; S.s = tmp.s; S.y = yb; S.rot = (yb - M.laneB[0].y) * 0.6; S.o = 1; }
+        else { var yb = clamp(laneBY(sy), M.laneB[0].y, M.laneB[2].y); lane(yb, M.laneB, tmp); S.x = tmp.x; S.s = tmp.s; S.y = yb; S.rot = (yb - M.laneB[0].y) * 0.6; S.o = clamp((now - emergeAt) / 220, 0, 1); }
       }
       arcadeFrame(sy);
       paint();
