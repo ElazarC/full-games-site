@@ -61,7 +61,7 @@
   });
 
   /* ---- which part of the day we are in: the dial, the tone of the fixed chrome, the dock */
-  var secs = all('.v3-sec'), dial = all('#v3Dial a'), dock = $('v3Dock'), arc = $('arcade'), arcCopy = $('v3ArcCopy'), foot = document.querySelector('.v3-foot'), tick = false;
+  var secs = all('.v3-sec'), dial = all('#v3Dial a'), dock = $('v3Dock'), arc = $('arcade'), arcCopy = $('v3ArcCopy'), foot = document.querySelector('.v3-foot'), world = $('v3World'), tick = false;
   function run(){
     tick = false;
     var vh = window.innerHeight, mid = vh * 0.5, cur = secs[0];
@@ -71,6 +71,8 @@
     dial.forEach(function(a){ a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); });
     /* the dock steps aside where the page already offers the same action */
     if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; var m = $('fgMobile'); if (m && !m.hidden) away = true; if (foot && foot.getBoundingClientRect().top < vh * 0.9) away = true; dock.classList.toggle('is-away', away); }
+    /* the world fades away as the footer comes up, so nothing of it peeks over the footer's edge */
+    if (world && foot) { var ft = foot.getBoundingClientRect().top, end = Math.max(vh - foot.offsetHeight, vh * 0.3), wo = Math.max(0, Math.min(1, (ft - end) / Math.max(1, vh * 0.95 - end)));   /* gone by the time the page ends */ world.style.opacity = wo < 1 ? wo.toFixed(3) : ''; world.style.visibility = wo < 0.01 ? 'hidden' : ''; }
     /* the words of the arcade leave as the camera starts to move in */
     if (arc && arcCopy && !document.documentElement.classList.contains('v3-static')) {
       var r = arc.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))), o = 1 - Math.max(0, Math.min(1, (p - 0.12) / 0.2));
