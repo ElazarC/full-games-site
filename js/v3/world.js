@@ -67,8 +67,10 @@ function boot(){
   const toyLoader = new GLTFLoader(), toys = {};
   function toy(name, use){
     if (!toys[name]) toys[name] = new Promise((ok) => toyLoader.load('assets/v3/' + name + '.glb', (g) => ok(g.scene), undefined, () => ok(null)));
-    toys[name].then((src) => { if (src) use(src.clone(true)); });
+    toys[name].then((src) => { if (!src) return; const o = src.clone(true); use(o); grow(o); });
   }
+  /* a toy arrives softly: it grows from 80% with a small overshoot, it never pops in */
+  function grow(o){ const w = o.parent; if (!w) return; const s0 = w.scale.x; fx(0.5, (k) => { const e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); w.scale.setScalar(s0 * (0.8 + 0.2 * e)); }, () => w.scale.setScalar(s0)); }
   /* a toy in a wrapper: `size` is its height (axis y) or its width (axis x); it stands on y = 0, centred */
   function toyWrap(o, size, axis = 'y', turn = 0){
     o.rotation.y += turn; o.updateMatrixWorld(true);   /* turn: some toys come out facing sideways */
@@ -557,6 +559,7 @@ function boot(){
     const i = Math.min(LAST - 1, Math.floor(u)), t = smooth(u - i), a = SKY[i], b = SKY[i + 1] || a;
     c1.set(a[0]).lerp(cA.set(b[0]), t); c2.set(a[1]).lerp(cB.set(b[1]), t);
     skyEl.style.background = 'linear-gradient(180deg,#' + c1.getHexString() + ' 0%,#' + c2.getHexString() + ' 100%)';
+    root.style.setProperty('--v3-top', '#' + c1.getHexString());       /* the scroll edge under the header takes the sky's own colour */
     if (u > 4.3) { const g = bgG.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#' + c1.getHexString()); g.addColorStop(1, '#' + c2.getHexString()); bgG.fillStyle = g; bgG.fillRect(0, 0, 1, 256); bgTex.needsUpdate = true; }
     sun.color.set(a[2]).lerp(cA.set(b[2]), t); sun.intensity = lerp(a[3], b[3], t);
     const night = lerp(a[4], b[4], t);

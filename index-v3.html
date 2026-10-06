@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Full Games חולון | יום מלא בכיף</title>
 <meta name="description" content="מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.">
 <meta name="robots" content="noindex">
@@ -10,13 +10,14 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/heebo-hebrew-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=a40a16fc">
-<link rel="stylesheet" href="css/v3.css?v=90ebb0a8">
+<link rel="stylesheet" href="css/v3.css?v=125cf4a7">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v3-static');</script>
 </head>
 <body class="v3">
 <a class="v3-skip" href="#pick">דלגו לתוכן</a>
 <div class="v3-sky" id="v3Sky" aria-hidden="true"></div>
+<div class="v3-edge" aria-hidden="true"></div>
 <canvas class="v3-world" id="v3World" data-model="assets/v2/full-games-arcade.glb" aria-hidden="true"></canvas>
 <header class="v3-hdr" id="v3Hdr">
 <a class="v3-hdr__logo" href="index-v3.html" aria-label="Full Games, לדף הבית"><img src="assets/site/fg-mark.svg" alt="Full Games" width="64" height="28"></a>
@@ -177,6 +178,7 @@
 <strong>מתי חוגגים?</strong>
 <label>תאריך<input class="v3-input" type="date" name="date" required></label>
 <label>כמה ילדים<input class="v3-input" type="number" name="kids" min="5" max="60" inputmode="numeric" placeholder="20"></label>
+<p class="v3-when__err" id="v3WhenErr" role="alert" hidden></p>
 <button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי</button>
 </form>
 <a class="v3-link" href="birthday.html" data-cta="boss">מה כלול בחבילה <span class="v3-arr" aria-hidden="true">←</span></a>
@@ -262,7 +264,7 @@
 </div>
 </div>
 <script src="js/site.js?v=6f92e7c6"></script>
-<script src="js/v3/ui.js?v=fbed9234"></script>
-<script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/v3/world.js?v=290bc4c5'; document.body.appendChild(s); }</script>
+<script src="js/v3/ui.js?v=e6dc47e2"></script>
+<script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/v3/world.js?v=47f6b789'; document.body.appendChild(s); }</script>
 </body>
 </html>

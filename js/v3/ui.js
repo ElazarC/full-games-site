@@ -55,7 +55,12 @@
   var when = $('v3When');
   if (when) when.addEventListener('submit', function(e){
     e.preventDefault();
-    var d = when.elements.date.value, k = when.elements.kids.value, q = [];
+    var d = when.elements.date.value, k = when.elements.kids.value, q = [], err = $('v3WhenErr');
+    /* say what is missing, next to the field, and stay */
+    var bad = !d ? [when.elements.date, 'בחרו תאריך, ונבדוק אם הוא פנוי.'] : (k && (+k < 5 || +k > 60)) ? [when.elements.kids, 'אפשר בין 5 ל-60 ילדים.'] : null;
+    [when.elements.date, when.elements.kids].forEach(function(f){ f.removeAttribute('aria-invalid'); });
+    if (bad) { bad[0].setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
+    err.hidden = true;
     if (d) q.push('date=' + encodeURIComponent(d)); if (k) q.push('kids=' + encodeURIComponent(k));
     location.href = 'birthday.html' + (q.length ? '?' + q.join('&') : '') + '#check-date';
   });

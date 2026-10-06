@@ -156,6 +156,7 @@ def birthday():
 <strong>מתי חוגגים?</strong>
 <label>תאריך<input class="v3-input" type="date" name="date" required></label>
 <label>כמה ילדים<input class="v3-input" type="number" name="kids" min="5" max="60" inputmode="numeric" placeholder="20"></label>
+<p class="v3-when__err" id="v3WhenErr" role="alert" hidden></p>
 <button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי</button>
 </form>
 <a class="v3-link" href="birthday.html" data-cta="boss">מה כלול בחבילה %s</a>
@@ -264,7 +265,7 @@ def build(mobile_menu, write):
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Full Games חולון | יום מלא בכיף</title>
 <meta name="description" content="מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.">
 <meta name="robots" content="noindex">
@@ -279,6 +280,7 @@ def build(mobile_menu, write):
 <body class="v3">
 <a class="v3-skip" href="#pick">דלגו לתוכן</a>
 <div class="v3-sky" id="v3Sky" aria-hidden="true"></div>
+<div class="v3-edge" aria-hidden="true"></div>
 <canvas class="v3-world" id="v3World" data-model="assets/v2/full-games-arcade.glb" aria-hidden="true"></canvas>
 %s
 <main class="v3-main">%s
