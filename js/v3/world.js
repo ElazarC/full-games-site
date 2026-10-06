@@ -25,8 +25,8 @@ const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const range = (v, a, b) => clamp((v - a) / (b - a));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-/* ------------------------------------------------------------------ palette (new in V3; only the logo and Gaimi are kept) */
-const C = { ink: 0x150d38, cream: 0xfff7ea, tang: 0xff6a1f, aqua: 0x23c4ff, mint: 0x36e2b4, sun: 0xffd23f, pink: 0xff4f9a, violet: 0x6b3df5 };
+/* ------------------------------------------------------------------ palette: the brand's coral and lime (Gaimi's), night blue; orange (tang) is the ball's alone */
+const C = { ink: 0x1b1f4b, cream: 0xfff7ea, tang: 0xff6a1f, coral: 0xff4f5e, lime: 0xe6f866, aqua: 0x23c4ff, mint: 0x36e2b4, sun: 0xffd23f, pink: 0xff4f9a, violet: 0x6b3df5 };
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, alpha: true, powerPreference: 'high-performance' }); }
@@ -116,11 +116,11 @@ function boot(){
   /* ---- 4 · the trampoline */
   const TR = V(8, -10, -36), RIM = 2.25, MAT_Y = 1.25;
   const tramp = new THREE.Group(); tramp.position.copy(TR); day.add(tramp);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(RIM + 0.18, 0.34, 20, 72), mat(C.sun, { roughness: 0.4 })); ring.rotation.x = Math.PI / 2; ring.position.y = MAT_Y; tramp.add(ring);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RIM + 0.18, 0.34, 20, 72), mat(C.lime, { roughness: 0.4 })); ring.rotation.x = Math.PI / 2; ring.position.y = MAT_Y; tramp.add(ring);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 0.3, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, MAT_Y, 12), mat(C.violet));
     leg.position.set(Math.cos(a) * (RIM + 0.2), MAT_Y / 2, Math.sin(a) * (RIM + 0.2)); tramp.add(leg);
-    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), mat(C.pink)); foot.position.set(leg.position.x, 0.08, leg.position.z); tramp.add(foot);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), mat(C.coral)); foot.position.set(leg.position.x, 0.08, leg.position.z); tramp.add(foot);
   }
   const trIsle = island(3.3, 0xfff1c2, 0xffc24a); trIsle.position.y = -0.02; tramp.add(trIsle);
   const trShadow = blob(2.4, 0.3); trShadow.position.y = 0.02; tramp.add(trShadow);
@@ -238,14 +238,14 @@ function boot(){
   const flame = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), neon(0xffd23f)); flame.position.y = 1.74; flame.scale.y = 1.5; cake.add(flame);
   const balloons = [];
   for (let i = 0; i < 16; i++) {
-    const g = new THREE.Group(), col = [C.pink, C.sun, C.aqua, C.mint, C.tang, C.violet][i % 6];
+    const g = new THREE.Group(), col = [C.coral, C.sun, C.aqua, C.lime, C.pink, C.violet][i % 6];
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 16), mat(col, { roughness: 0.25 })); b.scale.y = 1.2; g.add(b);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); st.position.y = -1.3; g.add(st);
     const a = (i / 16) * Math.PI * 2, r = 3.2 + (i % 3) * 1.3;
     g.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r * 0.6 - 1.5, y: 3 + (i % 5) * 1.25, ph: i * 1.7 };
     party.add(g); balloons.push(g);
   }
-  const confGeo = new THREE.BufferGeometry(), cp = [], cc = [], cols = [C.pink, C.sun, C.aqua, C.mint, C.tang].map((c) => new THREE.Color(c));
+  const confGeo = new THREE.BufferGeometry(), cp = [], cc = [], cols = [C.coral, C.sun, C.aqua, C.lime, C.pink].map((c) => new THREE.Color(c));
   for (let i = 0; i < 260; i++) { cp.push((Math.random() - 0.5) * 12, Math.random() * 9, (Math.random() - 0.5) * 8); const c = cols[i % 5]; cc.push(c.r, c.g, c.b); }
   confGeo.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); confGeo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
   const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })); party.add(confetti);
@@ -561,7 +561,7 @@ function boot(){
   const ringGeo = new THREE.TorusGeometry(1, 0.045, 8, 56);
   function impact(p){
     const n = glass ? glass.n : V(0, 0, 1), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n);
-    [C.mint, C.pink].forEach((col, i) => {
+    [C.lime, C.coral].forEach((col, i) => {
       const r = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false, transparent: true, depthTest: false })); r.position.copy(p).addScaledVector(n, 0.05); r.quaternion.copy(q); r.renderOrder = 9; day.add(r);
       fx(0.55 + i * 0.12, (k) => { r.scale.setScalar(0.2 + k * 1.9); r.material.opacity = 1 - k; }, () => { day.remove(r); r.material.dispose(); });
     });
