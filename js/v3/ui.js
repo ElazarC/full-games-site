@@ -61,7 +61,7 @@
   });
 
   /* ---- which part of the day we are in: the dial, the tone of the fixed chrome, the dock */
-  var secs = all('.v3-sec'), dial = all('#v3Dial a'), dock = $('v3Dock'), arc = $('arcade'), arcCopy = $('v3ArcCopy'), tick = false;
+  var secs = all('.v3-sec'), dial = all('#v3Dial a'), dock = $('v3Dock'), arc = $('arcade'), arcCopy = $('v3ArcCopy'), foot = document.querySelector('.v3-foot'), tick = false;
   function run(){
     tick = false;
     var vh = window.innerHeight, mid = vh * 0.5, cur = secs[0];
@@ -70,7 +70,7 @@
     var id = cur.id === 'real' ? 'boss' : cur.id;
     dial.forEach(function(a){ a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); });
     /* the dock steps aside where the page already offers the same action */
-    if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; var m = $('fgMobile'); if (m && !m.hidden) away = true; dock.classList.toggle('is-away', away); }
+    if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; var m = $('fgMobile'); if (m && !m.hidden) away = true; if (foot && foot.getBoundingClientRect().top < vh * 0.9) away = true; dock.classList.toggle('is-away', away); }
     /* the words of the arcade leave as the camera starts to move in */
     if (arc && arcCopy && !document.documentElement.classList.contains('v3-static')) {
       var r = arc.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))), o = 1 - Math.max(0, Math.min(1, (p - 0.12) / 0.2));

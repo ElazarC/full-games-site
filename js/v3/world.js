@@ -388,25 +388,68 @@ function boot(){
     const toW = (v) => holder.localToWorld(v.clone()), dirW = (v) => toW(cL.clone().add(v)).sub(toW(cL)).normalize();
     glass = { c: toW(cL), n: dirW(V(Math.cos(tilt), -Math.sin(tilt), 0)), up: dirW(V(slope, 1, 0).normalize()), left: dirW(V(0, 0, 1)),
               w: (GLASS.left - GLASS.right) * MS, h: (GLASS.top - GLASS.bottom) / Math.cos(tilt) * MS };
+    /* the shape of the glass itself: how far the model's surface lies behind the screen's plane, on a grid over the glass */
+    const rc = new THREE.Raycaster(), back = glass.n.clone().negate(), right = glass.left.clone().negate();
+    CURVE.z = new Float32Array(CURVE.nx * CURVE.ny);
+    for (let j = 0; j < CURVE.ny; j++) for (let i = 0; i < CURVE.nx; i++) {
+      const P = glass.c.clone().addScaledVector(right, (i / (CURVE.nx - 1) - 0.5) * glass.w).addScaledVector(glass.up, (j / (CURVE.ny - 1) - 0.5) * glass.h);
+      rc.set(P.clone().addScaledVector(glass.n, 0.6), back); const hit = rc.intersectObject(model, true)[0];
+      CURVE.z[j * CURVE.nx + i] = hit ? clamp(hit.point.clone().sub(P).dot(glass.n) + 0.008, -0.2, 0) : 0;
+    }
     screenRT = new THREE.WebGLRenderTarget(64, 64, { colorSpace: THREE.SRGBColorSpace });
-    screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: screenRT.texture, toneMapped: false, transparent: true, opacity: 0 }));
+    const sMat = new THREE.MeshBasicMaterial({ map: screenRT.texture, toneMapped: false, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    sMat.onBeforeCompile = (sh) => {                                    /* a CRT on the glass: round corners, a soft vignette, a sheen; all of it fades as the camera arrives */
+      Object.assign(sh.uniforms, SCREEN_U);
+      sh.fragmentShader = 'uniform float uCrt; uniform float uAsp; uniform float uRad;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        vec2 q = (vMapUv - 0.5) * vec2(uAsp, 1.0), hb = vec2(uAsp, 1.0) * 0.5 - uRad;
+        float sd = length(max(abs(q) - hb, 0.0)) - uRad;
+        float vig = 1.0 - 0.42 * smoothstep(0.25, 0.95, length((vMapUv - 0.5) * 2.0));
+        float sheen = 0.10 * smoothstep(0.55, 0.0, abs((vMapUv.x * 0.55 + vMapUv.y) - 1.18) * 3.2);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vig + sheen, uCrt);
+        diffuseColor.a *= mix(1.0, 1.0 - smoothstep(-0.006, 0.006, sd), uCrt);`);
+    };
+    screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, CURVE.nx - 1, CURVE.ny - 1), sMat);
     day.add(screenMesh);
+    /* the screen lights the cabinet around it, in the arena's colours */
+    screenGlow = new THREE.PointLight(0x8a6bff, 0, 3.2, 2); screenGlow.position.copy(glass.c).addScaledVector(glass.n, 0.55); day.add(screenGlow);
     fitScreen(); resize(true);
     API.model = true;
   }, undefined, () => { API.modelFailed = true; });
   /* the whole glass is lit with the next world. On arrival the viewport sees the middle of it: a rectangle of the
      viewport's proportions, as large as fits on the glass (vh high). The screen's own camera (camS) is built so that this
      middle is exactly what the arena camera sees there, so the picture on the glass simply becomes the page. */
-  let pic = { w: 1, h: 1, vh: 1 };
+  let pic = { w: 1, h: 1, vh: 1 }, screenGlow = null, screenFlat = -1, screenCurve = null;
   const camS = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
+  const CURVE = { nx: 21, ny: 15, z: null };                            /* measured once on the model (see above) */
+  const SCREEN_U = { uCrt: { value: 1 }, uAsp: { value: 1 }, uRad: { value: 0.12 } };
   function fitScreen(){
     if (!glass) return;
-    const w = glass.w * 0.92, h = glass.h * 0.92, vh = Math.min(h, w / aspect);
+    const w = glass.w * 0.97, h = glass.h * 0.97, vh = Math.min(h, w / aspect);
     pic = { w, h, vh };
     camS.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camB.fov) / 2) * h / vh)); camS.aspect = w / h; camS.updateProjectionMatrix();
     rtFit(true);
     screenMesh.scale.set(w, h, 1); screenMesh.position.copy(glass.c);
     const m = new THREE.Matrix4().makeBasis(glass.left.clone().negate(), glass.up, glass.n); screenMesh.quaternion.setFromRotationMatrix(m);
+    SCREEN_U.uAsp.value = w / h;
+    /* every vertex of the screen gets the depth of the glass under it (bilinear over the measured grid) */
+    const pos = screenMesh.geometry.attributes.position; screenCurve = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const gx = clamp(pos.getX(i) * w / glass.w + 0.5) * (CURVE.nx - 1), gy = clamp(pos.getY(i) * h / glass.h + 0.5) * (CURVE.ny - 1);
+      const x0 = Math.min(CURVE.nx - 2, Math.floor(gx)), y0 = Math.min(CURVE.ny - 2, Math.floor(gy)), fx = gx - x0, fy = gy - y0, Z = (x, y) => CURVE.z[y * CURVE.nx + x];
+      screenCurve[i] = lerp(lerp(Z(x0, y0), Z(x0 + 1, y0), fx), lerp(Z(x0, y0 + 1), Z(x0 + 1, y0 + 1), fx), fy);
+    }
+    screenFlat = -1;
+  }
+  /* on the glass the screen follows the glass; as the camera arrives it flattens into the plane the page continues in */
+  function shapeScreen(u){
+    if (!screenCurve) return;
+    const k = 1 - smooth(range(u, 6.35, 6.85));
+    SCREEN_U.uCrt.value = k;
+    if (screenGlow) screenGlow.intensity = 9 * k * smooth(screenOn);
+    if (Math.abs(k - screenFlat) < 0.002) return;
+    screenFlat = k; const pos = screenMesh.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, screenCurve[i] * k);
+    pos.needsUpdate = true;
   }
 
   /* ================================================================ CAMERA KEYS */
@@ -445,11 +488,12 @@ function boot(){
     if (u > 4.3) { const g = bgG.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#' + c1.getHexString()); g.addColorStop(1, '#' + c2.getHexString()); bgG.fillStyle = g; bgG.fillRect(0, 0, 1, 256); bgTex.needsUpdate = true; }
     sun.color.set(a[2]).lerp(cA.set(b[2]), t); sun.intensity = lerp(a[3], b[3], t);
     const night = lerp(a[4], b[4], t);
-    hemi.intensity = lerp(1.6, 0.75, night); hemi.color.set(0xffffff).lerp(cA.set(0x9a86ff), night);
+    hemi.intensity = lerp(1.6, 0.5, night); hemi.color.set(0xffffff).lerp(cA.set(0x9a86ff), night);
     cloudMat.opacity = 0.96 * (1 - night * 0.9); clouds.visible = cloudMat.opacity > 0.03; stars.material.opacity = night * 0.9;
-    mLight.intensity = night * 70; mKey.intensity = night * 260; mBack.intensity = night * 60;
+    mLight.intensity = night * 30; mKey.intensity = night * 55; mBack.intensity = night * 30;   /* enough to read the cabinet's black and red, not to wash it grey */
     root.style.setProperty('--v3-night', night.toFixed(3));
     arena.fog.color.copy(c2).lerp(c1, 0.5); day.fog.color.copy(c1).lerp(c2, 0.55);
+    day.fog.near = lerp(12, 34, night); day.fog.far = lerp(31, 90, night);   /* by night the haze lifts, so the machine keeps its own black and red */
   }
 
   const tmpP = V(0, 0, 0), tmpT = V(0, 0, 0), tmpQ = V(0, 0, 0);
@@ -652,7 +696,7 @@ function boot(){
 
     /* --- the machine's screen, Gaimi's reaction */
     screenOn += (screenWant - screenOn) * 0.12;
-    if (screenMesh) screenMesh.material.opacity = screenOn;
+    if (screenMesh) { screenMesh.material.opacity = screenOn; shapeScreen(u); }
     const rs = 0.001 + smooth(screenOn) * (1 - smooth(range(u, 5.3, 5.9))); reaction.scale.setScalar(Math.max(0.001, rs));
 
     /* --- the arena's own life */

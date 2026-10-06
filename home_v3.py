@@ -194,11 +194,40 @@ def finale():
 
 
 def footer():
+    """The same building blocks as V2's footer (logo and line, where, hours, talk to us, links, the small print), in V3's
+    look: night blue with a soft glow, glass tiles, Karantina, lime titles. The balls along the top edge are the pool's
+    colours: orange belongs to the one ball."""
+    WAZE = 'https://waze.com/ul?q=%D7%94%D7%9E%D7%A8%D7%9B%D7%91%D7%94%2040%20%D7%97%D7%95%D7%9C%D7%95%D7%9F&navigate=yes'
+    balls = ''.join('<img src="assets/site/ball-%s.webp" alt="">' % c for c in ('turquoise', 'yellow', 'indigo', 'turquoise', 'yellow', 'indigo', 'turquoise'))
     return '''<footer class="v3-foot">
-<img src="assets/site/full-games-logo.svg" alt="Full Games" width="150" height="48" loading="lazy">
-<nav aria-label="קישורים"><a href="birthday.html">ימי הולדת</a><a href="laser.html">לייזר טאג</a><a href="jimbori.html">ג'ימבורי</a><a href="jump.html">טרמפולינות ונינג'ה</a><a href="arcade.html">ארקייד</a><a href="tickets.html">כרטיסים</a><a href="prices.html">מחירון</a><a href="info.html">מידע שימושי</a><a href="partners.html">הטבות ושותפים</a><a href="contact.html">צור קשר</a><a href="terms.html">תקנון</a><a href="accessibility.html">נגישות</a></nav>
-<p>© 2026 Full Games. כל הזכויות שמורות.</p>
-</footer>'''
+<div class="v3-foot__balls" aria-hidden="true">%s</div>
+<div class="v3-foot__in">
+<div class="v3-foot__grid">
+<div class="v3-foot__brand">
+<a class="v3-foot__logo" href="index-v3.html" aria-label="Full Games, לדף הבית"><img src="assets/site/full-games-logo.svg" alt="Full Games" width="150" height="48" loading="lazy"></a>
+<p class="v3-foot__line">יום מלא <span>בכיף.</span></p>
+</div>
+<div class="v3-foot__col">
+<h2>איפה אנחנו</h2>
+<p>מרכז הסיירים, קומה א'<br>המרכבה 40, חולון</p>
+<a class="v3-link" href="%s" target="_blank" rel="noopener" data-cta="footer_waze">ניווט ב-Waze %s</a>
+</div>
+<div class="v3-foot__col">
+<h2>שעות פעילות</h2>
+<p>א'–ה' <span dir="ltr">10:00–19:30</span><br>שישי וערבי חג: עד שעתיים לפני כניסת השבת<br>שבת וחג: סגור</p>
+<p class="v3-foot__muted">הלייזר טאג נפתח בכל שעה, בתיאום מראש</p>
+</div>
+<div class="v3-foot__col">
+<h2>דברו איתנו</h2>
+<a class="v3-foot__tel" href="%s" dir="ltr" data-cta="footer_call">053-387-3891</a>
+<p>טלפון ווואטסאפ</p>
+<a href="mailto:contact@full-games.co.il" dir="ltr">contact@full-games.co.il</a>
+</div>
+</div>
+<nav class="v3-foot__nav" aria-label="קישורים"><a href="birthday.html">ימי הולדת</a><a href="laser.html">לייזר טאג</a><a href="tickets.html">כרטיסים מראש</a><a href="prices.html">מחירון</a><a href="info.html">מידע שימושי</a><a href="partners.html">שיתופי פעולה</a><a href="terms.html">תקנון</a><a href="accessibility.html">הצהרת נגישות</a></nav>
+<div class="v3-foot__small"><span>חברי מועדוני הטבות נהנים מקאשבק</span><span>© 2026 Full Games. כל הזכויות שמורות.</span></div>
+</div>
+</footer>''' % (balls, WAZE, ARROW, TEL)
 
 
 def dock():
