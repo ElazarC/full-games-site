@@ -62,12 +62,29 @@ function boot(){
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; return m;
   }
+  /* ---- the toys made for this world in Magnific (picture in Gaimi's style -> Tripo 3D -> assets/v3/*.glb). Each is loaded
+     once and cloned; until it arrives (or if it never does) the simple shape it replaces stays, so nothing pops in. */
+  const toyLoader = new GLTFLoader(), toys = {};
+  function toy(name, use){
+    if (!toys[name]) toys[name] = new Promise((ok) => toyLoader.load('assets/v3/' + name + '.glb', (g) => ok(g.scene), undefined, () => ok(null)));
+    toys[name].then((src) => { if (src) use(src.clone(true)); });
+  }
+  /* a toy in a wrapper: `size` is its height (axis y) or its width (axis x); it stands on y = 0, centred */
+  function toyWrap(o, size, axis = 'y', turn = 0){
+    o.rotation.y += turn; o.updateMatrixWorld(true);   /* turn: some toys come out facing sideways */
+    const b = new THREE.Box3().setFromObject(o), sz = b.getSize(V(0, 0, 0)), k = size / sz[axis], c = b.getCenter(V(0, 0, 0));
+    o.scale.multiplyScalar(k); o.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+    const w = new THREE.Group(); w.add(o); w.userData = { w: sz.x * k, h: sz.y * k, d: sz.z * k }; return w;
+  }
   function island(r, color, side){                                      /* a round platform: a soft top and a darker skirt */
     const g = new THREE.Group();
     const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 0.28, 56), mat(color)); top.position.y = -0.14;
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.55, 1.1, 56), mat(side, { roughness: 0.75 })); skirt.position.y = -0.83;
     const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, 1.1, 56), mat(side, { roughness: 0.75 })); tip.rotation.x = Math.PI; tip.position.y = -1.93;
-    g.add(top, skirt, tip); return g;
+    g.add(top, skirt, tip);
+    /* the platform toy: a cushioned mint top in a coral bumper ring with arcade buttons, a soft lavender cone below */
+    toy('platform', (o) => { const t = toyWrap(o, r * 2.1, 'x'); t.position.y = 0.04 - t.userData.h; t.rotation.y = r * 1.7; g.add(t); top.visible = skirt.visible = tip.visible = false; });
+    return g;
   }
   function hoop(p, color, r = 0.8){
     const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 14, 56), mat(color, { roughness: 0.35, emissive: color, emissiveIntensity: 0.12, transparent: true }));
@@ -154,7 +171,7 @@ function boot(){
      that glows with pixel art from his world (his face, a wink, the three hearts of his energy meter and of the laser gun,
      the gun itself, a target), and on the sides the round coral and aqua buttons of his headphones. */
   const LIME = 0xe6f866, CORAL = 0xff4f5e, SCREEN = '#1b1f4b', PIX = '#a6f2a0';
-  function screenTex(kind, aspect){
+  function screenTex(kind, aspect, round){
     const ch = 256, cw = Math.round(ch * aspect), c = document.createElement('canvas'); c.width = cw; c.height = ch;
     const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const paint = (pic) => {
@@ -177,12 +194,14 @@ function boot(){
       }
       if (pic) { const k = 0.82 * sz / Math.max(pic.width, pic.height); g.drawImage(pic, (cw - pic.width * k) / 2, (ch - pic.height * k) / 2, pic.width * k, pic.height * k); }
       g.fillStyle = 'rgba(255,255,255,.045)'; for (let y = 0; y < ch; y += 4) g.fillRect(0, y, cw, 1);   /* scan lines */
+      if (round) { g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.roundRect(0, 0, cw, ch, ch * 0.16); g.fill(); g.globalCompositeOperation = 'source-over'; }   /* the toy's screen has round corners */
       t.needsUpdate = true;
     };
     paint(null);
     if (kind === 'gun') { const im = new Image(); im.onload = () => paint(im); im.src = 'assets/props/laser.webp'; }
     return t;
   }
+  const WALL_TURN = -Math.PI / 2;
   const frameMat = mat(LIME, { roughness: 0.42 }), earMats = [mat(CORAL, { roughness: 0.38 }), mat(C.aqua, { roughness: 0.38 })];
   const earGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.16, 32); earGeo.rotateZ(Math.PI / 2);
   [[-3.0, -5.2, 1.4, 2.4, 'face'], [4.5, -6, 1.8, 2.0, 'hearts'], [-2, -10, 2.4, 2.8, 'gun'], [6.5, -12, 1.4, 3.2, 'wink'], [-7.5, -13, 2.0, 2.2, 'hearts'], [1.5, -16, 3.0, 2.6, 'target']]
@@ -191,18 +210,41 @@ function boot(){
       const frame = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.5, 4, 0.2), frameMat); frame.position.y = h / 2; g.add(frame);
       const sw = w - 0.34, sh = h - 0.34;
       const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: screenTex(kind, sw / sh), toneMapped: false })); scr.position.set(0, h / 2, 0.255); g.add(scr);
-      [-1, 1].forEach((sd, i) => { const ear = new THREE.Mesh(earGeo, earMats[i]); ear.position.set(sd * (w / 2 + 0.07), h * 0.6, 0); g.add(ear); });
+      const parts = [frame, scr];
+      [-1, 1].forEach((sd, i) => { const ear = new THREE.Mesh(earGeo, earMats[i]); ear.position.set(sd * (w / 2 + 0.07), h * 0.6, 0); g.add(ear); parts.push(ear); });
+      /* the wall toy: a padded lime frame round a glowing night-blue screen, headphone buttons on its sides. Its own screen
+         shows the three hearts; the others get one of Gaimi's pictures laid on the screen itself (found with a ray) */
+      toy('laser-wall', (o) => {
+        const t = toyWrap(o, h * 0.82, 'y', WALL_TURN), H = t.userData.h, W = t.userData.w; g.add(t); parts.forEach((m) => { m.visible = false; });
+        if (kind === 'hearts') return;
+        g.updateMatrixWorld(true); const ray = new THREE.Raycaster(V(x, H * 0.53, z + 5), V(0, 0, -1)), hit = ray.intersectObject(t, true)[0];
+        const pw = W * 0.47, ph = H * 0.44, pane = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: screenTex(kind, pw / ph, true), transparent: true, toneMapped: false }));
+        pane.position.set(0, H * 0.53, Math.max(hit ? hit.point.z - z + 0.012 : 0, t.userData.d / 2 + 0.015));   /* never inside the toy */ g.add(pane);
+      });
     });
+  /* laser light: a soft glowing tube (a bright thin core, a halo that fades to its edges), pulses running along it and
+     faded ends, instead of a hard coloured stick */
+  const BEAM_T = { value: 0 };
+  function beamMat(color, len, speed = 1){
+    return new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(color) }, uTime: BEAM_T, uLen: { value: len }, uOpacity: { value: 1 }, uSpeed: { value: speed } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = uv.y; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uColor; uniform float uTime, uLen, uOpacity, uSpeed; varying vec3 vN; varying vec3 vV; varying float vY;\n' +
+        'void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = pow(f, 9.0), glow = pow(f, 2.2);\n' +
+        '  float pulse = 0.7 + 0.3 * sin(vY * uLen * 1.6 - uTime * 7.0 * uSpeed); float ends = smoothstep(0.0, 0.05, vY) * smoothstep(1.0, 0.95, vY);\n' +
+        '  gl_FragColor = vec4((uColor * glow * 0.85 + vec3(1.0) * core * 0.9) * pulse * ends * uOpacity, 1.0);\n#include <colorspace_fragment>\n}',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+  }
   const beams = [];
   [[-9, 2.6, -3, 9, 1.4, -14, C.pink], [9, 3.2, -5, -8, 0.9, -15, C.mint], [-9, 1.2, -12, 9, 3.4, -8, C.aqua], [0, 5.5, -18, 6, 0.4, -2, C.pink], [-6, 4.8, -16, -1, 0.3, -1, C.mint]]
     .forEach((b, i) => {
       const a = V(b[0], b[1], b[2]), z = V(b[3], b[4], b[5]), len = a.distanceTo(z);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 6), new THREE.MeshBasicMaterial({ color: b[6], toneMapped: false, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, len, 14, 1, true), beamMat(b[6], len));
       m.position.copy(a).lerp(z, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), z.clone().sub(a).normalize()); m.userData = { i }; arena.add(m); beams.push(m);
     });
-  beams.forEach((b) => { const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, b.geometry.parameters.height, 8), new THREE.MeshBasicMaterial({ color: b.material.color, toneMapped: false, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })); b.add(halo); });
   [[-10, -2, C.pink], [10, -3, C.mint], [-11, -11, C.aqua], [11, -13, C.pink], [-8, -19, C.mint], [8, -20, C.aqua], [0, -22, C.violet]].forEach((c) => {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, 7, 0.22), neon(c[2])); col.position.set(c[0], 3.5, c[1]); arena.add(col);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7, 14, 1, true), beamMat(c[2], 7, 0.35)); col.position.set(c[0], 3.5, c[1]); arena.add(col);
     const pl = new THREE.PointLight(c[2], 14, 12, 1.6); pl.position.set(c[0] * 0.92, 2.2, c[1]); arena.add(pl);
   });
   const dustGeo = new THREE.BufferGeometry(), dp = []; for (let i = 0; i < 160; i++) dp.push((Math.random() - 0.5) * 30, Math.random() * 7, 4 - Math.random() * 28);
@@ -213,14 +255,15 @@ function boot(){
   const SH = 2.4, shooter = new THREE.Mesh(new THREE.PlaneGeometry(SH * 607 / 807, SH), new THREE.MeshBasicMaterial({ map: img('assets/site/gaimi-laser.webp'), transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false }));
   shooter.position.set(-1.75, SH / 2, -4.7); shooter.renderOrder = 5; arena.add(shooter);
   const shooterShadow = blob(0.95, 0.4); shooterShadow.position.set(-1.7, 0.02, -4.6); arena.add(shooterShadow);
-  const TARGET = V(1.5, 3.55, -15.75);
+  const TARGET = V(0, 0, 0);                                            /* set by aimShot(), once the cameras are known */
   const target = new THREE.Group(); target.position.copy(TARGET); arena.add(target);
   [0.9, 0.6, 0.3].forEach((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 10, 48), neon([C.pink, C.cream, C.sun][i])); target.add(t); });
   const bull = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), neon(C.pink)); target.add(bull);
-  const beamGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); beamGeo.translate(0, 0.5, 0);
-  const shot = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xe9ff7a, toneMapped: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); arena.add(shot);
-  const SHOT_FROM = shooter.position.clone().add(V(0.45 * SH * 607 / 807, (0.5 - 0.477) * SH, 0.03));   /* the green tip of the gun in the picture */
-  shot.position.copy(SHOT_FROM); shot.quaternion.setFromUnitVectors(V(0, 1, 0), TARGET.clone().sub(SHOT_FROM).normalize());
+  const hitLight = new THREE.PointLight(0x9fe8ff, 0, 5, 2); arena.add(hitLight);   /* the bullseye lights up when the beam lands */
+  const targetStand = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1, 12), mat(0x1b1f4b)); targetStand.geometry.translate(0, 0.5, 0); arena.add(targetStand);   /* the target stands on a post */
+  const beamGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 14, 1, true); beamGeo.translate(0, 0.5, 0);
+  const shot = new THREE.Mesh(beamGeo, beamMat(0xe9ff7a, 8, 2.2)); arena.add(shot);
+  const SHOT_FROM = V(0, 0, 0);
 
   /* the party: balloons, a gift, a cake, confetti, Gaimi celebrating */
   const PARTY = V(0, 0, -42);
@@ -232,10 +275,12 @@ function boot(){
   gift.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), mat(C.mint)));
   const rb1 = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.14, 0.22), mat(C.pink)), rb2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.14, 1.14), mat(C.pink)); gift.add(rb1, rb2);
   const bow = new THREE.Mesh(new THREE.TorusKnotGeometry(0.2, 0.07, 48, 8, 2, 3), mat(C.pink)); bow.position.y = 0.68; gift.add(bow);
+  toy('gift', (o) => { const t = toyWrap(o, 1.55); t.position.y = -0.55; t.rotation.y = -0.5; gift.children.forEach((m) => { m.visible = false; }); gift.add(t); });   /* lime box, coral bow, pixel hearts */
   const cake = new THREE.Group(); cake.position.set(-2.6, 0, 1.1); party.add(cake);
   [[0.95, 0.5, 0xfff7ea, 0.25], [0.7, 0.45, C.pink, 0.72], [0.45, 0.4, 0xfff7ea, 1.14]].forEach((t) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(t[0], t[0], t[1], 40), mat(t[2])); m.position.y = t[3]; cake.add(m); });
   const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8), mat(C.aqua)); candle.position.y = 1.5; cake.add(candle);
   const flame = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), neon(0xffd23f)); flame.position.y = 1.74; flame.scale.y = 1.5; cake.add(flame);
+  toy('cake', (o) => { const t = toyWrap(o, 2.1); t.rotation.y = 0.4; cake.children.forEach((m) => { m.visible = false; }); cake.add(t); });   /* three tiers, coral drips, pixel hearts, a candle */
   const balloons = [];
   for (let i = 0; i < 16; i++) {
     const g = new THREE.Group(), col = [C.coral, C.sun, C.aqua, C.lime, C.pink, C.violet][i % 6];
@@ -244,6 +289,9 @@ function boot(){
     const a = (i / 16) * Math.PI * 2, r = 3.2 + (i % 3) * 1.3;
     g.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r * 0.6 - 1.5, y: 3 + (i % 5) * 1.25, ph: i * 1.7 };
     party.add(g); balloons.push(g);
+    /* the balloon toy, in this balloon's colour: glossy, a lacquer coat, its knot and curly string */
+    toy('balloon', (o) => { o.traverse((m) => { if (m.isMesh) m.material = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12 }); });
+      const t = toyWrap(o, 2.5); t.position.y = 0.55 - t.userData.h; t.rotation.y = i * 2.1; b.visible = st.visible = false; g.add(t); });
   }
   const confGeo = new THREE.BufferGeometry(), cp = [], cc = [], cols = [C.coral, C.sun, C.aqua, C.lime, C.pink].map((c) => new THREE.Color(c));
   for (let i = 0; i < 260; i++) { cp.push((Math.random() - 0.5) * 12, Math.random() * 9, (Math.random() - 0.5) * 8); const c = cols[i % 5]; cc.push(c.r, c.g, c.b); }
@@ -282,11 +330,18 @@ function boot(){
     ballsMesh.setColorAt(i - 1, palette[i % palette.length]);
   }
   pr[BIG] = 0.44; pm[BIG] = 7; py[BIG] = -50;
-  let bigIn = false, poolAwake = 0;
+  let bigIn = false, poolAwake = 0, poolSurf = 1, splashed = true;   /* poolSurf: the top of the balls under the drop; splashed: the landing has happened */
   const cell = PR * 2.05, grid3 = new Map(), dummy = new THREE.Object3D();
   function poolStep(dt){
     const n0 = bigIn ? 0 : 1, G = 14;
     for (let i = n0; i <= NB; i++) { vy[i] -= G * dt; px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt; }
+    if (bigIn) {
+      /* the big ball lands: the splash happens at the real moment of contact, as hard as it hit */
+      const bottom = py[BIG] - pr[BIG];
+      if (!splashed && bottom <= poolSurf && vy[BIG] < 0) { splashed = true; const hit = clamp(-vy[BIG] / 7, 0.5, 1.6); poolPoke(px[BIG], pz[BIG], hit * (coarse ? 1.45 : 1.15)); vy[BIG] *= 0.4; }
+      /* then the balls carry it: it sinks in a little and floats there (a ball pit pushes back like a thick liquid) */
+      const depth = poolSurf - bottom; if (depth > 0) vy[BIG] += (depth * 46 - vy[BIG] * 7) * dt;
+    }
     for (let it = 0; it < 2; it++) {
       grid3.clear();
       for (let i = n0; i <= NB; i++) { const k = ((px[i] / cell + 64) | 0) + (((py[i] / cell + 64) | 0) << 8) + (((pz[i] / cell + 64) | 0) << 16); let a = grid3.get(k); if (!a) grid3.set(k, a = []); a.push(i); }
@@ -324,9 +379,9 @@ function boot(){
   poolPaint();
   function poolPoke(x, z, power){                                       /* something lands or pushes at (x, z) in the pool's own coordinates */
     for (let i = 1; i <= NB; i++) {
-      const dx = px[i] - x, dz = pz[i] - z, d = Math.hypot(dx, dz), reach = 1.5;
-      if (d > reach) continue; const f = Math.pow(1 - d / reach, 1.4) * power;
-      vx[i] += (dx / (d + 0.05)) * 2.2 * f; vz[i] += (dz / (d + 0.05)) * 2.2 * f; vy[i] += (3 + Math.random() * 2.5) * f;
+      const dx = px[i] - x, dz = pz[i] - z, d = Math.hypot(dx, dz), reach = 1.8;
+      if (d > reach) continue; const f = Math.pow(1 - d / reach, 1.25) * power;
+      vx[i] += (dx / (d + 0.05)) * 2.8 * f; vz[i] += (dz / (d + 0.05)) * 2.8 * f; vy[i] += (4.2 + Math.random() * 3.2) * f;   /* out and up, the nearest the most */
     }
     poolAwake = 240;
   }
@@ -470,6 +525,23 @@ function boot(){
     10: { pos: V(0, 7.4, -36),      tgt: V(0, 7.2, -44),                   side: 0, low: 1 },   /* real pictures: up among the balloons */
     11: { pos: V(0, 2.1, -57),      tgt: V(0, 1.8, -66),                   side: -1 } };        /* finale: the same picture as the morning, the ball back in his hands */
   const LAST = 11;
+  /* Gaimi is a picture, and his gun points straight to the right in it. So he turns to face the laser camera (KEYS_B[8]),
+     and the target is put on the line of the barrel as that camera sees it: the beam leaves the gun along the gun. The
+     target stands deeper in the arena, on the same row of the picture (lower, by perspective, as it goes deeper). */
+  (function aimShot(){
+    const k = KEYS_B[8], eye = k.pos, f = k.tgt.clone().sub(eye).normalize(), right = V(-f.z, 0, f.x).normalize();
+    shooter.lookAt(eye.x, shooter.position.y, eye.z); shooter.updateMatrixWorld(true);
+    SHOT_FROM.copy(shooter.localToWorld(V(0.45 * SH * 607 / 807, (0.5 - 0.477) * SH, 0.03)));     /* the green tip of the gun in the picture */
+    const m = SHOT_FROM.clone().sub(eye), dm = m.dot(f), lat = m.dot(right) / dm, h = (SHOT_FROM.y - eye.y) / dm;
+    const dt = 13.5, aimLat = lat + 0.2;                                 /* deeper in, and a little further along the barrel */
+    TARGET.copy(eye).addScaledVector(f, dt).addScaledVector(right, aimLat * dt); TARGET.y = eye.y + h * dt;
+    target.position.copy(TARGET); target.rotation.set(0, Math.atan2(SHOT_FROM.x - TARGET.x, SHOT_FROM.z - TARGET.z), 0);   /* it faces Gaimi */
+    hitLight.position.copy(TARGET).lerp(SHOT_FROM, 0.06);
+    targetStand.position.set(TARGET.x, 0, TARGET.z); targetStand.scale.y = Math.max(0.1, TARGET.y - 0.6);
+    shot.position.copy(SHOT_FROM); shot.quaternion.setFromUnitVectors(V(0, 1, 0), TARGET.clone().sub(SHOT_FROM).normalize());
+  })();
+  /* the target toy: a round board with a glowing sky-blue bullseye, on a navy post; the bullseye is where the beam lands */
+  toy('laser-target', (o) => { const t = toyWrap(o, TARGET.y / 0.67); t.position.y = -TARGET.y; target.children.forEach((m) => { m.visible = false; }); target.add(t); targetStand.visible = false; });
   /* sky (top, bottom), sun, and how much night there is, for every key: one day, from morning to the party and a new morning */
   const SKY = [
     ['#6fcfff', '#ffe6b0', 0xfff1d6, 2.4, 0], ['#56c4ff', '#d8f5ff', 0xffffff, 2.5, 0], ['#38b4ff', '#c2f2e2', 0xffffff, 2.6, 0], ['#2aa8ff', '#a4f0cf', 0xffffff, 2.6, 0],
@@ -571,8 +643,11 @@ function boot(){
     }
   }
   function dropInPool(play){
-    bigIn = true; px[BIG] = 0.1; pz[BIG] = 0.2; py[BIG] = play ? 3.4 : 1.4; vx[BIG] = 0; vz[BIG] = 0; vy[BIG] = play ? -7 : 0; poolAwake = 300;
-    if (play) { let done = false; fx(0.5, (k) => { if (k > 0.55 && !done) { done = true; poolPoke(px[BIG], pz[BIG], coarse ? 1.5 : 1.2); } }); }
+    /* where the top of the pile is, under the drop */
+    poolSurf = PR * 2; for (let i = 1; i <= NB; i++) if (Math.hypot(px[i] - 0.1, pz[i] - 0.2) < 0.9) poolSurf = Math.max(poolSurf, py[i] + pr[i]);
+    bigIn = true; px[BIG] = 0.1; pz[BIG] = 0.2; vx[BIG] = 0; vz[BIG] = 0; poolAwake = 300;
+    if (play) { py[BIG] = poolSurf + 3; vy[BIG] = -7; splashed = false; }
+    else { py[BIG] = poolSurf + pr[BIG] - 0.22; vy[BIG] = 0; splashed = true; }   /* already landed: resting, a little sunk in */
   }
   /* trampoline: gravity all the time; in the mat, a spring with a little loss. Three bounces, each lower, then rest. */
   function playTramp(){
@@ -700,9 +775,9 @@ function boot(){
     const rs = 0.001 + smooth(screenOn) * (1 - smooth(range(u, 5.3, 5.9))); reaction.scale.setScalar(Math.max(0.001, rs));
 
     /* --- the arena's own life */
-    beams.forEach((b) => { b.material.opacity = 0.55 + Math.sin(t * 2.2 + b.userData.i * 1.9) * 0.35; });
-    shot.material.opacity = beamOn * 0.95; shot.scale.set(1, SHOT_FROM.distanceTo(TARGET) * beamOn, 1);
-    bull.scale.setScalar(1 + beamOn * (1 + Math.sin(t * 6) * 0.25));
+    BEAM_T.value = t; beams.forEach((b) => { b.material.uniforms.uOpacity.value = 0.6 + Math.sin(t * 2.2 + b.userData.i * 1.9) * 0.3; });
+    shot.material.uniforms.uOpacity.value = beamOn * 1.4; shot.scale.set(1, SHOT_FROM.distanceTo(TARGET) * beamOn, 1);
+    bull.scale.setScalar(1 + beamOn * (1 + Math.sin(t * 6) * 0.25)); hitLight.intensity = beamOn * (5 + Math.sin(t * 9) * 2);
     balloons.forEach((b) => { const d = b.userData; b.position.set(d.x + Math.sin(t * 0.5 + d.ph) * 0.25, d.y + Math.sin(t * 0.7 + d.ph) * 0.3, d.z); b.rotation.z = Math.sin(t * 0.6 + d.ph) * 0.12; });
     confetti.rotation.y = t * 0.08; const cpz = confGeo.attributes.position; for (let i = 0; i < cpz.count; i++) { let y = cpz.getY(i) - dt * (0.5 + (i % 5) * 0.12); if (y < 0) y += 9; cpz.setY(i, y); } cpz.needsUpdate = true;
     flame.scale.y = 1.4 + Math.sin(t * 14) * 0.2;
@@ -738,6 +813,7 @@ function boot(){
   /* the selector tells the world which door was chosen: that world hops */
   API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
   API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
+  API.shot = () => ({ beamOn: +beamOn.toFixed(2), from: SHOT_FROM.toArray().map((v) => +v.toFixed(2)), to: TARGET.toArray().map((v) => +v.toFixed(2)), len: +shot.scale.y.toFixed(2) });
   API.measure = measure;
   API.snap = () => { uShown = uAt(scrollY); };
   API.tick = step;                                                      /* one frame on demand (tests, or a tab that gets no animation frames) */
