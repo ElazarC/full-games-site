@@ -30,12 +30,12 @@
 .v3-eyebrow { display:inline-block; padding:5px 14px; font-size:14px; font-weight:700; letter-spacing:.04em; border:1.5px solid currentColor; border-radius:999px; }
 .v3-eyebrow--hot { background:var(--tang); border-color:var(--tang); color:var(--ink); }
 .v3-h1, .v3-h2 { margin:0; font-family:var(--display); font-weight:700; line-height:.82; letter-spacing:.005em; text-wrap:balance; }
-.v3-h1 { margin-top:18px; font-size:clamp(104px,15.5vw,270px); }
+.v3-h1 { margin-top:18px; font-size:clamp(96px,min(15.5vw,22vh),270px); }   /* capped by the height too: the hero is one screen */
 .v3-h1 span { display:block; }
 .v3-h1__fun { color:var(--tang); width:max-content; transform:rotate(-3deg); transform-origin:100% 50%; text-shadow:0 .035em 0 var(--ink); }
-.v3-h1--end { font-size:clamp(88px,13vw,220px); }
+.v3-h1--end { font-size:clamp(84px,min(13vw,21vh),220px); }
 
-.v3-h2 { margin-top:16px; font-size:clamp(64px,8.4vw,140px); }
+.v3-h2 { margin-top:16px; font-size:clamp(60px,min(8.4vw,15vh),140px); }
 .v3-lead { margin:18px 0 0; font-size:clamp(18px,1.55vw,22px); font-weight:500; max-width:36ch; }
 .v3-copy--center .v3-lead { margin-inline:auto; }
 .v3-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
@@ -55,11 +55,15 @@
 .v3-facts li { padding:6px 14px; font-size:15px; font-weight:700; border-radius:999px; background:rgba(255,255,255,.26); box-shadow:inset 0 0 0 1.5px currentColor; }
 .v3-glass { background:rgba(255,255,255,.58); -webkit-backdrop-filter:blur(22px) saturate(1.3); backdrop-filter:blur(22px) saturate(1.3); border:1px solid rgba(255,255,255,.7); border-radius:36px; box-shadow:0 30px 60px -30px rgba(21,13,56,.45); }
 [data-tone="night"] .v3-glass { background:rgba(26,15,74,.6); border-color:rgba(255,255,255,.16); }
+/* at night the world is busy (beams, balloons): the words get a soft dark halo so they always read */
+.v3-sec[data-tone="night"] .v3-copy { text-shadow:0 2px 22px rgba(8,5,28,.8), 0 1px 3px rgba(8,5,28,.55); }
+.v3-sec[data-tone="night"] .v3-copy .v3-btn:not(.v3-btn--ghost), .v3-sec[data-tone="night"] .v3-copy .v3-eyebrow--hot, .v3-sec[data-tone="night"] .v3-copy .v3-input { text-shadow:none; }
 .v3-still { display:none; }
 
 /* header */
 .v3-hdr { position:fixed; inset:14px clamp(12px,3vw,40px) auto; z-index:300; display:flex; align-items:center; gap:14px; height:64px; padding:0 10px 0 12px; color:var(--ink);
   background:rgba(255,255,255,.72); -webkit-backdrop-filter:blur(20px) saturate(1.4); backdrop-filter:blur(20px) saturate(1.4); border:1px solid rgba(255,255,255,.8); border-radius:999px; box-shadow:0 18px 40px -22px rgba(21,13,56,.5); transition:transform 260ms ease; }
+.v3-hdr__logo, .v3-hdr .v3-btn, .v3-hdr__burger { flex-shrink:0; }
 .v3-hdr__logo { display:flex; align-items:center; height:44px; padding:0 16px; background:#fff; border-radius:999px; }
 .v3-hdr__logo img { display:block; height:24px; width:auto; }
 .v3-hdr__nav { display:flex; gap:4px; margin-inline-end:auto; }
@@ -69,10 +73,11 @@
 .v3-hdr__burger { display:none; flex-direction:column; justify-content:center; gap:5px; width:44px; height:44px; padding:0 12px; border-radius:50%; background:var(--ink); }
 .v3-hdr__burger i { display:block; height:2.5px; border-radius:2px; background:var(--cream); }
 @media (max-width:1060px) { .v3-hdr__nav, .v3-hdr .fg-status__sub { display:none; } .v3-hdr .fg-status { margin-inline-end:auto; } .v3-hdr__burger { display:flex; } }
-@media (max-width:480px) { .v3-hdr .fg-status { font-size:13px; } }
+@media (max-width:480px) { .v3-hdr { gap:8px; padding:0 8px; } .v3-hdr__logo { padding:0 12px; } .v3-hdr .v3-btn--sm { padding:0 16px; } .v3-hdr .fg-status { font-size:13px; } }
+@media (max-width:360px) { .v3-hdr .fg-status { display:none; } .v3-hdr__logo { margin-inline-end:auto; } }   /* the smallest phones: logo, booking, menu */
 
 /* hero */
-.v3-hero { min-height:100vh; min-height:100svh; }
+.v3-hero { min-height:100vh; min-height:100svh; padding-top:100px; padding-bottom:64px; }
 .v3-perk { display:inline-flex; align-items:center; gap:10px; margin-top:22px; padding:8px 18px 8px 8px; font-size:16px; color:var(--cream); background:var(--ink); border-radius:999px; text-decoration:none; }
 .v3-perk b { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--sun); color:var(--ink); font-weight:800; }
 .v3-perk strong { color:var(--sun); font-weight:700; }
@@ -183,13 +188,18 @@
 .v3-dial a span { position:absolute; top:50%; inset-inline-end:22px; padding:3px 10px; font-size:13px; font-weight:700; white-space:nowrap; color:var(--cream); background:var(--ink); border-radius:999px; transform:translateY(-50%); opacity:0; pointer-events:none; transition:opacity 160ms ease; }
 .v3-dial a:hover span, .v3-dial a:focus-visible span { opacity:1; }
 
+/* in between (tablets, narrow windows): a narrower column, so the world has room beside it (world.js moves it further out) */
+@media (min-width:821px) and (max-width:1199px) { .v3-copy { width:min(100%,46vw); } }
+/* a tall screen that is not a phone: the words on top, the world under them (as on a phone) */
+@media (min-width:821px) and (max-aspect-ratio:4/5) { .v3-sec, .v3-pin { align-items:flex-start; } .v3-copy { width:min(100%,640px); } }
+
 /* phones */
 @media (max-width:820px) {
   .v3 { font-size:17px; }
-  .v3-sec { align-items:flex-start; padding:104px 18px 40px; min-height:100svh; }
+  .v3-sec { align-items:flex-start; padding:104px 18px 110px; min-height:100svh; }   /* the bottom clears the dock */
   .v3-copy { width:100%; }
-  .v3-h1 { font-size:clamp(78px,29vw,170px); margin-top:12px; }
-  .v3-h2 { font-size:clamp(60px,19vw,104px); }
+  .v3-h1 { font-size:clamp(68px,min(29vw,13.5vh),170px); margin-top:12px; }   /* short phones get a shorter headline, so the world still shows under it */
+  .v3-h2 { font-size:clamp(50px,min(19vw,9.5vh),104px); }
   .v3-lead { font-size:17px; margin-top:12px; }
   .v3-row { margin-top:18px; gap:10px; }
   .v3-btn { height:54px; padding:0 20px; font-size:17px; }
@@ -197,6 +207,7 @@
   .v3-perk { margin-top:14px; font-size:15px; }
   .v3-perk span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:66vw; }
   .v3-cue { display:none; }
+  .v3-hero { padding-bottom:24px; }   /* the dock is not there at the top of the page */
   .v3-pick { align-items:flex-start; }
   .v3-pick .v3-h2 { text-align:start; margin-bottom:46px; }
   .v3-doors { display:flex; gap:12px; overflow-x:auto; margin:0 -18px; padding:44px 18px 16px; scroll-snap-type:x mandatory; scrollbar-width:none; }
@@ -218,6 +229,9 @@
   .v3-dock__main { flex:1 1 auto; }
   .v3-dial { display:none; }
 }
+
+/* short phones (SE and the like): the hero's words closer together, so Gaimi and the ball at his foot fit under them */
+@media (max-width:820px) and (max-height:700px) { .v3-hero { padding-top:88px; } .v3-hero .v3-h1 { margin-top:6px; } .v3-hero .v3-lead { margin-top:8px; font-size:16px; } .v3-hero .v3-row { margin-top:12px; } .v3-hero .v3-perk { margin-top:10px; } }
 
 /* when the world cannot run (no WebGL) or should not move (reduced motion): the same page as still pictures */
 .v3-static .v3-world { display:none; }

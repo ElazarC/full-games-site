@@ -232,7 +232,7 @@ function boot(){
   const NB = coarse ? 150 : 230, PR = 0.27, BIG = 0;                     /* body 0 is the travelling ball when it is in the pool */
   const px = new Float32Array(NB + 1), py = new Float32Array(NB + 1), pz = new Float32Array(NB + 1), vx = new Float32Array(NB + 1), vy = new Float32Array(NB + 1), vz = new Float32Array(NB + 1), pr = new Float32Array(NB + 1), pm = new Float32Array(NB + 1);
   const ballsMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(PR, 18, 12), mat(0xffffff, { roughness: 0.3 }), NB); pool.add(ballsMesh);
-  const palette = [C.aqua, C.sun, C.tang, C.violet, C.mint, C.pink].map((c) => new THREE.Color(c));
+  const palette = [C.aqua, C.sun, C.violet, C.mint, C.pink].map((c) => new THREE.Color(c));   /* no orange: there is only one orange ball */
   for (let i = 1; i <= NB; i++) {
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (TUB - PR);
     px[i] = Math.cos(a) * r; pz[i] = Math.sin(a) * r; py[i] = 0.3 + Math.random() * 2.6; pr[i] = PR; pm[i] = 1;
@@ -351,12 +351,17 @@ function boot(){
     fitScreen(); resize(true);
     API.model = true;
   }, undefined, () => { API.modelFailed = true; });
-  /* the picture on the screen has the viewport's proportions (it is the next world), as large as fits on the glass */
-  let pic = { w: 1, h: 1 };
+  /* the whole glass is lit with the next world. On arrival the viewport sees the middle of it: a rectangle of the
+     viewport's proportions, as large as fits on the glass (vh high). The screen's own camera (camS) is built so that this
+     middle is exactly what the arena camera sees there, so the picture on the glass simply becomes the page. */
+  let pic = { w: 1, h: 1, vh: 1 };
+  const camS = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
   function fitScreen(){
     if (!glass) return;
-    let w = glass.w * 0.92, h = w / aspect; if (h > glass.h * 0.92) { h = glass.h * 0.92; w = h * aspect; }
-    pic = { w, h };
+    const w = glass.w * 0.92, h = glass.h * 0.92, vh = Math.min(h, w / aspect);
+    pic = { w, h, vh };
+    camS.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camB.fov) / 2) * h / vh)); camS.aspect = w / h; camS.updateProjectionMatrix();
+    rtFit(true);
     screenMesh.scale.set(w, h, 1); screenMesh.position.copy(glass.c);
     const m = new THREE.Matrix4().makeBasis(glass.left.clone().negate(), glass.up, glass.n); screenMesh.quaternion.setFromRotationMatrix(m);
   }
@@ -364,7 +369,7 @@ function boot(){
   /* ================================================================ CAMERA KEYS */
   /* k: the section that is centred. side: where the subject sits on a wide screen (-1 left, 1 right); on a phone it sits low, under the text. */
   const KEYS = [
-    { pos: V(0, 2.1, 9.0),          tgt: V(0, 1.75, 0),                    side: -1 },   /* 0 hero */
+    { pos: V(0, 2.1, 9.0),          tgt: V(0, 1.75, 0),                    side: -1, drop: 0.07 },   /* 0 hero (on a phone, a little lower: under the benefits pill) */
     { pos: V(0, 5.2, 13.5),         tgt: V(0, 2.0, 0),                     side: 0, low: 1 },   /* 1 what shall we play: the island from further back */
     { pos: V(4.5, 1.6, -5.5),       tgt: V(0.5, -4.6, -21),                side: 0, low: 1 },   /* 2 benefits: on the way down to the pool */
     { pos: V(0.8, -1.2, -11.2),     tgt: V(0, -5.2, -22),                  side: -1 },   /* 3 pool */
@@ -375,20 +380,26 @@ function boot(){
   ];
   const KEYS_B = { 7: { pos: V(0, 2.1, 11), tgt: V(0, 1.7, -4), side: 0 },               /* what the screen shows, and where the page continues */
     8: { pos: V(2.6, 1.9, 4.2),     tgt: V(-1.6, 1.9, -12),                side: -1 },   /* laser */
-    9: { pos: V(0.4, 2.6, -31.5),   tgt: V(0, 2.3, -42),                   side: 1 },    /* party */
+    9: { pos: V(0.4, 2.6, -31.5),   tgt: V(0, 2.3, -42),                   side: 1, drop: 0.09 },    /* party (on a phone, lower: under the date form) */
     10: { pos: V(0, 7.4, -36),      tgt: V(0, 7.2, -44),                   side: 0, low: 1 },   /* real pictures: up among the balloons */
     11: { pos: V(0, 2.1, -57),      tgt: V(0, 1.8, -66),                   side: -1 } };        /* finale: the same picture as the morning, the ball back in his hands */
   const LAST = 11;
   /* sky (top, bottom), sun, and how much night there is, for every key: one day, from morning to the party and a new morning */
   const SKY = [
     ['#6fcfff', '#ffe6b0', 0xfff1d6, 2.4, 0], ['#56c4ff', '#d8f5ff', 0xffffff, 2.5, 0], ['#38b4ff', '#c2f2e2', 0xffffff, 2.6, 0], ['#2aa8ff', '#a4f0cf', 0xffffff, 2.6, 0],
-    ['#ff7b54', '#ffd56a', 0xffc48a, 2.2, 0.1], ['#4a2494', '#ff5f8f', 0xff9ac0, 1.3, 0.75], ['#170d44', '#5b2bd6', 0xb7a0ff, 0.9, 1], ['#0b0726', '#1b1247', 0xb7a0ff, 0.8, 1],
+    ['#ff7b54', '#ffd56a', 0xffc48a, 2.2, 0.1], ['#4a2494', '#ff5f8f', 0xff9ac0, 1.3, 0.75], ['#170d44', '#5b2bd6', 0xb7a0ff, 0.9, 1], ['#0b0726', '#0b0726', 0xb7a0ff, 0.8, 1],   /* 7: one flat colour, the same one the screen is cleared with */
     ['#08051c', '#1c0d42', 0xffffff, 0.9, 1], ['#2a0f5e', '#ff7a59', 0xffc27a, 1.1, 1], ['#3b1a7a', '#ffb36b', 0xffc27a, 1.1, 1], ['#6fcfff', '#ffe6b0', 0xfff1d6, 1.6, 0.2]];
+  const ARENA_SKY = 0x0b0726;
+  /* the arena carries its own sky (the same colours as the page's): it is drawn opaque both on the glass and on the page,
+     so light that adds up (the beams) adds up the same way on both sides of the hand-over */
+  const bgC = document.createElement('canvas'); bgC.width = 1; bgC.height = 256; const bgG = bgC.getContext('2d');
+  const bgTex = new THREE.CanvasTexture(bgC); bgTex.colorSpace = THREE.SRGBColorSpace; arena.background = bgTex;
   const skyEl = document.getElementById('v3Sky'), cA = new THREE.Color(), cB = new THREE.Color(), c1 = new THREE.Color(), c2 = new THREE.Color();
   function setSky(u){
     const i = Math.min(LAST - 1, Math.floor(u)), t = smooth(u - i), a = SKY[i], b = SKY[i + 1] || a;
     c1.set(a[0]).lerp(cA.set(b[0]), t); c2.set(a[1]).lerp(cB.set(b[1]), t);
     skyEl.style.background = 'linear-gradient(180deg,#' + c1.getHexString() + ' 0%,#' + c2.getHexString() + ' 100%)';
+    if (u > 4.3) { const g = bgG.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#' + c1.getHexString()); g.addColorStop(1, '#' + c2.getHexString()); bgG.fillStyle = g; bgG.fillRect(0, 0, 1, 256); bgTex.needsUpdate = true; }
     sun.color.set(a[2]).lerp(cA.set(b[2]), t); sun.intensity = lerp(a[3], b[3], t);
     const night = lerp(a[4], b[4], t);
     hemi.intensity = lerp(1.6, 0.75, night); hemi.color.set(0xffffff).lerp(cA.set(0x9a86ff), night);
@@ -400,7 +411,7 @@ function boot(){
 
   const tmpP = V(0, 0, 0), tmpT = V(0, 0, 0), tmpQ = V(0, 0, 0);
   function pose(k, outP, outT){                                         /* a key's camera, pulled back on a narrow screen so the subject still fits */
-    const pull = portrait ? clamp(0.74 / aspect, 1, 2.1) : clamp(1.5 / aspect, 1, 1.25);
+    const pull = portrait ? clamp(0.74 / aspect, 1, 2.1) * clamp(880 / H, 1, 1.35) : clamp(1.8 / aspect, 1, 1.4);   /* a short phone: a little further back, the words take more of it */
     outT.copy(k.tgt); outP.copy(k.pos).sub(k.tgt).multiplyScalar(k.glass ? 1 : pull).add(k.tgt);
     return k;
   }
@@ -413,15 +424,15 @@ function boot(){
     pose(b, tmpQ, V(0, 0, 0)); const bt = b.tgt;
     c.position.copy(tmpP).lerp(tmpQ, t); tmpT.lerp(bt, t); c.lookAt(tmpT);
     /* the subject is moved off-centre by shifting the picture, not the camera, so the scene keeps its perspective */
-    const side = lerp(sa, b.side, t), low = lerp(la, b.low || 0, t);
-    const sx = portrait ? 0 : side * 0.19 * W, sy = portrait ? -0.23 * H * shiftGate(u) : low * -0.1 * H;
+    const side = lerp(sa, b.side, t), low = lerp(la, b.low || 0, t), drop = lerp(a.drop || 0, b.drop || 0, t);
+    const sx = portrait ? 0 : side * lerp(0.25, 0.19, range(W, 1000, 1300)) * W,   /* a narrower screen moves the subject further out, clear of the words */ sy = portrait ? -(0.23 + drop) * H * shiftGate(u) : low * -0.1 * H;
     if (Math.abs(sx) > 0.5 || Math.abs(sy) > 0.5) c.setViewOffset(W, H, -sx, sy, W, H); else c.clearViewOffset();
     return inB;
   }
   function shiftGate(u){ return 1 - smooth(range(u, 6, 7)) + smooth(range(u, 7, 7.6)); }   /* nothing is shifted while passing through the glass */
   function placeGlassKey(){
     if (!glass) return;
-    const d = pic.h / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
+    const d = pic.vh / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
     KEYS[7].tgt.copy(glass.c); KEYS[7].pos.copy(glass.c).addScaledVector(glass.n, d);
   }
 
@@ -434,6 +445,8 @@ function boot(){
       return [{ y: top + r.height / 2 - innerHeight / 2, k }];
     }).reduce((a, b) => a.concat(b), []).sort((a, b) => a.y - b.y);
     if (anchors.length) anchors[0].y = Math.min(anchors[0].y, 0);
+    /* on a phone Gaimi stands under the hero's words: the further down they end, the lower he goes */
+    const hc = document.querySelector('.v3-hero .v3-copy'); if (hc) KEYS[0].drop = 0.07 + clamp((hc.getBoundingClientRect().bottom + scrollY) / innerHeight - 0.66, 0, 0.09);
   }
   function uAt(y){
     if (!anchors.length) return 0;
@@ -447,7 +460,7 @@ function boot(){
      5 in the arena (a beam of light) · 6 no ball (party, pictures) · 7 caught */
   const T = { pool: 2.74, out: 3.46, tramp: 3.86, launch: 4.56, arena: 7, beam: 7.55, none: 8.55, catch: 10.5 };
   function stageAt(u){ return u >= T.catch ? 7 : u >= T.none ? 6 : u >= T.arena ? 5 : u >= T.launch ? 4 : u >= T.tramp ? 3 : u >= T.out ? 2 : u >= T.pool ? 1 : 0; }
-  let stage = -1, ev = null, kicked = false, kickT = 0, emerge = 0, beamOn = 0, caught = 0;
+  let stage = -1, ev = null, rise = null, kicked = false, kickT = 0, emerge = 0, beamOn = 0, caught = 0;
   const now = () => performance.now() / 1000;
   const FX = [];                                                        /* short-lived effects: {t0, dur, step(k)} */
   function fx(dur, step, done){ FX.push({ t0: now(), dur, step, done }); }
@@ -531,13 +544,23 @@ function boot(){
     renderer.setSize(w, h, false);
     const fov = portrait ? 46 : 38;
     [cam, camB].forEach((c) => { c.fov = fov; c.aspect = aspect; c.updateProjectionMatrix(); });
-    if (screenRT) { const s = coarse ? 0.6 : 0.75; screenRT.setSize(Math.round(w * s), Math.round(h * s)); }
     fitScreen(); placeGlassKey();
+  }
+  /* the screen's resolution: as sharp as the canvas when the camera is close (so nothing sharpens at the hand-over), half that from afar */
+  let rtNear = false;
+  function rtFit(force, near = rtNear){
+    if (!screenRT || (!force && near === rtNear)) return;
+    rtNear = near;
+    const k = (near ? 1 : 0.5) * renderer.getPixelRatio(), cap = Math.min(2048, renderer.capabilities.maxTextureSize);
+    let h = H * (pic.h / pic.vh) * k, w = h * pic.w / pic.h; const f = Math.min(1, cap / Math.max(w, h)); w *= f; h *= f;
+    screenRT.setSize(Math.max(64, Math.round(w)), Math.max(64, Math.round(h)));
   }
   function frame(){
     requestAnimationFrame(frame);
+    if (!document.hidden) step();
+  }
+  function step(){
     const t = now(), dt = Math.min(0.034, t - last); last = t;
-    if (document.hidden) return;
     resize();
     uTarget = uAt(scrollY);
     uShown += (uTarget - uShown) * (coarse ? 0.5 : 0.16);              /* a wheel moves in steps; a finger is already smooth */
@@ -562,8 +585,9 @@ function boot(){
     } else if (stage === 2) {
       const k = range(ub, T.out, T.tramp); pathB.getPoint(k, B.p); spin += dt * 6;
       B.on = t >= emerge;
-      if (bigIn && t >= emerge) bigIn = false;
+      if (bigIn && t >= emerge) { bigIn = false; rise = { t0: t, from: V(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]) }; }
       if (bigIn) B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]), B.on = true;
+      else if (rise) { const r = (t - rise.t0) / 0.35; if (r >= 1) rise = null; else B.p.lerpVectors(rise.from, B.p, smooth(r)); }   /* out of the pool and up onto the path, never a jump */
     }
     if (ev) { if (ev(dt)) ev = null; }
     ball.visible = B.on; ball.position.copy(B.p);
@@ -601,10 +625,14 @@ function boot(){
     placeGlassKey();
     const inB = setCamera(u);
     if (!inB && screenMesh && screenOn > 0.01 && u > 4.3) {              /* the arena, as it will be seen at the moment of arrival, drawn onto the screen */
-      const k = KEYS_B[7]; pose(k, camB.position, tmpT); camB.clearViewOffset(); camB.lookAt(tmpT);
-      renderer.setRenderTarget(screenRT); renderer.setClearColor(0x0b0726, 1); renderer.clear(); renderer.render(arena, camB);
+      rtFit(false, u > 6.3);
+      pose(KEYS_B[7], camS.position, tmpT); camS.lookAt(tmpT);
+      renderer.setRenderTarget(screenRT); renderer.setClearColor(ARENA_SKY, 1); renderer.clear(); renderer.render(arena, camS);
       renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0);
     }
+    /* a render target is never tone-mapped, so the arena is drawn without tone mapping on the page too: the picture on the
+       glass and the arena itself are then the same pixels, and nothing changes colour at the hand-over */
+    renderer.toneMapping = inB ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     renderer.render(inB ? arena : day, inB ? camB : cam);
     API.u = u; API.stage = stage;
   }
@@ -622,9 +650,10 @@ function boot(){
   });
   /* the selector tells the world which door was chosen: that world hops */
   API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
-  API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2) });
+  API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
   API.measure = measure;
   API.snap = () => { uShown = uAt(scrollY); };
+  API.tick = step;                                                      /* one frame on demand (tests, or a tab that gets no animation frames) */
 
   addEventListener('resize', () => { measure(); }, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(() => measure()).observe(document.body);
