@@ -2,7 +2,7 @@
 import re, os, shutil
 import pages
 C = 'canvas/'
-SIZE = {os.path.getsize(p): p for d in ('assets/site', 'assets/clubs') for p in (os.path.join(d, f) for f in os.listdir(d))}
+SIZE = {os.path.getsize(p): p for d in ('assets/site', 'assets/clubs') for p in (d + '/' + f for f in os.listdir(d))}
 BLOB = {  # canvas image id -> byte size of the uploaded file (svg sizes differ after upload, mapped by hand)
  '7c5fbd83744ec49bba036e53a34c4ed7': 61068, '458926dae40fa6301c0391829f4b10cb': 49232, 'f2a6b5c647e5cc9bfd2332099bd0cc39': 11164,
  '3e6495a62e9976e0b7212823b31038a3': 9228, 'a560b6e644865ddbb1059b4a22d2dc4f': 9768, '4d5c38d71f59798dab165c5ac8f14901': 9270,
@@ -200,7 +200,7 @@ def emit(b, out, title, desc, pool=False, head='', v2=False):
         f = m.group(2)
         return '%s="%s?v=%s"' % (m.group(1), f, hashlib.md5(open(f, 'rb').read()).hexdigest()[:8])
     html = re.sub(r'(href|src)="((?:css|js)/[\w./]+)"', ver, html)
-    open(out, 'w', encoding='utf-8').write(html)
+    open(out, 'w', encoding='utf-8', newline='\n').write(html)
     print(out, len(html), 'dead links:', len(re.findall(r'href="#"', b)), sorted(set(re.findall(r'\[[^\]\n]{3,90}\]', b))))
 
 shutil.copy('design-system/components/bundle.css', 'css/bundle.css')
@@ -361,11 +361,11 @@ section[id], div[id="biz"], div[id="redeem"], #worlds { scroll-margin-top:104px;
   .drop-ball { width:38%; }
 }
 '''
-open('css/site.css', 'w', encoding='utf-8').write(open(C + 'site.css', encoding='utf-8').read() + extra)
+open('css/site.css', 'w', encoding='utf-8', newline='\n').write(open(C + 'site.css', encoding='utf-8').read() + extra)
 p = open('src/pool.js', encoding='utf-8').read()
 for k, f in (('__B1__', 'ball-orange'), ('__B2__', 'ball-turquoise'), ('__B3__', 'ball-yellow'), ('__B4__', 'ball-indigo')):
     p = p.replace(k, 'assets/elements/%s.webp' % f)
-open('js/pool.js', 'w', encoding='utf-8').write(p)
+open('js/pool.js', 'w', encoding='utf-8', newline='\n').write(p)
 page('Main', 'index.html', 'Full Games · יום מלא בכיף בחולון', "ג'ימבורי, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת במרכז הסיירים בחולון.", pool=True)
 page('Birthday', 'birthday.html', 'ימי הולדת בחולון · Full Games', 'חדר פרטי, הפעלה, כל מתחמי המשחק ופיצות. בדיקת תאריך פנוי ליום הולדת בפול גיימס חולון.')
 for out, title, desc, fn in pages.PAGES:
@@ -381,4 +381,4 @@ emit(pages.WRAP % home_v2.body(), 'index-v2.html', 'Full Games חולון | ג\'
 # Homepage V3 ("one world"): another separate page; index.html and index-v2.html are not touched
 import home_v3
 home_v3.build(mobile('index-v3.html').replace('href="index.html"', 'href="index-v3.html"').replace('class="fg-mob__benefit" href="partners.html"', 'class="fg-mob__benefit" href="#benefits"'),
-              lambda name, html: open(name, 'w', encoding='utf-8').write(html))
+              lambda name, html: open(name, 'w', encoding='utf-8', newline='\n').write(html))
