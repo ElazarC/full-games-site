@@ -13,6 +13,7 @@
    scroll never cancels a big moment; reduced motion and no-WebGL get still pictures instead (handled in ui.js / CSS). */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const canvas = document.getElementById('v3World');
 const root = document.documentElement;
@@ -149,10 +150,48 @@ function boot(){
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 46), new THREE.MeshStandardMaterial({ color: 0x130a36, roughness: 0.35, metalness: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -6); arena.add(floor);
   const grid = new THREE.GridHelper(60, 40, 0x36e2b4, 0x6b3df5); grid.position.set(0, 0.01, -6); grid.material.transparent = true; grid.material.opacity = 0.75; arena.add(grid);
   const neon = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
-  [[-5, -4, 1.4, 2.4, C.pink], [4.5, -6, 1.8, 2.0, C.mint], [-2, -10, 2.4, 2.8, C.aqua], [6.5, -12, 1.4, 3.2, C.pink], [-7.5, -13, 2.0, 2.2, C.mint], [1.5, -16, 3.0, 2.6, C.violet]]
-    .forEach((b) => {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.5), mat(0x241763, { roughness: 0.6 })); box.position.set(b[0], b[3] / 2, b[1]); arena.add(box);
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: b[4], toneMapped: false })); edge.position.copy(box.position); arena.add(edge);
+  /* the cover in the arena speaks Gaimi's language: every wall is a screen like his head. A round lime frame, a dark screen
+     that glows with pixel art from his world (his face, a wink, the three hearts of his energy meter and of the laser gun,
+     the gun itself, a target), and on the sides the round coral and aqua buttons of his headphones. */
+  const LIME = 0xe6f866, CORAL = 0xff4f5e, SCREEN = '#1b1f4b', PIX = '#a6f2a0';
+  function screenTex(kind, aspect){
+    const ch = 256, cw = Math.round(ch * aspect), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const paint = (pic) => {
+      g.fillStyle = SCREEN; g.fillRect(0, 0, cw, ch);
+      const glow = g.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); glow.addColorStop(0, 'rgba(166,242,160,.16)'); glow.addColorStop(1, 'rgba(166,242,160,0)'); g.fillStyle = glow; g.fillRect(0, 0, cw, ch);
+      const sz = Math.min(cw, ch), ox = (cw - sz) / 2, oy = (ch - sz) / 2;
+      const grid = (n) => { const q = sz / n; return (x, y, w = 1, h = 1, col = PIX) => { g.fillStyle = col; g.fillRect(Math.round(ox + x * q), Math.round(oy + y * q), Math.ceil(w * q), Math.ceil(h * q)); }; };
+      if (kind === 'face' || kind === 'wink') {                         /* his face: pixel eyes with a dark pupil and a glint, a pixel smile */
+        const p = grid(16), eye = (x) => { p(x, 4, 3, 5); p(x, 4, 1, 1, SCREEN); p(x + 2, 4, 1, 1, SCREEN); p(x, 8, 1, 1, SCREEN); p(x + 2, 8, 1, 1, SCREEN); p(x + 1, 6, 1, 2, SCREEN); p(x + 1, 5, 1, 1, '#ff8f9b'); };
+        eye(3); if (kind === 'wink') { p(10, 7, 3, 1); p(10, 6, 1, 1); } else eye(10);
+        p(5, 11); p(10, 11); p(6, 12, 4, 1);
+      } else if (kind === 'hearts') {                                   /* the energy meter: three pixel hearts */
+        const p = grid(27), heart = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+        for (let k = 0; k < 3; k++) heart.forEach((row, y) => [...row].forEach((ch2, x) => { if (ch2 === 'X') p(1 + k * 9 + x, 10 + y, 1, 1, '#ff4f5e'); }));
+        p(3, 19, 21, 1, 'rgba(166,242,160,.5)');
+      } else if (kind === 'target') {                                   /* a pixel target */
+        const p = grid(17);
+        [[1, '#ff4f5e'], [4, PIX], [7, '#ff4f5e']].forEach(([i, col]) => { const n = 17 - i * 2; p(i, i, n, 1, col); p(i, 16 - i, n, 1, col); p(i, i, 1, n, col); p(16 - i, i, 1, n, col); });
+        p(8, 0, 1, 17, 'rgba(255,255,255,.35)'); p(0, 8, 17, 1, 'rgba(255,255,255,.35)');
+      }
+      if (pic) { const k = 0.82 * sz / Math.max(pic.width, pic.height); g.drawImage(pic, (cw - pic.width * k) / 2, (ch - pic.height * k) / 2, pic.width * k, pic.height * k); }
+      g.fillStyle = 'rgba(255,255,255,.045)'; for (let y = 0; y < ch; y += 4) g.fillRect(0, y, cw, 1);   /* scan lines */
+      t.needsUpdate = true;
+    };
+    paint(null);
+    if (kind === 'gun') { const im = new Image(); im.onload = () => paint(im); im.src = 'assets/props/laser.webp'; }
+    return t;
+  }
+  const frameMat = mat(LIME, { roughness: 0.42 }), earMats = [mat(CORAL, { roughness: 0.38 }), mat(C.aqua, { roughness: 0.38 })];
+  const earGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.16, 32); earGeo.rotateZ(Math.PI / 2);
+  [[-3.0, -5.2, 1.4, 2.4, 'face'], [4.5, -6, 1.8, 2.0, 'hearts'], [-2, -10, 2.4, 2.8, 'gun'], [6.5, -12, 1.4, 3.2, 'wink'], [-7.5, -13, 2.0, 2.2, 'hearts'], [1.5, -16, 3.0, 2.6, 'target']]
+    .forEach(([x, z, w, h, kind]) => {
+      const g = new THREE.Group(); g.position.set(x, 0, z); arena.add(g);
+      const frame = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.5, 4, 0.2), frameMat); frame.position.y = h / 2; g.add(frame);
+      const sw = w - 0.34, sh = h - 0.34;
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: screenTex(kind, sw / sh), toneMapped: false })); scr.position.set(0, h / 2, 0.255); g.add(scr);
+      [-1, 1].forEach((sd, i) => { const ear = new THREE.Mesh(earGeo, earMats[i]); ear.position.set(sd * (w / 2 + 0.07), h * 0.6, 0); g.add(ear); });
     });
   const beams = [];
   [[-9, 2.6, -3, 9, 1.4, -14, C.pink], [9, 3.2, -5, -8, 0.9, -15, C.mint], [-9, 1.2, -12, 9, 3.4, -8, C.aqua], [0, 5.5, -18, 6, 0.4, -2, C.pink], [-6, 4.8, -16, -1, 0.3, -1, C.mint]]
@@ -169,14 +208,18 @@ function boot(){
   const dustGeo = new THREE.BufferGeometry(), dp = []; for (let i = 0; i < 160; i++) dp.push((Math.random() - 0.5) * 30, Math.random() * 7, 4 - Math.random() * 28);
   dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
   arena.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xb9a8ff, size: 0.07, transparent: true, opacity: 0.8, depthWrite: false })));
-  /* the target the ball's beam hits */
-  const TARGET = V(-3.2, 2.4, -17.6);
+  /* Gaimi with his laser gun, at the corner of the first cover; the beam of light comes out of his gun and hits the target
+     mounted on the far wall */
+  const SH = 2.4, shooter = new THREE.Mesh(new THREE.PlaneGeometry(SH * 607 / 807, SH), new THREE.MeshBasicMaterial({ map: img('assets/site/gaimi-laser.webp'), transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false }));
+  shooter.position.set(-1.75, SH / 2, -4.7); shooter.renderOrder = 5; arena.add(shooter);
+  const shooterShadow = blob(0.95, 0.4); shooterShadow.position.set(-1.7, 0.02, -4.6); arena.add(shooterShadow);
+  const TARGET = V(1.5, 3.55, -15.75);
   const target = new THREE.Group(); target.position.copy(TARGET); arena.add(target);
   [0.9, 0.6, 0.3].forEach((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 10, 48), neon([C.pink, C.cream, C.sun][i])); target.add(t); });
   const bull = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), neon(C.pink)); target.add(bull);
   const beamGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); beamGeo.translate(0, 0.5, 0);
   const shot = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xe9ff7a, toneMapped: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); arena.add(shot);
-  const SHOT_FROM = V(4.6, 0.9, 1.5);
+  const SHOT_FROM = shooter.position.clone().add(V(0.45 * SH * 607 / 807, (0.5 - 0.477) * SH, 0.03));   /* the green tip of the gun in the picture */
   shot.position.copy(SHOT_FROM); shot.quaternion.setFromUnitVectors(V(0, 1, 0), TARGET.clone().sub(SHOT_FROM).normalize());
 
   /* the party: balloons, a gift, a cake, confetti, Gaimi celebrating */
