@@ -242,15 +242,25 @@
   .v3-panel__body h3 { font-size:52px; }
   .v3-glass { border-radius:28px; }
   .v3-benefits .v3-h2 { font-size:48px; }
-  .v3-clubs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  /* the clubs: one row you swipe, like the doors, instead of a wall of logos over the world */
+  .v3-clubs { display:flex; gap:10px; overflow-x:auto; margin:14px -18px 0; padding:4px 18px 10px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .v3-clubs::-webkit-scrollbar { display:none; }
+  .v3-club { flex:0 0 96px; scroll-snap-align:start; }
+  .v3-club[hidden] { display:none; }
   .v3-club__logo { width:60px; height:60px; }
-  .v3-arcade { height:300vh; }
-  .v3-pin { align-items:flex-start; padding:104px 18px 40px; }
+  .v3-arcade { height:300vh; padding:0; }   /* the pin carries the padding, not the section */
+  .v3-pin { align-items:flex-start; padding:96px 18px 40px; }
   .v3-shots { grid-template-columns:minmax(0,1fr); }
   .v3-shot { aspect-ratio:16/10; transform:none !important; }
   .v3-dock { inset:auto 12px 12px 12px; }
   .v3-dock__main { flex:1 1 auto; }
   .v3-dial { display:none; }
+  /* a station on a phone: the words on top, then a stage for the world (world.js lands the moment there) */
+  .v3-station { padding-bottom:64svh; }
+  .v3-station .v3-lead { font-size:16px; line-height:1.5; }
+  .v3-station .v3-row { flex-wrap:nowrap; margin-top:14px; }
+  .v3-station .v3-row .v3-btn { flex:1 1 0; min-width:0; height:48px; padding:0 12px; font-size:15.5px; overflow:hidden; text-overflow:ellipsis; }
+  .v3-station .v3-row .v3-btn .v3-arr { display:none; }
 }
 
 /* short phones (SE and the like): the hero's words closer together, so Gaimi and the ball at his foot fit under them */

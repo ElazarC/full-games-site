@@ -128,7 +128,7 @@ function boot(){
   const pool = new THREE.Group(); pool.position.copy(POOL); day.add(pool);
   const tub = new THREE.Mesh(new THREE.TorusGeometry(TUB + 0.25, 0.5, 22, 72), mat(C.pink, { roughness: 0.42 })); tub.rotation.x = Math.PI / 2; tub.position.y = 0.42; pool.add(tub);
   const tubFloor = new THREE.Mesh(new THREE.CylinderGeometry(TUB + 0.3, TUB + 0.1, 0.3, 64), mat(0xd92f7c)); tubFloor.position.y = -0.1; pool.add(tubFloor);
-  const tubIsle = island(3.4, 0xffe9f3, 0xff9cc6); tubIsle.position.y = -0.22; pool.add(tubIsle);
+  const tubIsle = island(2.95, 0xffe9f3, 0xff9cc6); tubIsle.position.y = -0.22; pool.add(tubIsle);
 
   /* ---- 4 · the trampoline */
   const TR = V(8, -10, -36), RIM = 2.25, MAT_Y = 1.25;
@@ -261,7 +261,7 @@ function boot(){
   const bull = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), neon(C.pink)); target.add(bull);
   const hitLight = new THREE.PointLight(0x9fe8ff, 0, 5, 2); arena.add(hitLight);   /* the bullseye lights up when the beam lands */
   const targetStand = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1, 12), mat(0x1b1f4b)); targetStand.geometry.translate(0, 0.5, 0); arena.add(targetStand);   /* the target stands on a post */
-  const beamGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 14, 1, true); beamGeo.translate(0, 0.5, 0);
+  const beamGeo = new THREE.CylinderGeometry(0.12, 0.12, 1, 14, 1, true); beamGeo.translate(0, 0.5, 0);
   const shot = new THREE.Mesh(beamGeo, beamMat(0xe9ff7a, 8, 2.2)); arena.add(shot);
   const SHOT_FROM = V(0, 0, 0);
 
@@ -520,8 +520,8 @@ function boot(){
     { pos: MACH.clone().add(V(0, 2.5, 4)),     tgt: MACH.clone().add(V(0, 2.5, 0)), side: 0, glass: true }   /* 7 at the glass (set from the model) */
   ];
   const KEYS_B = { 7: { pos: V(0, 2.1, 11), tgt: V(0, 1.7, -4), side: 0 },               /* what the screen shows, and where the page continues */
-    8: { pos: V(2.6, 1.9, 4.2),     tgt: V(-1.6, 1.9, -12),                side: -1 },   /* laser */
-    9: { pos: V(0.4, 2.6, -31.5),   tgt: V(0, 2.3, -42),                   side: 1, drop: 0.09 },    /* party (on a phone, lower: under the date form) */
+    8: { pos: V(2.6, 1.9, 4.2),     tgt: V(-1.6, 1.9, -12),                side: -1, pp: 0.62, px: 0.2 },   /* laser (closer on a phone, moved over: Gaimi, his gun and the target fill the stage) */
+    9: { pos: V(0.4, 2.6, -31.5),   tgt: V(0, 2.3, -42),                   side: 1 },    /* party */
     10: { pos: V(0, 7.4, -36),      tgt: V(0, 7.2, -44),                   side: 0, low: 1 },   /* real pictures: up among the balloons */
     11: { pos: V(0, 2.1, -57),      tgt: V(0, 1.8, -66),                   side: -1 } };        /* finale: the same picture as the morning, the ball back in his hands */
   const LAST = 11;
@@ -571,7 +571,7 @@ function boot(){
   const tmpP = V(0, 0, 0), tmpT = V(0, 0, 0), tmpQ = V(0, 0, 0);
   function pose(k, outP, outT){                                         /* a key's camera, pulled back on a narrow screen so the subject still fits */
     const pull = portrait ? clamp(0.74 / aspect, 1, 2.1) * clamp(880 / H, 1, 1.35) : clamp(1.8 / aspect, 1, 1.4);   /* a short phone: a little further back, the words take more of it */
-    outT.copy(k.tgt); outP.copy(k.pos).sub(k.tgt).multiplyScalar(k.glass ? 1 : pull).add(k.tgt);
+    outT.copy(k.tgt); outP.copy(k.pos).sub(k.tgt).multiplyScalar(k.glass ? 1 : pull * (portrait && k.pp ? k.pp : 1)).add(k.tgt);   /* pp: a phone may come closer than the width rule says */
     return k;
   }
   function keyAt(i){ return i >= 7.0001 ? KEYS_B[Math.min(LAST, Math.ceil(i - 1e-6))] : KEYS[i]; }
@@ -584,7 +584,7 @@ function boot(){
     c.position.copy(tmpP).lerp(tmpQ, t); tmpT.lerp(bt, t); c.lookAt(tmpT);
     /* the subject is moved off-centre by shifting the picture, not the camera, so the scene keeps its perspective */
     const side = lerp(sa, b.side, t), low = lerp(la, b.low || 0, t), drop = lerp(a.drop || 0, b.drop || 0, t);
-    const sx = portrait ? 0 : side * lerp(0.25, 0.19, range(W, 1000, 1300)) * W,   /* a narrower screen moves the subject further out, clear of the words */ sy = portrait ? -(0.23 + drop) * H * shiftGate(u) : low * -0.1 * H;
+    const sx = portrait ? lerp(a.px || 0, b.px || 0, t) * W : side * lerp(0.25, 0.19, range(W, 1000, 1300)) * W,   /* a narrower screen moves the subject further out, clear of the words */ sy = portrait ? -(0.17 + drop) * H * shiftGate(u) : low * -0.1 * H;
     if (Math.abs(sx) > 0.5 || Math.abs(sy) > 0.5) c.setViewOffset(W, H, -sx, sy, W, H); else c.clearViewOffset();
     return inB;
   }
@@ -601,11 +601,14 @@ function boot(){
     anchors = [].map.call(document.querySelectorAll('[data-k]'), (el) => {
       const r = el.getBoundingClientRect(), top = r.top + scrollY, k = parseFloat(el.getAttribute('data-k')), k2 = el.getAttribute('data-k-end');
       if (k2 !== null) { const st = el.querySelector('.v3-pin'), sh = st ? st.offsetHeight : innerHeight; return [{ y: top, k }, { y: top + r.height - sh, k: parseFloat(k2) }]; }
+      /* on a phone a station is words on top and a stage under them: its moment (camera, event) lands when the words have
+         moved up to the top 40% of the screen and the stage below is clear for the world */
+      if (innerWidth <= 820 && el.classList.contains('v3-station')) { const c = el.querySelector('.v3-copy').getBoundingClientRect(); return [{ y: c.bottom + scrollY - innerHeight * 0.4, k }]; }
       return [{ y: top + r.height / 2 - innerHeight / 2, k }];
     }).reduce((a, b) => a.concat(b), []).sort((a, b) => a.y - b.y);
     if (anchors.length) anchors[0].y = Math.min(anchors[0].y, 0);
     /* on a phone Gaimi stands under the hero's words: the further down they end, the lower he goes */
-    const hc = document.querySelector('.v3-hero .v3-copy'); if (hc) KEYS[0].drop = 0.07 + clamp((hc.getBoundingClientRect().bottom + scrollY) / innerHeight - 0.66, 0, 0.09);
+    const hc = document.querySelector('.v3-hero .v3-copy'); if (hc) KEYS[0].drop = 0.13 + clamp((hc.getBoundingClientRect().bottom + scrollY) / innerHeight - 0.66, 0, 0.09);
   }
   function uAt(y){
     if (!anchors.length) return 0;
@@ -776,7 +779,7 @@ function boot(){
 
     /* --- the arena's own life */
     BEAM_T.value = t; beams.forEach((b) => { b.material.uniforms.uOpacity.value = 0.6 + Math.sin(t * 2.2 + b.userData.i * 1.9) * 0.3; });
-    shot.material.uniforms.uOpacity.value = beamOn * 1.4; shot.scale.set(1, SHOT_FROM.distanceTo(TARGET) * beamOn, 1);
+    shot.material.uniforms.uOpacity.value = beamOn * 2.2; shot.scale.set(1, SHOT_FROM.distanceTo(TARGET) * beamOn, 1);
     bull.scale.setScalar(1 + beamOn * (1 + Math.sin(t * 6) * 0.25)); hitLight.intensity = beamOn * (5 + Math.sin(t * 9) * 2);
     balloons.forEach((b) => { const d = b.userData; b.position.set(d.x + Math.sin(t * 0.5 + d.ph) * 0.25, d.y + Math.sin(t * 0.7 + d.ph) * 0.3, d.z); b.rotation.z = Math.sin(t * 0.6 + d.ph) * 0.12; });
     confetti.rotation.y = t * 0.08; const cpz = confGeo.attributes.position; for (let i = 0; i < cpz.count; i++) { let y = cpz.getY(i) - dt * (0.5 + (i % 5) * 0.12); if (y < 0) y += 9; cpz.setY(i, y); } cpz.needsUpdate = true;
