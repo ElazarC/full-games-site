@@ -1,0 +1,635 @@
+/* Homepage V3 · one world. The whole page is a single 3D scene behind the text: the camera travels with the ball from Gaimi's
+   foot in the morning, through the ball pool, the trampoline and the arcade machine at dusk, into the machine's screen
+   (which is the laser arena), on to the birthday party, and back to Gaimi, who catches it. "A full day of fun."
+
+   Two scenes: DAY (hero → arcade) and ARENA (laser → party → finale). The arena is rendered into the arcade screen; when
+   the camera reaches the glass, the picture on the screen is exactly the viewport, and the page simply continues inside.
+
+   Scroll gives one number, `u`: which keyframe the page is at (section k when that section is centred). Everything else
+   follows from u: camera, sky, light, and which moment of the ball's journey is playing.
+
+   The elements carry over from V2 with their rules (docs/Full_Games_Motion_UX_Spec_V1.9.md, chapters 29–30):
+   one ball; real physics where it falls or bounces; events start while the thing is still coming up the screen; a fast
+   scroll never cancels a big moment; reduced motion and no-WebGL get still pictures instead (handled in ui.js / CSS). */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('v3World');
+const root = document.documentElement;
+const API = window.FGWorld = { ready: false, failed: false };
+const coarse = matchMedia('(pointer: coarse)').matches;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const range = (v, a, b) => clamp((v - a) / (b - a));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ------------------------------------------------------------------ palette (new in V3; only the logo and Gaimi are kept) */
+const C = { ink: 0x150d38, cream: 0xfff7ea, tang: 0xff6a1f, aqua: 0x23c4ff, mint: 0x36e2b4, sun: 0xffd23f, pink: 0xff4f9a, violet: 0x6b3df5 };
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { API.failed = true; root.classList.add('v3-static'); }
+
+if (renderer) boot();
+
+function boot(){
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor(0x000000, 0);
+
+  const day = new THREE.Scene(), arena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 400), camB = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
+  const tex = new THREE.TextureLoader();
+  const img = (src) => { const t = tex.load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  let W = 1, H = 1, aspect = 1, portrait = false;
+
+  /* ---------------------------------------------------------------- small builders */
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.5, metalness: 0.02 }, o));
+  function billboard(src, h, mirror){
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(h, h), new THREE.MeshBasicMaterial({ map: img(src), transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false }));
+    if (mirror) m.scale.x = -1;
+    m.renderOrder = 5;
+    return m;
+  }
+  function blob(r, o = 0.28){                                           /* a soft contact shadow */
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(21,13,56,' + o + ')'); gr.addColorStop(1, 'rgba(21,13,56,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; return m;
+  }
+  function island(r, color, side){                                      /* a round platform: a soft top and a darker skirt */
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 0.28, 56), mat(color)); top.position.y = -0.14;
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.55, 1.1, 56), mat(side, { roughness: 0.75 })); skirt.position.y = -0.83;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, 1.1, 56), mat(side, { roughness: 0.75 })); tip.rotation.x = Math.PI; tip.position.y = -1.93;
+    g.add(top, skirt, tip); return g;
+  }
+  function hoop(p, color, r = 0.8){
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 14, 56), mat(color, { roughness: 0.35, emissive: color, emissiveIntensity: 0.12, transparent: true }));
+    m.position.copy(p); m.userData.base = 1; return m;
+  }
+
+  /* ================================================================ DAY SCENE */
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8866cc, 1.6); day.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.4); sun.position.set(6, 10, 8); day.add(sun);
+  const rim = new THREE.DirectionalLight(0xff8fd0, 0.8); rim.position.set(-8, 3, -6); day.add(rim);
+  day.fog = new THREE.Fog(0xbfe8ff, 12, 31);
+
+  /* clouds (day) and stars (night) */
+  const clouds = new THREE.Group(); day.add(clouds);
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.96 });
+  [[-9, 4, -6, 1.6], [10, 6, -10, 2.1], [-12, -2, -20, 2.4], [11, -3, -17, 1.5], [-10, -8, -32, 2.2], [15, -6, -30, 1.8], [2, 7, -26, 2.6], [-14, 2, -40, 2.0], [16, -12, -44, 2.2], [-9, -14, -44, 1.6]]
+    .forEach((c, i) => {
+      const g = new THREE.Group(), s = c[3];
+      [[0, 0, 0, 1], [0.9, -0.12, 0.1, 0.72], [-0.85, -0.16, -0.1, 0.66], [0.25, 0.34, -0.2, 0.7]].forEach((b) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(b[3], 20, 14), cloudMat); m.position.set(b[0], b[1], b[2]); m.scale.y = 0.72; g.add(m);
+      });
+      g.position.set(c[0], c[1], c[2]); g.scale.setScalar(s); g.userData.x = c[0]; g.userData.k = 0.25 + (i % 4) * 0.12; clouds.add(g);
+    });
+  const starGeo = new THREE.BufferGeometry(), sp = [];
+  for (let i = 0; i < 420; i++) sp.push((Math.random() - 0.5) * 120, -40 + Math.random() * 70, -20 - Math.random() * 70);
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0, depthWrite: false })); day.add(stars);
+
+  /* ---- 0 · the hero island: Gaimi, the ball at his foot, the five worlds in the air around him */
+  const GH = 3.5;                                                       /* Gaimi's height in the world */
+  const heroIsle = island(2.5, C.mint, 0x1fb892); day.add(heroIsle);
+  const gaimi = billboard('assets/v2/gaimi-kick.webp', GH, true); gaimi.position.set(0, GH / 2 - 0.05, 0); day.add(gaimi);
+  const heroShadow = blob(1.5); heroShadow.position.set(0.1, 0.012, 0.1); day.add(heroShadow);
+  const FOOT = V((0.13 - 0.5) * GH - 0.05, 0.36, 0.5);                   /* the ball waits here (same point of the picture as in V2) */
+  const worlds = {};
+  [['birthday', 2.3, 3.5, -0.6, 1.25], ['laser', -2.5, 3.4, -0.4, 1.2], ['arcade', 3.0, 1.75, 0.3, 1.1], ['jimbori', 1.9, 0.45, 1.3, 1.0], ['jump', -3.0, 1.9, 0.5, 1.05]]
+    .forEach((w, i) => { const b = billboard('assets/props/' + w[0] + '.webp', w[4]); b.position.set(w[1], w[2], w[3]); b.userData = { y: w[2], i, hop: 0 }; worlds[w[0]] = b; day.add(b); });
+
+  /* ---- 3 · the ball pool */
+  const POOL = V(0, -6, -22), TUB = 2.55;
+  const pool = new THREE.Group(); pool.position.copy(POOL); day.add(pool);
+  const tub = new THREE.Mesh(new THREE.TorusGeometry(TUB + 0.25, 0.5, 22, 72), mat(C.pink, { roughness: 0.42 })); tub.rotation.x = Math.PI / 2; tub.position.y = 0.42; pool.add(tub);
+  const tubFloor = new THREE.Mesh(new THREE.CylinderGeometry(TUB + 0.3, TUB + 0.1, 0.3, 64), mat(0xd92f7c)); tubFloor.position.y = -0.1; pool.add(tubFloor);
+  const tubIsle = island(3.4, 0xffe9f3, 0xff9cc6); tubIsle.position.y = -0.22; pool.add(tubIsle);
+
+  /* ---- 4 · the trampoline */
+  const TR = V(8, -10, -36), RIM = 2.25, MAT_Y = 1.25;
+  const tramp = new THREE.Group(); tramp.position.copy(TR); day.add(tramp);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RIM + 0.18, 0.34, 20, 72), mat(C.sun, { roughness: 0.4 })); ring.rotation.x = Math.PI / 2; ring.position.y = MAT_Y; tramp.add(ring);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, MAT_Y, 12), mat(C.violet));
+    leg.position.set(Math.cos(a) * (RIM + 0.2), MAT_Y / 2, Math.sin(a) * (RIM + 0.2)); tramp.add(leg);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), mat(C.pink)); foot.position.set(leg.position.x, 0.08, leg.position.z); tramp.add(foot);
+  }
+  const trIsle = island(3.3, 0xfff1c2, 0xffc24a); trIsle.position.y = -0.02; tramp.add(trIsle);
+  const trShadow = blob(2.4, 0.3); trShadow.position.y = 0.02; tramp.add(trShadow);
+
+  /* ---- 5 · the arcade machine (placed when the model arrives) */
+  const MACH = V(15, -14, -58), MS = 1.5;                              /* the model is normalised to 2.72 high, then scaled by MS */
+  const machine = new THREE.Group(); machine.position.copy(MACH); day.add(machine);
+  const mIsle = island(3.2, 0x3a2a8c, 0x241763); machine.add(mIsle);
+  const reaction = billboard('assets/v2/gaimi-reaction.webp', 2.0); reaction.position.set(2.3, 1.0, 1.4); reaction.scale.setScalar(0.001); machine.add(reaction);
+  const mLight = new THREE.PointLight(0xff4f9a, 0, 18, 1.4); mLight.position.set(-3, 3.4, 2.5); machine.add(mLight);
+  const mKey = new THREE.SpotLight(0xffffff, 0, 30, 0.6, 0.6, 1.2); mKey.position.set(3, 7, 9); mKey.target.position.set(0, 2, 0); machine.add(mKey, mKey.target);
+  const mBack = new THREE.PointLight(0x23c4ff, 0, 16, 1.4); mBack.position.set(3.5, 2.5, -2.5); machine.add(mBack);
+
+  /* hoops along the way: the ball goes through them */
+  const hoops = [hoop(V(-3.4, -0.4, -4.5), C.pink), hoop(V(-2.6, -1.9, -10.5), C.aqua), hoop(V(-1.6, -2.6, -17.5), C.sun),
+                 hoop(V(3.6, -5.2, -26.5), C.violet), hoop(V(7.0, -5.6, -31.5), C.pink),
+                 hoop(V(10.5, -6.6, -43), C.mint, 1.0), hoop(V(13.2, -8.4, -50.5), C.sun, 1.0)];
+  hoops.forEach((h) => day.add(h));
+  hoops[0].lookAt(hoops[1].position); hoops[1].lookAt(hoops[2].position); hoops[2].lookAt(POOL.x, POOL.y + 2, POOL.z);
+  hoops[3].lookAt(hoops[4].position); hoops[4].lookAt(TR.x, TR.y + 3, TR.z); hoops[5].lookAt(hoops[6].position); hoops[6].lookAt(MACH.x, MACH.y + 3.5, MACH.z);
+
+  /* ================================================================ ARENA SCENE (laser → party → finale) */
+  const hemiB = new THREE.HemisphereLight(0x8a7cff, 0x1a0b3d, 0.9); arena.add(hemiB);
+  const keyB = new THREE.DirectionalLight(0xffffff, 0.9); keyB.position.set(4, 8, 6); arena.add(keyB);
+  arena.fog = new THREE.Fog(0x0c0724, 16, 60);
+  /* the laser arena: a floor of light, walls to hide behind, beams */
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 46), new THREE.MeshStandardMaterial({ color: 0x130a36, roughness: 0.35, metalness: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -6); arena.add(floor);
+  const grid = new THREE.GridHelper(60, 40, 0x36e2b4, 0x6b3df5); grid.position.set(0, 0.01, -6); grid.material.transparent = true; grid.material.opacity = 0.75; arena.add(grid);
+  const neon = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+  [[-5, -4, 1.4, 2.4, C.pink], [4.5, -6, 1.8, 2.0, C.mint], [-2, -10, 2.4, 2.8, C.aqua], [6.5, -12, 1.4, 3.2, C.pink], [-7.5, -13, 2.0, 2.2, C.mint], [1.5, -16, 3.0, 2.6, C.violet]]
+    .forEach((b) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.5), mat(0x241763, { roughness: 0.6 })); box.position.set(b[0], b[3] / 2, b[1]); arena.add(box);
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: b[4], toneMapped: false })); edge.position.copy(box.position); arena.add(edge);
+    });
+  const beams = [];
+  [[-9, 2.6, -3, 9, 1.4, -14, C.pink], [9, 3.2, -5, -8, 0.9, -15, C.mint], [-9, 1.2, -12, 9, 3.4, -8, C.aqua], [0, 5.5, -18, 6, 0.4, -2, C.pink], [-6, 4.8, -16, -1, 0.3, -1, C.mint]]
+    .forEach((b, i) => {
+      const a = V(b[0], b[1], b[2]), z = V(b[3], b[4], b[5]), len = a.distanceTo(z);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 6), new THREE.MeshBasicMaterial({ color: b[6], toneMapped: false, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.position.copy(a).lerp(z, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), z.clone().sub(a).normalize()); m.userData = { i }; arena.add(m); beams.push(m);
+    });
+  beams.forEach((b) => { const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, b.geometry.parameters.height, 8), new THREE.MeshBasicMaterial({ color: b.material.color, toneMapped: false, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })); b.add(halo); });
+  [[-10, -2, C.pink], [10, -3, C.mint], [-11, -11, C.aqua], [11, -13, C.pink], [-8, -19, C.mint], [8, -20, C.aqua], [0, -22, C.violet]].forEach((c) => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, 7, 0.22), neon(c[2])); col.position.set(c[0], 3.5, c[1]); arena.add(col);
+    const pl = new THREE.PointLight(c[2], 14, 12, 1.6); pl.position.set(c[0] * 0.92, 2.2, c[1]); arena.add(pl);
+  });
+  const dustGeo = new THREE.BufferGeometry(), dp = []; for (let i = 0; i < 160; i++) dp.push((Math.random() - 0.5) * 30, Math.random() * 7, 4 - Math.random() * 28);
+  dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+  arena.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xb9a8ff, size: 0.07, transparent: true, opacity: 0.8, depthWrite: false })));
+  /* the target the ball's beam hits */
+  const TARGET = V(-3.2, 2.4, -17.6);
+  const target = new THREE.Group(); target.position.copy(TARGET); arena.add(target);
+  [0.9, 0.6, 0.3].forEach((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 10, 48), neon([C.pink, C.cream, C.sun][i])); target.add(t); });
+  const bull = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), neon(C.pink)); target.add(bull);
+  const beamGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); beamGeo.translate(0, 0.5, 0);
+  const shot = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xe9ff7a, toneMapped: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); arena.add(shot);
+  const SHOT_FROM = V(4.6, 0.9, 1.5);
+  shot.position.copy(SHOT_FROM); shot.quaternion.setFromUnitVectors(V(0, 1, 0), TARGET.clone().sub(SHOT_FROM).normalize());
+
+  /* the party: balloons, a gift, a cake, confetti, Gaimi celebrating */
+  const PARTY = V(0, 0, -42);
+  const party = new THREE.Group(); party.position.copy(PARTY); arena.add(party);
+  const pIsle = island(4.2, 0xfff7ea, 0xffb36b); party.add(pIsle);
+  const pLight = new THREE.PointLight(0xffc27a, 60, 40, 1.4); pLight.position.set(0, 6, 4); party.add(pLight);
+  const pGaimi = billboard('assets/v2/gaimi-celebrate.webp', 3.3); pGaimi.position.set(-0.4, 1.6, 0); party.add(pGaimi);
+  const gift = new THREE.Group(); gift.position.set(2.3, 0.55, 0.9); party.add(gift);
+  gift.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), mat(C.mint)));
+  const rb1 = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.14, 0.22), mat(C.pink)), rb2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.14, 1.14), mat(C.pink)); gift.add(rb1, rb2);
+  const bow = new THREE.Mesh(new THREE.TorusKnotGeometry(0.2, 0.07, 48, 8, 2, 3), mat(C.pink)); bow.position.y = 0.68; gift.add(bow);
+  const cake = new THREE.Group(); cake.position.set(-2.6, 0, 1.1); party.add(cake);
+  [[0.95, 0.5, 0xfff7ea, 0.25], [0.7, 0.45, C.pink, 0.72], [0.45, 0.4, 0xfff7ea, 1.14]].forEach((t) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(t[0], t[0], t[1], 40), mat(t[2])); m.position.y = t[3]; cake.add(m); });
+  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8), mat(C.aqua)); candle.position.y = 1.5; cake.add(candle);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), neon(0xffd23f)); flame.position.y = 1.74; flame.scale.y = 1.5; cake.add(flame);
+  const balloons = [];
+  for (let i = 0; i < 16; i++) {
+    const g = new THREE.Group(), col = [C.pink, C.sun, C.aqua, C.mint, C.tang, C.violet][i % 6];
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 16), mat(col, { roughness: 0.25 })); b.scale.y = 1.2; g.add(b);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); st.position.y = -1.3; g.add(st);
+    const a = (i / 16) * Math.PI * 2, r = 3.2 + (i % 3) * 1.3;
+    g.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r * 0.6 - 1.5, y: 3 + (i % 5) * 1.25, ph: i * 1.7 };
+    party.add(g); balloons.push(g);
+  }
+  const confGeo = new THREE.BufferGeometry(), cp = [], cc = [], cols = [C.pink, C.sun, C.aqua, C.mint, C.tang].map((c) => new THREE.Color(c));
+  for (let i = 0; i < 260; i++) { cp.push((Math.random() - 0.5) * 12, Math.random() * 9, (Math.random() - 0.5) * 8); const c = cols[i % 5]; cc.push(c.r, c.g, c.b); }
+  confGeo.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); confGeo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+  const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })); party.add(confetti);
+
+  /* the finale: Gaimi catches the ball */
+  const END = V(0, 0, -66);
+  const endG = new THREE.Group(); endG.position.copy(END); arena.add(endG);
+  endG.add(island(2.6, C.mint, 0x1fb892));
+  const catcher = billboard('assets/v2/gaimi-catch.webp', GH); catcher.position.set(0, GH / 2 - 0.05, 0); endG.add(catcher);
+  const endLight = new THREE.PointLight(0xfff1d6, 50, 30, 1.4); endLight.position.set(1, 6, 5); endG.add(endLight);
+  const HANDS = END.clone().add(V((0.73 - 0.5) * GH, (1 - 0.53) * GH - 0.05, 0.3));
+
+  /* ================================================================ THE BALL (one mesh, moved between the scenes) */
+  const BR = 0.34;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 28), new THREE.MeshStandardMaterial({ color: C.tang, roughness: 0.22, metalness: 0.02, emissive: 0xff3d00, emissiveIntensity: 0.12 }));
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(BR * 0.995, 0.028, 8, 48), mat(0xffb27a, { roughness: 0.3 })); ball.add(stripe);
+  const ballShadow = blob(0.55, 0.32); day.add(ballShadow); ballShadow.visible = false;
+  day.add(ball);
+  const B = { p: FOOT.clone(), on: true, scale: 1, scene: day };
+  function ballTo(scene){ if (B.scene !== scene) { B.scene.remove(ball); scene.add(ball); B.scene = scene; } }
+
+  /* the two travelling paths (scroll moves the ball along them) */
+  const pathA = new THREE.CatmullRomCurve3([FOOT.clone(), V(-2.6, 1.7, -1.5), hoops[0].position.clone(), V(-3.2, -1.0, -7.5), hoops[1].position.clone(), V(-2.3, -2.2, -14), hoops[2].position.clone(), V(-0.4, -2.0, -20.6), V(0, -3.4, -22)], false, 'catmullrom', 0.5);
+  const pathB = new THREE.CatmullRomCurve3([V(0.4, -5.0, -22.4), V(1.8, -4.0, -24.4), hoops[3].position.clone(), V(5.4, -5.3, -29.2), hoops[4].position.clone(), V(7.8, -5.6, -34.4), V(8, -6.2, -36)], false, 'catmullrom', 0.5);
+
+  /* ================================================================ POOL PHYSICS (spheres in a round tub) */
+  const NB = coarse ? 150 : 230, PR = 0.27, BIG = 0;                     /* body 0 is the travelling ball when it is in the pool */
+  const px = new Float32Array(NB + 1), py = new Float32Array(NB + 1), pz = new Float32Array(NB + 1), vx = new Float32Array(NB + 1), vy = new Float32Array(NB + 1), vz = new Float32Array(NB + 1), pr = new Float32Array(NB + 1), pm = new Float32Array(NB + 1);
+  const ballsMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(PR, 18, 12), mat(0xffffff, { roughness: 0.3 }), NB); pool.add(ballsMesh);
+  const palette = [C.aqua, C.sun, C.tang, C.violet, C.mint, C.pink].map((c) => new THREE.Color(c));
+  for (let i = 1; i <= NB; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (TUB - PR);
+    px[i] = Math.cos(a) * r; pz[i] = Math.sin(a) * r; py[i] = 0.3 + Math.random() * 2.6; pr[i] = PR; pm[i] = 1;
+    ballsMesh.setColorAt(i - 1, palette[i % palette.length]);
+  }
+  pr[BIG] = 0.44; pm[BIG] = 7; py[BIG] = -50;
+  let bigIn = false, poolAwake = 0;
+  const cell = PR * 2.05, grid3 = new Map(), dummy = new THREE.Object3D();
+  function poolStep(dt){
+    const n0 = bigIn ? 0 : 1, G = 14;
+    for (let i = n0; i <= NB; i++) { vy[i] -= G * dt; px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt; }
+    for (let it = 0; it < 2; it++) {
+      grid3.clear();
+      for (let i = n0; i <= NB; i++) { const k = ((px[i] / cell + 64) | 0) + (((py[i] / cell + 64) | 0) << 8) + (((pz[i] / cell + 64) | 0) << 16); let a = grid3.get(k); if (!a) grid3.set(k, a = []); a.push(i); }
+      for (let i = n0; i <= NB; i++) {
+        const reach = i === BIG ? 2 : 1, cx = (px[i] / cell + 64) | 0, cy = (py[i] / cell + 64) | 0, cz = (pz[i] / cell + 64) | 0;
+        for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) for (let dz = -reach; dz <= reach; dz++) {
+          const a = grid3.get((cx + dx) + ((cy + dy) << 8) + ((cz + dz) << 16)); if (!a) continue;
+          for (let q = 0; q < a.length; q++) {
+            const j = a[q]; if (j <= i) continue;
+            const ex = px[j] - px[i], ey = py[j] - py[i], ez = pz[j] - pz[i], min = pr[i] + pr[j], d2 = ex * ex + ey * ey + ez * ez;
+            if (d2 >= min * min || d2 < 1e-8) continue;
+            const d = Math.sqrt(d2), nx = ex / d, ny = ey / d, nz = ez / d, over = min - d, wi = pm[j] / (pm[i] + pm[j]), wj = 1 - wi;
+            px[i] -= nx * over * wi; py[i] -= ny * over * wi; pz[i] -= nz * over * wi; px[j] += nx * over * wj; py[j] += ny * over * wj; pz[j] += nz * over * wj;
+            const rv = (vx[j] - vx[i]) * nx + (vy[j] - vy[i]) * ny + (vz[j] - vz[i]) * nz;
+            if (rv < 0) { const imp = -(1.35) * rv; vx[i] -= nx * imp * wi; vy[i] -= ny * imp * wi; vz[i] -= nz * imp * wi; vx[j] += nx * imp * wj; vy[j] += ny * imp * wj; vz[j] += nz * imp * wj; }
+          }
+        }
+      }
+      for (let i = n0; i <= NB; i++) {                                 /* floor and the round wall */
+        if (py[i] < pr[i]) { py[i] = pr[i]; if (vy[i] < 0) vy[i] *= -0.3; vx[i] *= 0.94; vz[i] *= 0.94; }
+        const rr = Math.hypot(px[i], pz[i]), lim = TUB - pr[i];
+        if (rr > lim && py[i] < 1.5) { const k = lim / rr; px[i] *= k; pz[i] *= k; const nx = px[i] / lim, nz = pz[i] / lim, vn = vx[i] * nx + vz[i] * nz; if (vn > 0) { vx[i] -= 1.4 * vn * nx; vz[i] -= 1.4 * vn * nz; } }
+      }
+    }
+    let e = 0;
+    for (let i = n0; i <= NB; i++) { vx[i] *= 0.992; vy[i] *= 0.992; vz[i] *= 0.992; e += Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(vz[i]); }
+    return e / NB;
+  }
+  function poolPaint(){
+    for (let i = 1; i <= NB; i++) { dummy.position.set(px[i], py[i], pz[i]); dummy.updateMatrix(); ballsMesh.setMatrixAt(i - 1, dummy.matrix); }
+    ballsMesh.instanceMatrix.needsUpdate = true;
+  }
+  for (let s = 0; s < 240; s++) poolStep(1 / 60);                        /* let them settle before anyone looks */
+  for (let i = 1; i <= NB; i++) { vx[i] = vy[i] = vz[i] = 0; }
+  poolPaint();
+  function poolPoke(x, z, power){                                       /* something lands or pushes at (x, z) in the pool's own coordinates */
+    for (let i = 1; i <= NB; i++) {
+      const dx = px[i] - x, dz = pz[i] - z, d = Math.hypot(dx, dz), reach = 1.5;
+      if (d > reach) continue; const f = Math.pow(1 - d / reach, 1.4) * power;
+      vx[i] += (dx / (d + 0.05)) * 2.2 * f; vz[i] += (dz / (d + 0.05)) * 2.2 * f; vy[i] += (3 + Math.random() * 2.5) * f;
+    }
+    poolAwake = 240;
+  }
+
+  /* ================================================================ TRAMPOLINE: Elazar's spring mesh, laid out as a round mat */
+  const STRUCTURAL = 0.115, ANCHOR = 0.032, DAMPING = 0.895;
+  const RINGS = 12, SEGS = 40, MAXDIP = 0.55;
+  const th = new Float32Array(RINGS * SEGS + 1), tv = new Float32Array(RINGS * SEGS + 1);          /* height and speed of every node; node 0 is the centre */
+  const tpos = [0, 0, 0], tuv = [0.5, 0.5], tidx = [];
+  for (let r = 1; r <= RINGS; r++) for (let s = 0; s < SEGS; s++) { const a = (s / SEGS) * Math.PI * 2, rad = (r / RINGS) * RIM; tpos.push(Math.cos(a) * rad, 0, Math.sin(a) * rad); tuv.push(0.5 + Math.cos(a) * r / RINGS / 2, 0.5 + Math.sin(a) * r / RINGS / 2); }
+  const node = (r, s) => 1 + (r - 1) * SEGS + ((s + SEGS) % SEGS);
+  for (let s = 0; s < SEGS; s++) tidx.push(0, node(1, s + 1), node(1, s));
+  for (let r = 1; r < RINGS; r++) for (let s = 0; s < SEGS; s++) { const a = node(r, s), b = node(r, s + 1), c = node(r + 1, s), d = node(r + 1, s + 1); tidx.push(a, b, c, b, d, c); }
+  const matGeo = new THREE.BufferGeometry(); matGeo.setAttribute('position', new THREE.Float32BufferAttribute(tpos, 3)); matGeo.setAttribute('uv', new THREE.Float32BufferAttribute(tuv, 2)); matGeo.setIndex(tidx); matGeo.computeVertexNormals();
+  const netC = document.createElement('canvas'); netC.width = netC.height = 512; { const g = netC.getContext('2d'); g.fillStyle = '#2a1a78'; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(170,196,255,.32)'; g.lineWidth = 1.5; for (let i = 0; i <= 512; i += 24) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); } }
+  const netTex = new THREE.CanvasTexture(netC); netTex.colorSpace = THREE.SRGBColorSpace;
+  const matMesh = new THREE.Mesh(matGeo, new THREE.MeshStandardMaterial({ map: netTex, roughness: 0.7, side: THREE.DoubleSide })); matMesh.position.y = MAT_Y; tramp.add(matMesh);
+  const tw = { on: false, d: 0, x: 0, z: 0 }; let trAwake = 0;
+  function trampStep(){
+    const R = RIM * 0.5;
+    for (let r = 1; r <= RINGS; r++) for (let s = 0; s < SEGS; s++) {
+      const i = node(r, s), j = node(r, s + 1), f1 = (th[j] - th[i]) * STRUCTURAL; tv[i] += f1; tv[j] -= f1;
+      const k = r === 1 ? 0 : node(r - 1, s), f2 = (th[k] - th[i]) * STRUCTURAL * (r === 1 ? 0.25 : 1); tv[i] += f2; tv[k] -= f2;
+    }
+    let e = 0;
+    for (let i = 0; i < th.length; i++) {
+      const ringI = i === 0 ? 0 : ((i - 1) / SEGS | 0) + 1;
+      if (ringI === RINGS) { th[i] = 0; tv[i] = 0; continue; }           /* the rim is fixed to the pad */
+      tv[i] -= th[i] * ANCHOR;
+      if (tw.on) {
+        const x = tpos[i * 3] - tw.x, z = tpos[i * 3 + 2] - tw.z, d = Math.hypot(x, z);
+        if (d < R) { const f = Math.pow(1 - d / R, 1.6); tv[i] += (tw.d - th[i]) * 0.16 * f; if (d < R * 0.42) { const k = 1 - d / (R * 0.42); th[i] += (tw.d - th[i]) * 0.45 * k; tv[i] *= 1 - 0.5 * k; } }
+      }
+      tv[i] *= DAMPING; th[i] += tv[i]; e += Math.abs(tv[i]);
+    }
+    const p = matGeo.attributes.position;
+    for (let i = 0; i < th.length; i++) p.setY(i, -th[i]);
+    p.needsUpdate = true; matGeo.computeVertexNormals();
+    return e;
+  }
+  function trampRelease(kick){ tw.on = false; for (let i = 0; i < th.length; i++) { const d = Math.hypot(tpos[i * 3] - tw.x, tpos[i * 3 + 2] - tw.z), R = RIM * 0.7; if (d < R) tv[i] -= kick * 0.05 * Math.pow(1 - d / R, 1.4) * Math.min(1, th[i] / 0.3 + 0.25); } trAwake = 200; }
+  function trampStill(d){ tw.on = false; const R = RIM * 0.5; for (let i = 0; i < th.length; i++) { const dd = Math.hypot(tpos[i * 3], tpos[i * 3 + 2]); tv[i] = 0; th[i] = dd < R ? d * Math.pow(1 - dd / R, 1.6) : 0; } const p = matGeo.attributes.position; for (let i = 0; i < th.length; i++) p.setY(i, -th[i]); p.needsUpdate = true; matGeo.computeVertexNormals(); }
+  const REST = V(TR.x, TR.y + MAT_Y + BR * 0.92, TR.z);                 /* the ball's centre when it just touches the mat */
+
+  /* ================================================================ ARCADE: the model, its glass, the screen as a window onto the arena */
+  const GLASS = { top: 1.9675, bottom: 1.228, left: 0.423, right: -0.435 };   /* measured on the model (height 2.72, front facing +X) */
+  let model = null, screenMesh = null, screenRT = null, glass = null;   /* glass: centre, normal, up, size, in world space */
+  const holder = new THREE.Group(); holder.rotation.y = -Math.PI / 2; holder.scale.setScalar(MS); machine.add(holder);   /* the front now faces +Z, towards the path */
+  let screenOn = 0, screenWant = 0;
+  new GLTFLoader().load(canvas.getAttribute('data-model'), (gltf) => {
+    model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), s = 2.72 / size.y;
+    model.scale.setScalar(s); model.position.set(-ctr.x * s, -box.min.y * s, -ctr.z * s);
+    holder.add(model); day.updateMatrixWorld(true);
+    /* the plane the glass lies in, found on the model itself with two rays */
+    const ray = new THREE.Raycaster(), drop = (y, z) => { const o = holder.localToWorld(V(5, y, z)), d = holder.localToWorld(V(4, y, z)).sub(o).normalize(); ray.set(o, d); const h = ray.intersectObject(model, true)[0]; return h ? holder.worldToLocal(h.point.clone()).x : 0; };
+    const yT = GLASS.top - 0.07, yB = GLASS.bottom + 0.07, xT = drop(yT, 0), xB = drop(yB, 0), slope = (xB - xT) / (yB - yT), cy = (GLASS.top + GLASS.bottom) / 2;
+    const tilt = Math.atan(slope), cL = V(xT + (cy - yT) * slope + 0.035, cy, (GLASS.left + GLASS.right) / 2);
+    const toW = (v) => holder.localToWorld(v.clone()), dirW = (v) => toW(cL.clone().add(v)).sub(toW(cL)).normalize();
+    glass = { c: toW(cL), n: dirW(V(Math.cos(tilt), -Math.sin(tilt), 0)), up: dirW(V(slope, 1, 0).normalize()), left: dirW(V(0, 0, 1)),
+              w: (GLASS.left - GLASS.right) * MS, h: (GLASS.top - GLASS.bottom) / Math.cos(tilt) * MS };
+    screenRT = new THREE.WebGLRenderTarget(64, 64, { colorSpace: THREE.SRGBColorSpace });
+    screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: screenRT.texture, toneMapped: false, transparent: true, opacity: 0 }));
+    day.add(screenMesh);
+    fitScreen(); resize(true);
+    API.model = true;
+  }, undefined, () => { API.modelFailed = true; });
+  /* the picture on the screen has the viewport's proportions (it is the next world), as large as fits on the glass */
+  let pic = { w: 1, h: 1 };
+  function fitScreen(){
+    if (!glass) return;
+    let w = glass.w * 0.92, h = w / aspect; if (h > glass.h * 0.92) { h = glass.h * 0.92; w = h * aspect; }
+    pic = { w, h };
+    screenMesh.scale.set(w, h, 1); screenMesh.position.copy(glass.c);
+    const m = new THREE.Matrix4().makeBasis(glass.left.clone().negate(), glass.up, glass.n); screenMesh.quaternion.setFromRotationMatrix(m);
+  }
+
+  /* ================================================================ CAMERA KEYS */
+  /* k: the section that is centred. side: where the subject sits on a wide screen (-1 left, 1 right); on a phone it sits low, under the text. */
+  const KEYS = [
+    { pos: V(0, 2.1, 9.0),          tgt: V(0, 1.75, 0),                    side: -1 },   /* 0 hero */
+    { pos: V(0, 5.2, 13.5),         tgt: V(0, 2.0, 0),                     side: 0, low: 1 },   /* 1 what shall we play: the island from further back */
+    { pos: V(4.5, 1.6, -5.5),       tgt: V(0.5, -4.6, -21),                side: 0, low: 1 },   /* 2 benefits: on the way down to the pool */
+    { pos: V(0.8, -1.2, -11.2),     tgt: V(0, -5.2, -22),                  side: -1 },   /* 3 pool */
+    { pos: V(8.6, -5.4, -25.4),     tgt: V(8, -8.3, -36),                  side: 1 },    /* 4 trampoline */
+    { pos: MACH.clone().add(V(6.4, 2.6, 8.8)), tgt: MACH.clone().add(V(0, 2.2, 0)), side: -1 },   /* 5 arcade, from the side */
+    { pos: MACH.clone().add(V(0, 2.5, 9.6)),   tgt: MACH.clone().add(V(0, 2.3, 0)), side: 0 },    /* 6 arcade, from the front */
+    { pos: MACH.clone().add(V(0, 2.5, 4)),     tgt: MACH.clone().add(V(0, 2.5, 0)), side: 0, glass: true }   /* 7 at the glass (set from the model) */
+  ];
+  const KEYS_B = { 7: { pos: V(0, 2.1, 11), tgt: V(0, 1.7, -4), side: 0 },               /* what the screen shows, and where the page continues */
+    8: { pos: V(2.6, 1.9, 4.2),     tgt: V(-1.6, 1.9, -12),                side: -1 },   /* laser */
+    9: { pos: V(0.4, 2.6, -31.5),   tgt: V(0, 2.3, -42),                   side: 1 },    /* party */
+    10: { pos: V(0, 7.4, -36),      tgt: V(0, 7.2, -44),                   side: 0, low: 1 },   /* real pictures: up among the balloons */
+    11: { pos: V(0, 2.1, -57),      tgt: V(0, 1.8, -66),                   side: -1 } };        /* finale: the same picture as the morning, the ball back in his hands */
+  const LAST = 11;
+  /* sky (top, bottom), sun, and how much night there is, for every key: one day, from morning to the party and a new morning */
+  const SKY = [
+    ['#6fcfff', '#ffe6b0', 0xfff1d6, 2.4, 0], ['#56c4ff', '#d8f5ff', 0xffffff, 2.5, 0], ['#38b4ff', '#c2f2e2', 0xffffff, 2.6, 0], ['#2aa8ff', '#a4f0cf', 0xffffff, 2.6, 0],
+    ['#ff7b54', '#ffd56a', 0xffc48a, 2.2, 0.1], ['#4a2494', '#ff5f8f', 0xff9ac0, 1.3, 0.75], ['#170d44', '#5b2bd6', 0xb7a0ff, 0.9, 1], ['#0b0726', '#1b1247', 0xb7a0ff, 0.8, 1],
+    ['#08051c', '#1c0d42', 0xffffff, 0.9, 1], ['#2a0f5e', '#ff7a59', 0xffc27a, 1.1, 1], ['#3b1a7a', '#ffb36b', 0xffc27a, 1.1, 1], ['#6fcfff', '#ffe6b0', 0xfff1d6, 1.6, 0.2]];
+  const skyEl = document.getElementById('v3Sky'), cA = new THREE.Color(), cB = new THREE.Color(), c1 = new THREE.Color(), c2 = new THREE.Color();
+  function setSky(u){
+    const i = Math.min(LAST - 1, Math.floor(u)), t = smooth(u - i), a = SKY[i], b = SKY[i + 1] || a;
+    c1.set(a[0]).lerp(cA.set(b[0]), t); c2.set(a[1]).lerp(cB.set(b[1]), t);
+    skyEl.style.background = 'linear-gradient(180deg,#' + c1.getHexString() + ' 0%,#' + c2.getHexString() + ' 100%)';
+    sun.color.set(a[2]).lerp(cA.set(b[2]), t); sun.intensity = lerp(a[3], b[3], t);
+    const night = lerp(a[4], b[4], t);
+    hemi.intensity = lerp(1.6, 0.75, night); hemi.color.set(0xffffff).lerp(cA.set(0x9a86ff), night);
+    cloudMat.opacity = 0.96 * (1 - night * 0.9); clouds.visible = cloudMat.opacity > 0.03; stars.material.opacity = night * 0.9;
+    mLight.intensity = night * 70; mKey.intensity = night * 260; mBack.intensity = night * 60;
+    root.style.setProperty('--v3-night', night.toFixed(3));
+    arena.fog.color.copy(c2).lerp(c1, 0.5); day.fog.color.copy(c1).lerp(c2, 0.55);
+  }
+
+  const tmpP = V(0, 0, 0), tmpT = V(0, 0, 0), tmpQ = V(0, 0, 0);
+  function pose(k, outP, outT){                                         /* a key's camera, pulled back on a narrow screen so the subject still fits */
+    const pull = portrait ? clamp(0.74 / aspect, 1, 2.1) : clamp(1.5 / aspect, 1, 1.25);
+    outT.copy(k.tgt); outP.copy(k.pos).sub(k.tgt).multiplyScalar(k.glass ? 1 : pull).add(k.tgt);
+    return k;
+  }
+  function keyAt(i){ return i >= 7.0001 ? KEYS_B[Math.min(LAST, Math.ceil(i - 1e-6))] : KEYS[i]; }
+  function setCamera(u){
+    const inB = u >= 7, c = inB ? camB : cam;
+    const i0 = Math.min(LAST - 1, Math.floor(u)), t = smooth(u - i0);
+    const a = inB ? KEYS_B[Math.max(7, i0)] : KEYS[i0], b = inB ? KEYS_B[Math.min(LAST, i0 + 1)] : KEYS[Math.min(7, i0 + 1)];
+    pose(a, tmpP, tmpT); const sa = a.side, la = a.low || 0;
+    pose(b, tmpQ, V(0, 0, 0)); const bt = b.tgt;
+    c.position.copy(tmpP).lerp(tmpQ, t); tmpT.lerp(bt, t); c.lookAt(tmpT);
+    /* the subject is moved off-centre by shifting the picture, not the camera, so the scene keeps its perspective */
+    const side = lerp(sa, b.side, t), low = lerp(la, b.low || 0, t);
+    const sx = portrait ? 0 : side * 0.19 * W, sy = portrait ? -0.23 * H * shiftGate(u) : low * -0.1 * H;
+    if (Math.abs(sx) > 0.5 || Math.abs(sy) > 0.5) c.setViewOffset(W, H, -sx, sy, W, H); else c.clearViewOffset();
+    return inB;
+  }
+  function shiftGate(u){ return 1 - smooth(range(u, 6, 7)) + smooth(range(u, 7, 7.6)); }   /* nothing is shifted while passing through the glass */
+  function placeGlassKey(){
+    if (!glass) return;
+    const d = pic.h / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
+    KEYS[7].tgt.copy(glass.c); KEYS[7].pos.copy(glass.c).addScaledVector(glass.n, d);
+  }
+
+  /* ================================================================ SCROLL → u */
+  let anchors = [];
+  function measure(){
+    anchors = [].map.call(document.querySelectorAll('[data-k]'), (el) => {
+      const r = el.getBoundingClientRect(), top = r.top + scrollY, k = parseFloat(el.getAttribute('data-k')), k2 = el.getAttribute('data-k-end');
+      if (k2 !== null) { const st = el.querySelector('.v3-pin'), sh = st ? st.offsetHeight : innerHeight; return [{ y: top, k }, { y: top + r.height - sh, k: parseFloat(k2) }]; }
+      return [{ y: top + r.height / 2 - innerHeight / 2, k }];
+    }).reduce((a, b) => a.concat(b), []).sort((a, b) => a.y - b.y);
+    if (anchors.length) anchors[0].y = Math.min(anchors[0].y, 0);
+  }
+  function uAt(y){
+    if (!anchors.length) return 0;
+    if (y <= anchors[0].y) return anchors[0].k;
+    for (let i = 1; i < anchors.length; i++) if (y <= anchors[i].y) { const a = anchors[i - 1], b = anchors[i]; return a.k + (b.k - a.k) * ((y - a.y) / Math.max(1, b.y - a.y)); }
+    return anchors[anchors.length - 1].k;
+  }
+
+  /* ================================================================ THE BALL'S JOURNEY */
+  /* stages: 0 travelling to the pool · 1 in the pool · 2 on to the trampoline · 3 on the trampoline · 4 into the machine ·
+     5 in the arena (a beam of light) · 6 no ball (party, pictures) · 7 caught */
+  const T = { pool: 2.74, out: 3.46, tramp: 3.86, launch: 4.56, arena: 7, beam: 7.55, none: 8.55, catch: 10.5 };
+  function stageAt(u){ return u >= T.catch ? 7 : u >= T.none ? 6 : u >= T.arena ? 5 : u >= T.launch ? 4 : u >= T.tramp ? 3 : u >= T.out ? 2 : u >= T.pool ? 1 : 0; }
+  let stage = -1, ev = null, kicked = false, kickT = 0, emerge = 0, beamOn = 0, caught = 0;
+  const now = () => performance.now() / 1000;
+  const FX = [];                                                        /* short-lived effects: {t0, dur, step(k)} */
+  function fx(dur, step, done){ FX.push({ t0: now(), dur, step, done }); }
+
+  function enter(to, from){
+    const fwd = to === from + 1;
+    ev = null; B.scale = 1; ball.scale.setScalar(1);
+    if (to !== 1 && !(to === 2 && (fwd || from === 0))) bigIn = false;
+    if (to !== 3 && to !== 4) trampStill(0);
+    if (to < 4) screenWant = 0; else if (to > 4) screenWant = 1;
+    beamOn = to === 5 || to === 6 ? (to === 5 && fwd ? 0 : 1) : 0;
+    switch (to) {
+      case 0: B.on = true; ballTo(day); break;
+      case 1: ballTo(day); B.on = true; dropInPool(fwd || from === 0); break;
+      case 2: ballTo(day); B.on = true; if (from === 0) { dropInPool(true); emerge = now() + 0.55; } else emerge = fwd ? now() + 0.12 : 0; break;
+      case 3: ballTo(day); B.on = true; if (fwd || from === 1) playTramp(); else { B.p.copy(REST).y += 0.1; trampStill(0.12); } break;
+      case 4: ballTo(day); if (from === 3 || from === 2) playMachine(); else { B.on = false; screenWant = 1; } break;
+      case 5: ballTo(arena); B.on = false; if (fwd) playBeam(); break;
+      case 6: B.on = false; break;
+      case 7: ballTo(arena); B.on = true; if (fwd) playCatch(); else B.p.copy(HANDS); break;
+    }
+  }
+  function dropInPool(play){
+    bigIn = true; px[BIG] = 0.1; pz[BIG] = 0.2; py[BIG] = play ? 3.4 : 1.4; vx[BIG] = 0; vz[BIG] = 0; vy[BIG] = play ? -7 : 0; poolAwake = 300;
+    if (play) { let done = false; fx(0.5, (k) => { if (k > 0.55 && !done) { done = true; poolPoke(px[BIG], pz[BIG], coarse ? 1.5 : 1.2); } }); }
+  }
+  /* trampoline: gravity all the time; in the mat, a spring with a little loss. Three bounces, each lower, then rest. */
+  function playTramp(){
+    const GRAV = 24, fall = Math.max(1.2, B.p.y - REST.y), K = 2 * GRAV * (fall + MAXDIP) / (MAXDIP * MAXDIP), Cd = 2 * Math.sqrt(K) * 0.09;
+    let y = B.p.y, v = 0, x0 = B.p.x, z0 = B.p.z, t = 0, inMat = false, calm = 0; const tx = Math.sqrt(2 * fall / GRAV);
+    ev = (dt) => {
+      const n = 4, h = dt / n; for (let i = 0; i < n; i++) { const pen = REST.y - y; let acc = -GRAV; if (pen > 0) acc += K * pen - Cd * v; v += acc * h; y += v * h; }
+      t += dt; const kx = smooth(t / tx); B.p.set(lerp(x0, REST.x, kx), y, lerp(z0, REST.z, kx));
+      const dip = Math.max(0, REST.y - y);
+      if (dip > 0.01) { inMat = true; tw.on = true; tw.d = dip; tw.x = 0; tw.z = 0; trAwake = 200; } else if (inMat) { inMat = false; trampRelease(Math.min(1.4, Math.abs(v) / 8)); }
+      const sq = Math.min(1, dip / MAXDIP); ball.scale.set(1 + 0.12 * sq, 1 - 0.16 * sq, 1 + 0.12 * sq);
+      calm = (Math.abs(v) < 0.3 && Math.abs(y - (REST.y - GRAV / K)) < 0.03) ? calm + dt : 0;
+      if (calm > 0.25) { ball.scale.setScalar(1); trampStill(Math.max(0.08, GRAV / K + 0.05)); B.p.y = REST.y - 0.06; return true; }
+    };
+  }
+  /* the launch: the mat throws the ball in one high arc through two hoops into the machine's screen */
+  function playMachine(){
+    const from = B.p.clone(), dur = 1.25; let t = 0, hit = false;
+    tw.on = true; tw.d = MAXDIP * 0.9; trAwake = 200; setTimeout(() => trampRelease(1.6), 110);
+    B.on = true;
+    ev = (dt) => {
+      t += dt; const k = clamp(t / dur), to = glass ? glass.c : MACH.clone().add(V(0, 2.4, 0.6));
+      const mid = from.clone().lerp(to, 0.5); mid.y = Math.max(from.y, to.y) + 3.4;
+      const a = from.clone().lerp(mid, k), b = mid.clone().lerp(to, k); B.p.copy(a.lerp(b, k));
+      B.scale = 1 + Math.sin(k * Math.PI) * 0.35; ball.scale.setScalar(B.scale);
+      if (k >= 1 && !hit) { hit = true; impact(to); screenWant = 1; B.on = false; return true; }
+    };
+  }
+  /* the hit on the glass: a flash, two rings, sparks, and the cabinet takes the knock */
+  const ringGeo = new THREE.TorusGeometry(1, 0.045, 8, 56);
+  function impact(p){
+    const n = glass ? glass.n : V(0, 0, 1), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n);
+    [C.mint, C.pink].forEach((col, i) => {
+      const r = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false, transparent: true, depthTest: false })); r.position.copy(p).addScaledVector(n, 0.05); r.quaternion.copy(q); r.renderOrder = 9; day.add(r);
+      fx(0.55 + i * 0.12, (k) => { r.scale.setScalar(0.2 + k * 1.9); r.material.opacity = 1 - k; }, () => { day.remove(r); r.material.dispose(); });
+    });
+    const sg = new THREE.BufferGeometry(), N = 26, pos = new Float32Array(N * 3), dir = [];
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, d = V(Math.cos(a), Math.sin(a), 0.5 + Math.random()).applyQuaternion(q).normalize().multiplyScalar(2 + Math.random() * 2.5); dir.push(d); }
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff1a8, size: 0.16, transparent: true, depthTest: false, toneMapped: false })); sparks.renderOrder = 9; day.add(sparks);
+    fx(0.6, (k) => { for (let i = 0; i < N; i++) { pos[i * 3] = p.x + dir[i].x * k; pos[i * 3 + 1] = p.y + dir[i].y * k - k * k * 0.9; pos[i * 3 + 2] = p.z + dir[i].z * k; } sg.attributes.position.needsUpdate = true; sparks.material.opacity = 1 - k * k; }, () => { day.remove(sparks); });
+    fx(0.4, (k) => { const s = Math.sin(k * Math.PI * 3) * (1 - k) * 0.035; holder.rotation.z = s; holder.position.x = s * 1.2; }, () => { holder.rotation.z = 0; holder.position.x = 0; });
+  }
+  function playBeam(){ beamOn = 0; fx(0.5, (k) => { beamOn = smooth(k); }, () => { beamOn = 1; fx(0.5, (k) => { target.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.35); }); }); }
+  function playCatch(){
+    const from = HANDS.clone().add(V(-1.2, 5, 1.5)); let t = 0; B.p.copy(from);
+    ev = (dt) => { t += dt; const k = clamp(t / 0.75), e = k * k; B.p.set(lerp(from.x, HANDS.x, k), lerp(from.y, HANDS.y, e), lerp(from.z, HANDS.z, k)); if (k >= 1) { fx(0.45, (q) => { catcher.scale.y = 1 - Math.sin(q * Math.PI) * 0.05; }); return true; } };
+  }
+
+  /* ================================================================ FRAME */
+  let last = now(), uShown = 0, uTarget = 0, spin = 0, inViewport = true;
+  function resize(force){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h || (!force && w === W && h === H)) return;
+    W = w; H = h; aspect = w / h; portrait = aspect < 0.8;
+    renderer.setSize(w, h, false);
+    const fov = portrait ? 46 : 38;
+    [cam, camB].forEach((c) => { c.fov = fov; c.aspect = aspect; c.updateProjectionMatrix(); });
+    if (screenRT) { const s = coarse ? 0.6 : 0.75; screenRT.setSize(Math.round(w * s), Math.round(h * s)); }
+    fitScreen(); placeGlassKey();
+  }
+  function frame(){
+    requestAnimationFrame(frame);
+    const t = now(), dt = Math.min(0.034, t - last); last = t;
+    if (document.hidden) return;
+    resize();
+    uTarget = uAt(scrollY);
+    uShown += (uTarget - uShown) * (coarse ? 0.5 : 0.16);              /* a wheel moves in steps; a finger is already smooth */
+    if (Math.abs(uTarget - uShown) < 0.0004) uShown = uTarget;
+    const u = uShown;
+
+    /* --- the ball's stage (decided by where the page really is, not by the eased camera) */
+    let to = stageAt(uTarget);
+    if (to < stage && stageAt(uTarget + 0.06) >= stage) to = stage;
+    if (to !== stage) { const from = stage; stage = to; enter(to, from); }
+
+    /* --- the ball (it follows the page more closely than the camera does, so it never lags behind its own stage) */
+    const ub = u + (uTarget - u) * 0.7;
+    if (stage === 0) {
+      if (uTarget > 0.02 && !kicked) { kicked = true; kickT = t; } else if (uTarget <= 0.004 && kicked) kicked = false;
+      const k = range(ub, 0.02, T.pool); pathA.getPoint(smooth(k) * 0.35 + k * 0.65, B.p);
+      if (k <= 0) { B.p.copy(FOOT); }
+      spin = k * 34;
+      ballShadow.visible = k < 0.03; ballShadow.position.set(FOOT.x, 0.013, FOOT.z);
+    } else if (stage === 1) {
+      ballShadow.visible = false; B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]);
+    } else if (stage === 2) {
+      const k = range(ub, T.out, T.tramp); pathB.getPoint(k, B.p); spin += dt * 6;
+      B.on = t >= emerge;
+      if (bigIn && t >= emerge) bigIn = false;
+      if (bigIn) B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]), B.on = true;
+    }
+    if (ev) { if (ev(dt)) ev = null; }
+    ball.visible = B.on; ball.position.copy(B.p);
+    ball.rotation.x = spin; ball.rotation.z = spin * 0.6;
+    /* Gaimi kicks when the journey starts */
+    const kk = kicked ? clamp((t - kickT) / 0.5) : 0; gaimi.rotation.z = kicked && kk < 1 ? Math.sin(kk * Math.PI * 2) * 0.09 * (1 - kk) : 0;
+
+    /* --- the worlds around Gaimi hang in the air */
+    for (const n in worlds) { const w = worlds[n], d = w.userData; d.hop *= 0.9; w.position.y = d.y + Math.sin(t * 0.9 + d.i * 1.3) * 0.12 + d.hop; w.rotation.z = Math.sin(t * 0.7 + d.i) * 0.06; }
+    clouds.children.forEach((c) => { c.position.x = c.userData.x + Math.sin(t * 0.05 * c.userData.k * 4 + c.userData.x) * 0.8; });
+    hoops.forEach((h, i) => { const d = h.position.distanceTo(B.p), near = B.on ? clamp(1 - d / 1.6) : 0; h.userData.base += (1 + near * 0.28 - h.userData.base) * 0.2; h.scale.setScalar(h.userData.base); h.material.emissiveIntensity = 0.12 + near * 0.9; h.material.opacity = clamp((h.position.distanceTo(cam.position) - 2.2) / 3.5); h.visible = h.material.opacity > 0.02; });
+
+    /* --- physics that is awake */
+    if (poolAwake > 0 && u > 1.6 && u < 4.6) { const e = poolStep(dt); poolPaint(); poolAwake = e > 0.02 ? Math.max(poolAwake - 1, 30) : poolAwake - 1; }
+    if (trAwake > 0 || tw.on) { const e = trampStep(); trAwake = e > 0.02 || tw.on ? Math.max(trAwake - 1, 20) : trAwake - 1; }
+
+    /* --- effects */
+    for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], k = clamp((t - f.t0) / f.dur); f.step(k); if (k >= 1) { if (f.done) f.done(); FX.splice(i, 1); } }
+
+    /* --- the machine's screen, Gaimi's reaction */
+    screenOn += (screenWant - screenOn) * 0.12;
+    if (screenMesh) screenMesh.material.opacity = screenOn;
+    const rs = 0.001 + smooth(screenOn) * (1 - smooth(range(u, 5.3, 5.9))); reaction.scale.setScalar(Math.max(0.001, rs));
+
+    /* --- the arena's own life */
+    beams.forEach((b) => { b.material.opacity = 0.55 + Math.sin(t * 2.2 + b.userData.i * 1.9) * 0.35; });
+    shot.material.opacity = beamOn * 0.95; shot.scale.set(1, SHOT_FROM.distanceTo(TARGET) * beamOn, 1);
+    bull.scale.setScalar(1 + beamOn * (1 + Math.sin(t * 6) * 0.25));
+    balloons.forEach((b) => { const d = b.userData; b.position.set(d.x + Math.sin(t * 0.5 + d.ph) * 0.25, d.y + Math.sin(t * 0.7 + d.ph) * 0.3, d.z); b.rotation.z = Math.sin(t * 0.6 + d.ph) * 0.12; });
+    confetti.rotation.y = t * 0.08; const cpz = confGeo.attributes.position; for (let i = 0; i < cpz.count; i++) { let y = cpz.getY(i) - dt * (0.5 + (i % 5) * 0.12); if (y < 0) y += 9; cpz.setY(i, y); } cpz.needsUpdate = true;
+    flame.scale.y = 1.4 + Math.sin(t * 14) * 0.2;
+
+    /* --- sky, camera, render */
+    setSky(u);
+    placeGlassKey();
+    const inB = setCamera(u);
+    if (!inB && screenMesh && screenOn > 0.01 && u > 4.3) {              /* the arena, as it will be seen at the moment of arrival, drawn onto the screen */
+      const k = KEYS_B[7]; pose(k, camB.position, tmpT); camB.clearViewOffset(); camB.lookAt(tmpT);
+      renderer.setRenderTarget(screenRT); renderer.setClearColor(0x0b0726, 1); renderer.clear(); renderer.render(arena, camB);
+      renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0);
+    }
+    renderer.render(inB ? arena : day, inB ? camB : cam);
+    API.u = u; API.stage = stage;
+  }
+
+  /* ================================================================ TOUCH: the pool and the mat answer a tap */
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), plane = new THREE.Plane(), hitP = V(0, 0, 0);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (uShown >= 7) return;
+    const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    plane.set(V(0, 1, 0), -(POOL.y + 1.0));
+    if (ray.ray.intersectPlane(plane, hitP) && Math.hypot(hitP.x - POOL.x, hitP.z - POOL.z) < TUB + 0.3) { poolPoke(hitP.x - POOL.x, hitP.z - POOL.z, 1); return; }
+    plane.set(V(0, 1, 0), -(TR.y + MAT_Y));
+    if (ray.ray.intersectPlane(plane, hitP) && Math.hypot(hitP.x - TR.x, hitP.z - TR.z) < RIM) { tw.on = true; tw.d = MAXDIP * 0.7; tw.x = hitP.x - TR.x; tw.z = hitP.z - TR.z; trAwake = 200; setTimeout(() => trampRelease(1), 160); }
+  });
+  /* the selector tells the world which door was chosen: that world hops */
+  API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
+  API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2) });
+  API.measure = measure;
+  API.snap = () => { uShown = uAt(scrollY); };
+
+  addEventListener('resize', () => { measure(); }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => measure()).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure(); resize(true); setSky(0);
+  API.ready = true; root.classList.add('v3-live');
+  requestAnimationFrame(frame);
+}

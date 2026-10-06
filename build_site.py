@@ -377,3 +377,8 @@ emit(pages.WRAP % home_v2.body(), 'index-v2.html', 'Full Games חולון | ג\'
      "מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.",
      head='<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>\n<link rel="stylesheet" href="css/v2.css">\n<link rel="preload" as="image" href="assets/v2/gaimi-kick.webp" fetchpriority="high">\n'
           '<link rel="preload" as="image" href="assets/elements/ball-hero.webp">\n', v2=True)
+
+# Homepage V3 ("one world"): another separate page; index.html and index-v2.html are not touched
+import home_v3
+home_v3.build(mobile('index-v3.html').replace('href="index.html"', 'href="index-v3.html"').replace('class="fg-mob__benefit" href="partners.html"', 'class="fg-mob__benefit" href="#benefits"'),
+              lambda name, html: open(name, 'w', encoding='utf-8').write(html))
