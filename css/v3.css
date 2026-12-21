@@ -436,12 +436,13 @@ html:has(body.v3) { overflow-x:clip; scroll-behavior:smooth; }
 
 /* ---------- footer: an object per tile, Gaimi with his notepad */
 .v3-foot__col { position:relative; }
-.v3-foot__obj { position:absolute; top:-22px; inset-inline-end:14px; width:58px; height:58px; object-fit:contain; filter:drop-shadow(0 10px 10px rgba(0,0,0,.35)); pointer-events:none; }
+.v3-foot__obj { position:absolute; top:-40px; inset-inline-end:14px; width:84px; height:84px; object-fit:contain; filter:drop-shadow(0 10px 10px rgba(0,0,0,.35)); pointer-events:none; }
 .v3-foot__now { display:flex; align-items:center; margin-top:6px !important; font-weight:700; }
 .v3-foot__gaimi { margin:0; width:150px; }
 .v3-foot__gaimi img { display:block; width:100%; height:auto; filter:drop-shadow(0 18px 18px rgba(0,0,0,.4)); }
 .v3-foot__col .v3-contact { margin-top:auto; padding-top:8px; gap:8px; }
 @media (max-width:1100px) { .v3-foot__gaimi { width:110px; margin-inline-start:auto; } }
-@media (max-width:620px) { .v3-foot__gaimi { width:84px; } .v3-foot__obj { width:46px; height:46px; top:-16px; } }
+@media (max-width:620px) { .v3-foot__gaimi { width:84px; } .v3-foot__obj { width:64px; height:64px; top:-28px; } }
 .v3-foot a.v3-btn { color:var(--ink); }   /* the footer's link colour must not wash out its buttons */
 @media (max-width:620px) { .v3-hint svg { width:84px; height:63px; margin-top:22px; transform:rotate(-90deg); } }   /* on a phone the pool is below the words: the arrow turns down to it */
+@media (max-width:620px) { .v3-foot__brand { padding-bottom:40px; } }   /* room for the pin above the first tile, clear of Gaimi's feet */

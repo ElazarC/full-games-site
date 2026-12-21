@@ -296,19 +296,19 @@ def footer():
 <figure class="v3-foot__gaimi"><img src="assets/v2/gaimi-write.webp" alt="" loading="lazy" aria-hidden="true"></figure>
 </div>
 <div class="v3-foot__col">
-<img class="v3-foot__obj" data-slot="footer-where" src="assets/site/ball-turquoise.webp" alt="" loading="lazy" aria-hidden="true">
+<img class="v3-foot__obj" data-slot="footer-where" src="assets/site/footer-where.webp" alt="" loading="lazy" aria-hidden="true">
 <h2>איפה אנחנו</h2>
 <p>%s</p>
 <a class="v3-link" href="%s" target="_blank" rel="noopener" data-cta="footer_waze">ניווט ב-Waze %s</a>
 </div>
 <div class="v3-foot__col">
-<img class="v3-foot__obj" data-slot="footer-hours" src="assets/site/ball-yellow.webp" alt="" loading="lazy" aria-hidden="true">
+<img class="v3-foot__obj" data-slot="footer-hours" src="assets/site/footer-hours.webp" alt="" loading="lazy" aria-hidden="true">
 <h2>שעות</h2>
 <p>א'-ה' <span dir="ltr">10:00-19:30</span><br>שישי וערבי חג: עד שעתיים לפני כניסת השבת<br>שבת וחג: סגור</p>
 <p class="v3-foot__now"><span class="v3-dot" aria-hidden="true"></span><span data-status>פתוח עכשיו · עד 19:30</span></p>
 </div>
 <div class="v3-foot__col">
-<img class="v3-foot__obj" data-slot="footer-talk" src="assets/site/ball-indigo.webp" alt="" loading="lazy" aria-hidden="true">
+<img class="v3-foot__obj" data-slot="footer-talk" src="assets/site/footer-talk.webp" alt="" loading="lazy" aria-hidden="true">
 <h2>דברו איתנו</h2>
 <a class="v3-foot__tel" href="%s" dir="ltr" data-cta="footer_call">%s</a>
 <div class="v3-row v3-contact" data-contact><a class="v3-btn v3-btn--sm" href="%s" data-cta="footer_call2" data-role="call">%s חייגו</a><a class="v3-btn v3-btn--sm v3-btn--ghost" href="%s" target="_blank" rel="noopener" data-cta="footer_whatsapp" data-role="wa">%s וואטסאפ</a></div>
