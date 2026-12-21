@@ -1,5 +1,5 @@
-/* Homepage V3 · everything on the page that is not the 3D world: the selector, the party tabs, the birthday chooser,
-   the dock, the dial. Plain script, no dependencies; it works the same when the world cannot run. */
+/* Homepage V3 · everything on the page that is not the 3D world: the selector, the party tabs, the open/closed status,
+   the birthday chooser, the benefits club, the dock, the dial. Plain script, no dependencies; it works the same when the world cannot run. */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var all = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -47,13 +47,47 @@
     });
   });
 
-  /* ---- the birthday chooser: three choices, then the message as the venue would get it. Nothing is sent. */
-  var PRICE = 79, form = $('v3BookForm'), sum = $('v3Sum'), daysBox = $('v3Days');
+  /* ---- open or closed: the same rule as the live birthday page. Sun-Thu 10:00-19:30; Friday open until about two hours
+     before Shabbat; Saturday closed. Israel time, whatever the visitor's clock says. Open: the call leads; closed or
+     closing within the hour: WhatsApp leads. */
+  var OPEN = 600, CLOSE = 1170, WAIT = ' · שלחו וואטסאפ ונחזור אליכם';
+  function ilNow(){
+    var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+    return { wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), mins: (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10) };
+  }
+  function fmt(m){ return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+  var now = ilNow(), state, msg, short;
+  if (now.wd >= 0 && now.wd <= 4) {
+    if (now.mins < OPEN) { state = 'closed'; short = 'סגור כרגע'; msg = 'נפתחים היום ב-' + fmt(OPEN) + WAIT; }
+    else if (now.mins < CLOSE - 60) { state = 'open'; short = 'פתוח עכשיו'; msg = 'פתוח עכשיו · עד ' + fmt(CLOSE); }
+    else if (now.mins < CLOSE) { state = 'soon'; short = 'נסגר בקרוב'; msg = 'נסגרים ב-' + fmt(CLOSE) + ' · עוד אפשר לתפוס אותנו בטלפון'; }
+    else { state = 'closed'; short = 'סגור כרגע'; msg = (now.wd === 4 ? 'נפתחים מחר ב-' + fmt(OPEN) : 'נפתחים מחר ב-' + fmt(OPEN)) + WAIT; }
+  } else if (now.wd === 5) {
+    if (now.mins < OPEN) { state = 'closed'; short = 'סגור כרגע'; msg = 'נפתחים היום ב-' + fmt(OPEN) + WAIT; }
+    else { state = 'soon'; short = 'פתוח היום'; msg = 'שישי: פתוח עד שעתיים לפני כניסת השבת'; }
+  } else { state = 'closed'; short = 'סגור בשבת'; msg = 'נפתחים ביום ראשון ב-' + fmt(OPEN) + WAIT; }
+  var lead = state === 'open' ? 'call' : 'wa';
+  document.documentElement.setAttribute('data-hours', state);
+  all('[data-status]').forEach(function(e){ e.textContent = msg; });
+  var stat = $('v3Stat');
+  if (stat) {
+    stat.querySelector('[data-status-short]').textContent = short;
+    var more = stat.querySelector('[data-status-more]'); if (more) more.textContent = msg.indexOf(short) === 0 ? msg.slice(short.length) : ' · ' + msg;
+  }
+  all('[data-contact]').forEach(function(box){
+    all('[data-role]', box).forEach(function(a){ var on = a.getAttribute('data-role') === lead; a.classList.toggle('is-lead', on); a.classList.toggle('v3-btn--ghost', !on && a.classList.contains('v3-btn')); });
+    var first = box.querySelector('[data-role="' + lead + '"]'), other = box.querySelector('[data-role]:not([data-role="' + lead + '"])');
+    if (first && other && first.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_PRECEDING) box.insertBefore(first, other);   /* the leading one comes first */
+  });
+
+  /* ---- the birthday chooser: three choices fill Gaimi's three hearts; the button opens WhatsApp with the message written */
+  var PRICE = 79, WA_NUM = '972527386018', form = $('v3BookForm'), sum = $('v3Sum'), daysBox = $('v3Days'), hearts = $('v3Hearts'), soFar = $('v3SoFar');
   var DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], LET = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
   if (daysBox) {
-    /* the next three weeks, without Saturdays (closed). A row of days you swipe: no browser date picker */
+    /* the next three weeks, without Saturdays (closed), and without today once today is over. No browser date picker */
     var d = new Date(), html = '', n = 0, off = 0;
     d.setHours(12, 0, 0, 0);
+    if (state === 'closed' && now.mins >= OPEN) { d.setDate(d.getDate() + 1); off = 1; }
     while (n < 18) {
       if (d.getDay() !== 6) {
         var dm = d.getDate() + '.' + (d.getMonth() + 1), top = off === 0 ? 'היום' : off === 1 ? 'מחר' : LET[d.getDay()];
@@ -65,9 +99,27 @@
     daysBox.innerHTML = html;
   }
   function val(name){ var c = form.querySelector('input[name="' + name + '"]:checked'); return c || null; }
+  function message(day, k, withLaser){ return 'היי! רוצים לחגוג יום הולדת ב' + day.getAttribute('data-say') + ', עם ' + k + ' ילדים, ' + (withLaser ? 'כולל לייזר טאג' : 'בלי לייזר') + '. התאריך פנוי?'; }
+  function waLink(text){ return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(text); }
+  var lastN = 0;
+  function progress(){
+    var day = val('date'), kids = val('kids'), laser = val('laser'), n = (day ? 1 : 0) + (kids ? 1 : 0) + (laser ? 1 : 0);
+    if (hearts) {
+      all('svg', hearts).forEach(function(h, i){ h.classList.toggle('on', i < n); });
+      hearts.setAttribute('aria-label', 'נבחרו ' + n + ' מתוך 3');
+      if (n === 3 && lastN !== 3 && !reduced) { hearts.classList.remove('is-full'); void hearts.offsetWidth; hearts.classList.add('is-full'); }
+    }
+    lastN = n;
+    if (soFar) {
+      var parts = []; if (day) parts.push(day.getAttribute('data-say')); if (kids) parts.push(kids.value + ' ילדים'); if (laser) parts.push(laser.value === 'yes' ? 'עם לייזר' : 'בלי לייזר');
+      var est = kids ? ' · החל מ-' + (PRICE * +kids.value).toLocaleString('he-IL') + ' ₪' : '';
+      soFar.textContent = n === 0 ? 'בחרו למעלה, או פשוט דברו איתנו.' : n < 3 ? 'עד עכשיו: ' + parts.join(' · ') + est : 'מעולה: ' + parts.join(' · ') + est + '. עכשיו רק לשלוח.';
+    }
+  }
   if (form) {
     var err = $('v3BookErr');
-    form.addEventListener('change', function(){ err.hidden = true; all('.v3-q', form).forEach(function(q){ q.removeAttribute('data-bad'); }); });
+    form.addEventListener('change', function(){ err.hidden = true; all('.v3-q', form).forEach(function(q){ q.removeAttribute('data-bad'); }); progress(); });
+    progress();
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var day = val('date'), kids = val('kids'), laser = val('laser');
@@ -76,14 +128,52 @@
         var first = form.querySelector('input[name="' + miss[0] + '"]'), q = first.closest('.v3-q');
         q.setAttribute('data-bad', 'true'); err.textContent = miss[1]; err.hidden = false; first.focus(); return;
       }
-      var k = +kids.value, withLaser = laser.value === 'yes', room = k <= 15 ? 18 : k <= 20 ? 25 : 60;
-      $('v3SumMsg').textContent = 'היי פול גיימס! רוצים לחגוג יום הולדת ב' + day.getAttribute('data-say') + ', עם ' + k + ' ילדים, ' + (withLaser ? 'כולל לייזר טאג' : 'בלי לייזר') + '. התאריך פנוי?';
-      $('v3SumRoom').textContent = room + ' מ"ר, חדר פרטי רק לכם';
+      var k = +kids.value, withLaser = laser.value === 'yes', room = k <= 15 ? 18 : k <= 20 ? 25 : 60, text = message(day, k, withLaser), url = waLink(text);
+      var w = window.open(url, '_blank', 'noopener');   /* the click itself opens WhatsApp; a blocked window falls back to this tab */
+      if (!w) { try { location.href = url; } catch (x) {} }
+      $('v3SumMsg').textContent = text;
+      $('v3SumWa').href = url;
+      $('v3SumRoom').textContent = room + ' מ"ר, חדר VIP רק לכם';
       $('v3SumPrice').textContent = 'החל מ-' + (PRICE * k).toLocaleString('he-IL') + ' ₪ (' + PRICE + ' ₪ לילד)' + (withLaser ? ', והלייזר בתוספת' : '');
       form.hidden = true; sum.hidden = false; sum.focus({ preventScroll: true });
       if (sum.getBoundingClientRect().top < 80) sum.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
     });
     $('v3SumBack').addEventListener('click', function(){ sum.hidden = true; form.hidden = false; $('v3BookTitle').scrollIntoView({ block: 'nearest' }); var c = form.querySelector('input:checked') || form.querySelector('input'); if (c) c.focus({ preventScroll: true }); });
+  }
+
+  /* ---- the benefits club: a dialog from the header chip. Find my club → what to do next. The amount is the club's. */
+  var dlg = $('v3Club');
+  if (dlg) {
+    all('[data-club-open]').forEach(function(b){ b.addEventListener('click', function(){ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); var i = $('v3ClubSearch'); if (i && window.matchMedia('(pointer:fine)').matches) i.focus(); }); });
+    all('[data-club-close]').forEach(function(b){ b.addEventListener('click', function(){ dlg.close ? dlg.close() : dlg.removeAttribute('open'); }); });
+    dlg.addEventListener('click', function(e){ if (e.target === dlg && dlg.close) dlg.close(); });   /* a tap outside the card closes it */
+    var search = $('v3ClubSearch'), clubs = all('.v3-club'), none = $('v3ClubsNone'), box = $('v3Benefit'), title = $('v3BenefitTitle'), filter = 'all';
+    function apply(){
+      var q = (search.value || '').trim().toLowerCase(), shown = 0;
+      clubs.forEach(function(c){ var ok = (filter === 'all' || c.getAttribute('data-kind') === filter) && (!q || c.getAttribute('data-search').toLowerCase().indexOf(q) > -1); c.hidden = !ok; if (ok) shown++; });
+      none.hidden = shown > 0;
+      if (q && shown === 1) choose(clubs.filter(function(c){ return !c.hidden; })[0]);
+    }
+    function choose(c){
+      clubs.forEach(function(x){ x.setAttribute('aria-pressed', String(x === c)); });
+      title.textContent = (c.getAttribute('data-kind') === 'cash' ? 'קאשבק דרך ' : 'הטבה דרך ') + c.getAttribute('data-name');
+      box.hidden = false;
+    }
+    search.addEventListener('input', apply);
+    all('.v3-chip', dlg).forEach(function(ch){ ch.addEventListener('click', function(){ filter = ch.getAttribute('data-filter'); all('.v3-chip', dlg).forEach(function(x){ x.setAttribute('aria-pressed', String(x === ch)); }); apply(); }); });
+    clubs.forEach(function(c){ c.addEventListener('click', function(){ choose(c); }); });
+  }
+
+  /* ---- the last question turns over: אז... משחקים? / באים לחגוג? ... One every 2.6 s, paused off screen and for reduced motion */
+  var turn = $('v3Turn');
+  if (turn && !reduced) {
+    var words = turn.getAttribute('data-words').split('|'), wi = 0, seen = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }).observe(turn);
+    setInterval(function(){
+      if (!seen || document.hidden) return;
+      turn.classList.add('is-out');
+      setTimeout(function(){ wi = (wi + 1) % words.length; turn.textContent = words[wi]; turn.classList.remove('is-out'); turn.classList.add('is-in'); setTimeout(function(){ turn.classList.remove('is-in'); }, 420); }, 260);
+    }, 2600);
   }
 
   /* ---- which part of the day we are in: the dial, the tone of the fixed chrome, the dock */
@@ -96,7 +186,7 @@
     var id = cur.id === 'drop' ? 'pick' : cur.id;
     dial.forEach(function(a){ a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); });
     /* the dock steps aside where the page already offers the same action */
-    if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; var m = $('fgMobile'); if (m && !m.hidden) away = true; if (foot && foot.getBoundingClientRect().top < vh * 0.9) away = true; dock.classList.toggle('is-away', away); }
+    if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; if (foot && foot.getBoundingClientRect().top < vh * 0.9) away = true; dock.classList.toggle('is-away', away); }
     /* the world fades away as the footer comes up, so nothing of it peeks over the footer's edge */
     if (world && foot) { var ft = foot.getBoundingClientRect().top, end = Math.max(vh - foot.offsetHeight, vh * 0.3), wo = Math.max(0, Math.min(1, (ft - end) / Math.max(1, vh * 0.95 - end)));   /* gone by the time the page ends */ world.style.opacity = wo < 1 ? wo.toFixed(3) : ''; world.style.visibility = wo < 0.01 ? 'hidden' : ''; }
     /* the words of the arcade leave as the camera starts to move in */
