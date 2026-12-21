@@ -199,7 +199,7 @@ def birthday():
     return '''
 <section id="boss" class="v3-sec v3-station v3-station--end v3-party" data-k="9" data-tone="night">
 <div class="v3-copy">
-<span class="v3-eyebrow v3-eyebrow--hot">אירועי הדקה ה-90</span>
+<span class="v3-eyebrow v3-eyebrow--hot">אירועי הדקה ה-90 במחיר מיוחד!</span>
 <h2 class="v3-h2">יום הולדת השבוע?</h2>
 <p class="v3-lead">סוגרים בהודעה אחת. חדר VIP, הפעלה ומתחמי המשחק, החל מ-%d ₪ לילד.</p>
 <div class="v3-book v3-glass" id="v3Book">
