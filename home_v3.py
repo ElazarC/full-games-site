@@ -46,7 +46,7 @@ def header():
     return '''<header class="v3-hdr" id="v3Hdr">
 <a class="v3-hdr__logo" href="#hero" aria-label="Fun Games, לראש העמוד"><img src="assets/site/fun-games-mark.webp" alt="Fun Games" width="58" height="40"></a>
 <span class="v3-hdr__status" id="v3Stat"><span class="v3-dot" aria-hidden="true"></span><span data-status-short>פתוח עכשיו</span><span class="v3-hdr__more" data-status-more></span></span>
-<button class="v3-perkbtn" type="button" data-club-open aria-haspopup="dialog" aria-controls="v3Club"><b aria-hidden="true">%</b><span>יש לכם הטבה?</span></button>
+<button class="v3-perkbtn" type="button" data-club-open aria-haspopup="dialog" aria-controls="v3Club"><img src="assets/site/gift.webp" alt="" width="34" height="50" aria-hidden="true"><span>יש לכם הטבה?</span></button>
 <a class="v3-btn v3-btn--sm" href="#boss" data-cta="header">לבדיקת תאריך</a>
 </header>'''
 
@@ -59,6 +59,7 @@ def club():
     return '''<dialog class="v3-clubdlg" id="v3Club" aria-labelledby="v3ClubTitle">
 <div class="v3-clubdlg__in">
 <button class="v3-clubdlg__x" type="button" data-club-close aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<img class="v3-clubdlg__gift" src="assets/site/gift.webp" alt="" width="96" height="141" aria-hidden="true">
 <span class="v3-eyebrow">הטבות, קאשבק וקופונים</span>
 <h2 class="v3-clubdlg__title" id="v3ClubTitle">יש לכם מועדון? כנראה שמגיע לכם לשלם פחות.</h2>
 <div class="v3-find">
@@ -135,7 +136,7 @@ def drop():
 <section id="drop" class="v3-sec v3-drop" data-k="2" data-tone="day">
 <div class="v3-copy v3-copy--center">
 <h2 class="v3-h2">הכדור בידיים שלכם.</h2>
-<p class="v3-lead">עכשיו נשאר רק לסגור את האטרקציה. מי בועט ראשון?</p>
+<p class="v3-lead">עכשיו נשאר רק לסגור את הפרטים.</p>
 </div>
 </section>'''
 
@@ -336,7 +337,7 @@ def dial():
 def body():
     pool = station('jimbori', 3, 'day', 'start', 'גילאי 0-6', 'צוללים פנימה.',
                    "בריכת הכדורים של הג'ימבורי מחכה לקפיצה הראשונה. מתקנים רכים וצבעוניים ומתחם ייעודי לתינוקות.",
-                   extra='<p class="v3-hint" aria-hidden="true"><span>געו בכדורים!</span><svg viewBox="0 0 120 90" width="120" height="90"><path d="M112 64 C 84 82, 42 74, 16 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 54 L15 33 L35 39" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>', pic=still('assets/props/jimbori.webp'))
+                   extra='<p class="v3-hint" aria-hidden="true"><span>געו בכדורים!</span><svg viewBox="0 0 96 44" width="96" height="44"><path d="M92 30 C 66 8, 34 6, 8 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 8 L8 22 L26 32" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>', pic=still('assets/props/jimbori.webp'))
     jump = station('jump', 4, 'day', 'end', 'לכל הגילאים', 'קפיצה אחת ואתם בפנים.',
                    "טרמפולינות לכל הגילאים, בור ספוגים לנחיתות רכות ומסלול נינג'ה שמאתגר גם את הגדולים.", pic=still('assets/v2/trampoline.webp'))
     laser = station('laser', 8, 'night', 'start', 'מגיל 7 · בתיאום מראש', 'הקרב הכי צבעוני בעיר.',

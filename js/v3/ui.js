@@ -84,11 +84,11 @@
   var PRICE = 79, WA_NUM = '972527386018', form = $('v3BookForm'), sum = $('v3Sum'), daysBox = $('v3Days'), hearts = $('v3Hearts'), soFar = $('v3SoFar');
   var DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], LET = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
   if (daysBox) {
-    /* the next three weeks, without Saturdays (closed), and without today once today is over. No browser date picker */
+    /* the next seven open days, without Saturdays (closed), and without today once today is over. No browser date picker */
     var d = new Date(), html = '', n = 0, off = 0;
     d.setHours(12, 0, 0, 0);
     if (state === 'closed' && now.mins >= OPEN) { d.setDate(d.getDate() + 1); off = 1; }
-    while (n < 18) {
+    while (n < 7) {
       if (d.getDay() !== 6) {
         var dm = d.getDate() + '.' + (d.getMonth() + 1), top = off === 0 ? 'היום' : off === 1 ? 'מחר' : LET[d.getDay()];
         html += '<label class="v3-day"><input type="radio" name="date" value="' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '" data-say="' + (d.getDay() === 5 ? 'שישי' : 'יום ' + DAY[d.getDay()]) + ', ' + dm + '"><span><small>' + top + '</small><b>' + dm + '</b></span></label>';
@@ -102,12 +102,25 @@
   function message(day, k, withLaser){ return 'היי! רוצים לחגוג יום הולדת ב' + day.getAttribute('data-say') + ', עם ' + k + ' ילדים, ' + (withLaser ? 'כולל לייזר טאג' : 'בלי לייזר') + '. התאריך פנוי?'; }
   function waLink(text){ return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(text); }
   var lastN = 0;
+  /* all three full: a little shower of pixel hearts out of the box */
+  function burst(){
+    var box = document.createElement('span'); box.className = 'v3-hburst'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 12; i++) {
+      var h = document.createElement('i'), a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 46 + Math.random() * 40;
+      h.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); h.style.setProperty('--dy', (Math.sin(a) * d - 20).toFixed(0) + 'px'); h.style.setProperty('--r', ((Math.random() - 0.5) * 80).toFixed(0) + 'deg');
+      h.style.animationDelay = (Math.random() * 90).toFixed(0) + 'ms'; box.appendChild(h);
+    }
+    hearts.appendChild(box); setTimeout(function(){ box.remove(); }, 1300);
+  }
   function progress(){
     var day = val('date'), kids = val('kids'), laser = val('laser'), n = (day ? 1 : 0) + (kids ? 1 : 0) + (laser ? 1 : 0);
     if (hearts) {
-      all('svg', hearts).forEach(function(h, i){ h.classList.toggle('on', i < n); });
+      all('svg', hearts).forEach(function(h, i){
+        var was = h.classList.contains('on'); h.classList.toggle('on', i < n);
+        if (i < n && !was && !reduced) { h.classList.remove('pop'); void h.getBoundingClientRect(); h.classList.add('pop'); }   /* each heart pops as it fills */
+      });
       hearts.setAttribute('aria-label', 'נבחרו ' + n + ' מתוך 3');
-      if (n === 3 && lastN !== 3 && !reduced) { hearts.classList.remove('is-full'); void hearts.offsetWidth; hearts.classList.add('is-full'); }
+      if (n === 3 && lastN !== 3 && !reduced) { hearts.classList.remove('is-full'); void hearts.offsetWidth; hearts.classList.add('is-full'); burst(); }
     }
     lastN = n;
     if (soFar) {

@@ -315,10 +315,26 @@ function boot(){
   const ballShadow = blob(0.55, 0.32); day.add(ballShadow); ballShadow.visible = false;
   day.add(ball);
   const B = { p: FOOT.clone(), on: true, scale: 1, scene: day };
+  /* "the ball is in your hands": half way down, Gaimi steps into the ball's path, catches it while the line is in the middle
+     of the screen, grows a little with it, and passes it on down to the pool as the page goes on */
+  const DROP_U = 2, HOLD_A = 1.74, HOLD_B = 2.26;
+  const POOL_U = 2.74;                                                 /* = T.pool, which is declared further down */
+  const pAt = (u) => { const k = range(u, 0.02, POOL_U); return smooth(k) * 0.35 + k * 0.65; };
+  const HOLD = new THREE.Vector3();                                    /* filled once the path exists */
+  const keeper = new THREE.Group(); day.add(keeper); keeper.visible = false;
+  const keeperImg = billboard('assets/v2/gaimi-catch.webp', GH * 0.9); keeperImg.position.set(-(0.73 - 0.5) * GH * 0.9, (0.53 - 0.5) * GH * 0.9, -0.25); keeper.add(keeperImg);
   function ballTo(scene){ if (B.scene !== scene) { B.scene.remove(ball); scene.add(ball); B.scene = scene; } }
 
   /* the two travelling paths (scroll moves the ball along them) */
   const pathA = new THREE.CatmullRomCurve3([FOOT.clone(), V(-2.6, 1.7, -1.5), hoops[0].position.clone(), V(-3.2, -1.0, -7.5), hoops[1].position.clone(), V(-2.3, -2.2, -14), hoops[2].position.clone(), V(-0.4, -2.0, -20.6), V(0, -3.4, -22)], false, 'catmullrom', 0.5);
+  /* where his hands are: a free spot on the screen, beside the words on a wide screen and under them on a phone */
+  const hNdc = V(0, 0, 0), hDir = V(0, 0, 0);
+  function holdPoint(out){
+    const portrait = innerWidth / innerHeight < 0.95;
+    hNdc.set(portrait ? 0.16 : -0.66, portrait ? -0.5 : -0.16, 0.5).unproject(cam);
+    hDir.copy(hNdc).sub(cam.position).normalize();
+    return out.copy(cam.position).addScaledVector(hDir, portrait ? 12.5 : 13);
+  }
   const pathB = new THREE.CatmullRomCurve3([V(0.4, -5.0, -22.4), V(1.8, -4.0, -24.4), hoops[3].position.clone(), V(5.4, -5.3, -29.2), hoops[4].position.clone(), V(7.8, -5.6, -34.4), V(8, -6.2, -36)], false, 'catmullrom', 0.5);
 
   /* ================================================================ POOL PHYSICS (spheres in a round tub) */
@@ -414,7 +430,7 @@ function boot(){
 
   /* ================================================================ TRAMPOLINE: Elazar's spring mesh, laid out as a round mat */
   const STRUCTURAL = 0.115, ANCHOR = 0.032, DAMPING = 0.895;
-  const RINGS = 12, SEGS = 40, MAXDIP = 0.55;
+  const RINGS = 12, SEGS = 40, MAXDIP = 0.74;   /* a deep give: the mat is felt taking the ball */
   const th = new Float32Array(RINGS * SEGS + 1), tv = new Float32Array(RINGS * SEGS + 1);          /* height and speed of every node; node 0 is the centre */
   const tpos = [0, 0, 0], tuv = [0.5, 0.5], tidx = [];
   for (let r = 1; r <= RINGS; r++) for (let s = 0; s < SEGS; s++) { const a = (s / SEGS) * Math.PI * 2, rad = (r / RINGS) * RIM; tpos.push(Math.cos(a) * rad, 0, Math.sin(a) * rad); tuv.push(0.5 + Math.cos(a) * r / RINGS / 2, 0.5 + Math.sin(a) * r / RINGS / 2); }
@@ -425,9 +441,9 @@ function boot(){
   const netC = document.createElement('canvas'); netC.width = netC.height = 512; { const g = netC.getContext('2d'); g.fillStyle = '#2a1a78'; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(170,196,255,.32)'; g.lineWidth = 1.5; for (let i = 0; i <= 512; i += 24) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); } }
   const netTex = new THREE.CanvasTexture(netC); netTex.colorSpace = THREE.SRGBColorSpace;
   const matMesh = new THREE.Mesh(matGeo, new THREE.MeshStandardMaterial({ map: netTex, roughness: 0.7, side: THREE.DoubleSide })); matMesh.position.y = MAT_Y; tramp.add(matMesh);
-  const tw = { on: false, d: 0, x: 0, z: 0 }; let trAwake = 0;
+  const tw = { on: false, d: 0, x: 0, z: 0 }; let trAwake = 0, ringHit = 0, ringV = 0, ringY = 0;
   function trampStep(){
-    const R = RIM * 0.5;
+    const R = RIM * 0.62;
     for (let r = 1; r <= RINGS; r++) for (let s = 0; s < SEGS; s++) {
       const i = node(r, s), j = node(r, s + 1), f1 = (th[j] - th[i]) * STRUCTURAL; tv[i] += f1; tv[j] -= f1;
       const k = r === 1 ? 0 : node(r - 1, s), f2 = (th[k] - th[i]) * STRUCTURAL * (r === 1 ? 0.25 : 1); tv[i] += f2; tv[k] -= f2;
@@ -494,7 +510,7 @@ function boot(){
     /* the screen lights the cabinet around it, in the arena's colours */
     screenGlow = new THREE.PointLight(0x8a6bff, 0, 3.2, 2); screenGlow.position.copy(glass.c).addScaledVector(glass.n, 0.55); day.add(screenGlow);
     fitScreen(); resize(true);
-    API.model = true;
+    API.model = true; setTimeout(() => API.warm && API.warm(), 400);
   }, undefined, () => { API.modelFailed = true; });
   /* the whole glass is lit with the next world. On arrival the viewport sees the middle of it: a rectangle of the
      viewport's proportions, as large as fits on the glass (vh high). The screen's own camera (camS) is built so that this
@@ -647,7 +663,7 @@ function boot(){
   /* ================================================================ THE BALL'S JOURNEY */
   /* stages: 0 travelling to the pool · 1 in the pool · 2 on to the trampoline · 3 on the trampoline · 4 into the machine ·
      5 in the arena (a beam of light) · 6 no ball (party, pictures) · 7 caught */
-  const T = { pool: 2.74, out: 3.46, tramp: 3.86, launch: 4.56, arena: 7, beam: 7.55, none: 8.55, catch: 10.5 };
+  const T = { pool: POOL_U, out: 3.46, tramp: 3.86, launch: 4.56, arena: 7, beam: 7.55, none: 8.55, catch: 10.5 };
   function stageAt(u){ return u >= T.catch ? 7 : u >= T.none ? 6 : u >= T.arena ? 5 : u >= T.launch ? 4 : u >= T.tramp ? 3 : u >= T.out ? 2 : u >= T.pool ? 1 : 0; }
   let stage = -1, ev = null, rise = null, kicked = false, kickT = 0, emerge = 0, beamOn = 0, caught = 0;
   const now = () => performance.now() / 1000;
@@ -681,14 +697,18 @@ function boot(){
   }
   /* trampoline: gravity all the time; in the mat, a spring with a little loss. Three bounces, each lower, then rest. */
   function playTramp(){
-    const GRAV = 24, fall = Math.max(1.2, B.p.y - REST.y), K = 2 * GRAV * (fall + MAXDIP) / (MAXDIP * MAXDIP), Cd = 2 * Math.sqrt(K) * 0.09;
+    const GRAV = 24, fall = Math.max(1.6, B.p.y - REST.y), K = 2 * GRAV * (fall + MAXDIP) / (MAXDIP * MAXDIP), Cd = 2 * Math.sqrt(K) * 0.06;
     let y = B.p.y, v = 0, x0 = B.p.x, z0 = B.p.z, t = 0, inMat = false, calm = 0; const tx = Math.sqrt(2 * fall / GRAV);
     ev = (dt) => {
-      const n = 4, h = dt / n; for (let i = 0; i < n; i++) { const pen = REST.y - y; let acc = -GRAV; if (pen > 0) acc += K * pen - Cd * v; v += acc * h; y += v * h; }
-      t += dt; const kx = smooth(t / tx); B.p.set(lerp(x0, REST.x, kx), y, lerp(z0, REST.z, kx));
+      /* hang time: near the top of each bounce the clock runs slower, so the ball floats there a moment before it drops */
+      const hang = y > REST.y + 0.2 ? 0.5 + 0.5 * Math.min(1, Math.abs(v) / 7) : 1, d2 = dt * hang;
+      const n = 4, h = d2 / n; for (let i = 0; i < n; i++) { const pen = REST.y - y; let acc = -GRAV; if (pen > 0) acc += K * pen - Cd * v; v += acc * h; y += v * h; }
+      t += d2; const kx = smooth(t / tx); B.p.set(lerp(x0, REST.x, kx), y, lerp(z0, REST.z, kx));
       const dip = Math.max(0, REST.y - y);
-      if (dip > 0.01) { inMat = true; tw.on = true; tw.d = dip; tw.x = 0; tw.z = 0; trAwake = 200; } else if (inMat) { inMat = false; trampRelease(Math.min(1.4, Math.abs(v) / 8)); }
-      const sq = Math.min(1, dip / MAXDIP); ball.scale.set(1 + 0.12 * sq, 1 - 0.16 * sq, 1 + 0.12 * sq);
+      if (dip > 0.01) { if (!inMat) ringHit = Math.min(1, Math.abs(v) / 10); inMat = true; tw.on = true; tw.d = dip; tw.x = 0; tw.z = 0; trAwake = 200; } else if (inMat) { inMat = false; trampRelease(Math.min(1.6, Math.abs(v) / 7)); }
+      /* squash in the mat, stretch along the way when it flies fast */
+      const sq = Math.min(1, dip / MAXDIP), st = dip > 0 ? 0 : Math.min(1, Math.abs(v) / 13);
+      ball.scale.set(1 + 0.2 * sq - 0.08 * st, 1 - 0.26 * sq + 0.16 * st, 1 + 0.2 * sq - 0.08 * st);
       calm = (Math.abs(v) < 0.3 && Math.abs(y - (REST.y - GRAV / K)) < 0.03) ? calm + dt : 0;
       if (calm > 0.25) { ball.scale.setScalar(1); trampStill(Math.max(0.08, GRAV / K + 0.05)); B.p.y = REST.y - 0.06; return true; }
     };
@@ -779,9 +799,13 @@ function boot(){
     const ub = u + (uTarget - u) * 0.7;
     if (stage === 0) {
       if (uTarget > 0.02 && !kicked) { kicked = true; kickT = t; } else if (uTarget <= 0.004 && kicked) kicked = false;
-      const k = range(ub, 0.02, T.pool); pathA.getPoint(smooth(k) * 0.35 + k * 0.65, B.p);
+      const k = range(ub, 0.02, T.pool);
+      pathA.getPoint(pAt(ub), B.p);
+      /* the hold: the ball leaves its path for his hands, rests there while the line is centred, and goes back to the path */
+      const w = smooth(range(ub, 1.46, HOLD_A)) * (1 - smooth(range(ub, HOLD_B, 2.52)));
+      if (w > 0) { holdPoint(HOLD); HOLD.y += Math.sin(t * 3) * 0.03 * w; B.p.lerp(HOLD, w); }
       if (k <= 0) { B.p.copy(FOOT); }
-      spin = k * 34;
+      spin = pAt(ub) * 34 * (1 - w * 0.9);
       ballShadow.visible = k < 0.03; ballShadow.position.set(FOOT.x, 0.013, FOOT.z);
     } else if (stage === 1) {
       ballShadow.visible = false; B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]);
@@ -792,6 +816,17 @@ function boot(){
       if (bigIn) B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]), B.on = true;
       else if (rise) { const r = (t - rise.t0) / 0.35; if (r >= 1) rise = null; else B.p.lerpVectors(rise.from, B.p, smooth(r)); }   /* out of the pool and up onto the path, never a jump */
     }
+    {
+      const inn = smooth(range(ub, 1.42, HOLD_A)), out = smooth(range(ub, HOLD_B, 2.6)), grow = Math.sin(clamp(range(ub, HOLD_A, HOLD_B)) * Math.PI);
+      const sc = inn * (1 - out) * (0.9 + 0.14 * grow);
+      keeper.visible = stage === 0 && sc > 0.01;
+      if (keeper.visible) {
+        holdPoint(keeper.position); keeper.scale.setScalar(sc); keeper.lookAt(cam.position.x, keeper.position.y, cam.position.z);
+        keeper.rotation.z += out > 0 ? -Math.sin(out * Math.PI) * 0.18 : 0;   /* the pass: a little swing of the arms as it goes */
+        keeperImg.material.opacity = clamp(inn * 1.4) * (1 - out);
+      }
+    }
+    placeHint();
     if (ev) { if (ev(dt)) ev = null; }
     ball.visible = B.on; ball.position.copy(B.p);
     ball.rotation.x = spin; ball.rotation.z = spin * 0.6;
@@ -805,6 +840,7 @@ function boot(){
 
     /* --- physics that is awake */
     if (poolAwake > 0 && u > 1.6 && u < 4.6) { const e = poolStep(dt); poolPaint(); poolQuiet++; poolAwake = (e > 0.02 || poolFalling()) && poolQuiet < 600 ? Math.max(poolAwake - 1, 30) : poolAwake - 1; }
+    if (ringHit) { ringV -= ringHit * 0.09; ringHit = 0; } ringV += (-ringY * 0.22 - ringV * 0.16); ringY += ringV; ring.position.y = MAT_Y + ringY; ring.scale.set(1 + ringY * -0.12, 1 + ringY * -0.12, 1);   /* the frame gives a little on each landing */
     if (trAwake > 0 || tw.on) { const e = trampStep(); trAwake = e > 0.02 || tw.on ? Math.max(trAwake - 1, 20) : trAwake - 1; }
 
     /* --- effects */
@@ -839,6 +875,41 @@ function boot(){
     renderer.render(inB ? arena : day, inB ? camB : cam);
     API.u = u; API.stage = stage;
   }
+
+  /* ================================================================ "TOUCH THE BALLS": beside the real pool on the screen */
+  const hintEl = document.querySelector('.v3-hint'), hintWord = hintEl && hintEl.querySelector('span'), hintCopy = hintEl && hintEl.closest('section') && hintEl.closest('.v3-copy');
+  const HINT_DIRS = [[0.55, 0.85], [0.95, 0.3], [-0.55, 0.85], [0, 1], [0.3, -0.95], [-0.95, 0.3], [-0.5, -0.85]];
+  const hp = V(0, 0, 0), hq = V(0, 0, 0), hr = V(0, 0, 0), camR = V(0, 0, 0), camF = V(0, 0, 0);
+  let hintW = 0, hintH = 0;
+  if (hintEl) hintEl.classList.add('is-live');
+  function toScreen(v, out){ out.copy(v).project(cam); return { x: (out.x + 1) / 2 * innerWidth, y: (1 - out.y) / 2 * innerHeight, z: out.z }; }
+  function placeHint(){
+    if (!hintEl) return;
+    const on = stage <= 2 && uShown > 2.45 && uShown < 3.35;
+    hintEl.classList.toggle('is-on', on); if (!on) return;
+    if (!hintW) { hintW = hintWord.offsetWidth * 1.05; hintH = hintWord.offsetHeight * 1.2; }
+    const top = POOL.y + RIM_Y + RIM_T;
+    camR.set(1, 0, 0).applyQuaternion(cam.quaternion).setY(0).normalize(); camF.set(0, 0, -1).applyQuaternion(cam.quaternion).setY(0).normalize();
+    const c = toScreen(hp.set(POOL.x, top, POOL.z), hq);
+    const rx = Math.abs(toScreen(hr.set(POOL.x + camR.x * RIM_R, top, POOL.z + camR.z * RIM_R), hq).x - c.x);
+    const ry = Math.abs(toScreen(hr.set(POOL.x - camF.x * RIM_R, top, POOL.z - camF.z * RIM_R), hq).y - c.y);
+    /* try a few sides of the tub, and take the first where the words touch no text and stay on the screen */
+    const copy = hintCopy && hintCopy.getBoundingClientRect(), L = innerWidth > 820 ? 92 : 70;
+    let best = null;
+    for (const d of HINT_DIRS) {
+      const n = Math.hypot(d[0], d[1]), ox = d[0] / n, oy = d[1] / n;
+      const tipX = c.x + ox * rx * 1.02, tipY = c.y + oy * (ry + 14), tailX = tipX + ox * L, tailY = tipY + oy * L;
+      const lx = tailX + (ox >= 0.3 ? 4 : ox <= -0.3 ? -hintW - 4 : -hintW / 2), ly = tailY + (oy >= 0.3 ? 0 : oy <= -0.3 ? -hintH : -hintH / 2);
+      const fits = lx > 8 && ly > 84 && lx + hintW < innerWidth - 8 && ly + hintH < innerHeight - 90;
+      const hits = copy && !(lx + hintW < copy.left - 6 || lx > copy.right + 6 || ly + hintH < copy.top - 6 || ly > copy.bottom + 6);
+      const cand = { ox, oy, tipX, tipY, lx, ly };
+      if (fits && !hits) { best = cand; break; }
+      if (!best) best = cand;
+    }
+    const { ox, oy, tipX, tipY, lx, ly } = best;
+    hintEl.style.cssText = '--ax:' + (tipX - 8).toFixed(1) + 'px;--ay:' + (tipY - 22).toFixed(1) + 'px;--aa:' + Math.atan2(oy, ox).toFixed(3) + 'rad;--lx:' + lx.toFixed(1) + 'px;--ly:' + ly.toFixed(1) + 'px';
+  }
+  addEventListener('resize', () => { hintW = 0; }, { passive: true });
 
   /* ================================================================ TOUCH: the pool and the mat answer a tap */
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), plane = new THREE.Plane(), hitP = V(0, 0, 0);
@@ -876,6 +947,23 @@ function boot(){
   if ('ResizeObserver' in window) new ResizeObserver(() => measure()).observe(document.body);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   measure(); resize(true); setSky(0);
+  /* warm-up: compile every material and upload every texture of both worlds once, in a quiet moment after the load, so
+     the first visit to the machine, the arena and the party does not stall a frame */
+  const warmRT = new THREE.WebGLRenderTarget(256, 160, { colorSpace: THREE.SRGBColorSpace });   /* same output as the screen and the machine's glass, so the same shader variants are built */
+  function warm(){
+    try {
+      const keepVis = []; [day, arena].forEach((sc) => sc.traverse((o) => { if (!o.visible) { keepVis.push(o); o.visible = true; } }));
+      const tm = renderer.toneMapping;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.compile(day, cam); renderer.compile(arena, camB);
+      renderer.toneMapping = THREE.NoToneMapping; renderer.compile(arena, camB);   /* the arena is drawn on the page without tone mapping */
+      renderer.toneMapping = tm;
+      const was = renderer.getRenderTarget(); renderer.setRenderTarget(warmRT); renderer.render(day, cam); renderer.render(arena, camB); renderer.setRenderTarget(was);
+      keepVis.forEach((o) => { o.visible = false; });
+    } catch (e) {}
+  }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  setTimeout(() => idle(warm), 1600);
+  API.warm = warm;
   API.ready = true; root.classList.add('v3-live');
   requestAnimationFrame(frame);
 }
