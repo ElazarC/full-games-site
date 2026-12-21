@@ -35,7 +35,7 @@ catch (e) { API.failed = true; root.classList.add('v3-static'); }
 if (renderer) boot();
 
 function boot(){
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 2 : 1.75));   /* a phone at 2: Gaimi stays crisp; the guard below steps down if it cannot keep up */
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -169,6 +169,9 @@ function boot(){
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 46), new THREE.MeshStandardMaterial({ color: 0x130a36, roughness: 0.35, metalness: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -6); arena.add(floor);
   const grid = new THREE.GridHelper(60, 40, 0x36e2b4, 0x6b3df5); grid.position.set(0, 0.01, -6); grid.material.transparent = true; grid.material.opacity = 0.75; arena.add(grid);
   const neon = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+  /* high in the dark of the laser room, the FG mark as a faint violet silhouette, half lost in the fog */
+  { const mk = new THREE.Mesh(new THREE.PlaneGeometry(10, 10 * 248 / 360), new THREE.MeshBasicMaterial({ map: img('assets/site/fun-games-mark.webp'), color: 0x5a3ad8, transparent: true, opacity: 0.5, alphaTest: 0.05, depthWrite: false, toneMapped: false, fog: true }));
+    mk.position.set(-3.6, 7.2, -20); mk.lookAt(2.6, 1.9, 4.2); mk.renderOrder = -1; arena.add(mk); }
   /* the cover in the arena speaks Gaimi's language: every wall is a screen like his head. A round lime frame, a dark screen
      that glows with pixel art from his world (his face, a wink, the three hearts of his energy meter and of the laser gun,
      the gun itself, a target), and on the sides the round coral and aqua buttons of his headphones. */
@@ -330,7 +333,7 @@ function boot(){
   /* where his hands are: a free spot on the screen, beside the words on a wide screen and under them on a phone */
   const hNdc = V(0, 0, 0), hDir = V(0, 0, 0);
   const catchImg = document.querySelector('.v3-catch img'), catchFig = document.querySelector('.v3-catch'), hlEl = document.querySelector('.v3-hl'); if (catchImg && catchImg.decode) setTimeout(() => catchImg.decode().catch(() => {}), 1200);   /* decoded early, not on its first frame on screen */
-  const _c0 = 0, dropSec = document.getElementById('drop'), kR = V(0, 0, 0), kA = V(0, 0, 0), kB = V(0, 0, 0);
+  const _c0 = 0, dropSec = document.getElementById('drop'), kR = V(0, 0, 0), kA = V(0, 0, 0), kB = V(0, 0, 0), kU = V(0, 0, 0), APPR = V(0, 0, 0);
   function holdPoint(out){
     if (catchImg && catchImg.offsetWidth) {
       /* the real place of his hands on the screen, and the depth at which the ball is as big as the ball drawn there */
@@ -788,7 +791,7 @@ function boot(){
     if (perfDone || document.hidden || t - perfStart < 3500 || !d || d > 250) return;
     perfSum += d; perfN++;
     if (perfN < 120) return;
-    if (perfSum / perfN > 28 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(true); rtFit(true); perfDone = true; }
+    if (perfSum / perfN > 28 && renderer.getPixelRatio() > 1.25) { renderer.setPixelRatio(renderer.getPixelRatio() > 1.6 ? 1.5 : 1.25); resize(true); rtFit(true); perfDone = renderer.getPixelRatio() <= 1.25; }
     perfN = 0; perfSum = 0;
   }
   function frame(){
@@ -802,6 +805,7 @@ function boot(){
     uShown += (uTarget - uShown) * (coarse ? 0.5 : 0.16);              /* a wheel moves in steps; a finger is already smooth */
     if (Math.abs(uTarget - uShown) < 0.0004) uShown = uTarget;
     const u = uShown;
+    grid.material.opacity = 0.75 * (1 - smooth(range(u, 9.0, 9.45)));   grid.visible = grid.material.opacity > 0.01;   /* the laser floor's lines stay in the laser room: not under the form */
 
     /* --- the ball's stage (decided by where the page really is, not by the eased camera) */
     let to = stageAt(uTarget);
@@ -816,7 +820,15 @@ function boot(){
       pathA.getPoint(pAt(ub), B.p);
       /* the hold: the ball leaves its path for his hands, rests there while the line is centred, and goes back to the path */
       const w = smooth(range(ub, 1.46, HOLD_A)) * (1 - smooth(range(ub, HOLD_B, 2.52)));
-      if (w > 0) { holdPoint(HOLD); HOLD.y += Math.sin(t * 3) * 0.03 * w; B.p.lerp(HOLD, w); }
+      if (w > 0) {
+        /* he takes it from the front, not through himself: the ball swings out beside his open hand, above it, and drops in */
+        holdPoint(HOLD); HOLD.y += Math.sin(t * 3) * 0.03 * w;
+        kR.set(1, 0, 0).applyQuaternion(cam.quaternion); kU.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        const d = HOLD.distanceTo(cam.position) / 10, w1 = smooth(range(w, 0, 0.72)), w2 = smooth(range(w, 0.5, 1));
+        const tall = innerWidth / innerHeight < 0.95, sx = tall ? 2.6 : 0.4, sy = tall ? 3.2 : 4.4;   /* a phone: from the side (the glass is above him); a desktop: from above (the glass is beside him) */
+        APPR.copy(HOLD).addScaledVector(kR, BR * sx * d * 2).addScaledVector(kU, BR * sy * d * 2).lerp(HOLD, w2);
+        B.p.lerp(APPR, w1);
+      }
       if (k <= 0) { B.p.copy(FOOT); }
       spin = pAt(ub) * 34 * (1 - w * 0.9);
       ballShadow.visible = k < 0.03; ballShadow.position.set(FOOT.x, 0.013, FOOT.z);
@@ -834,7 +846,15 @@ function boot(){
       const w = stage === 0 ? smooth(range(ub, 1.46, HOLD_A)) * (1 - smooth(range(ub, HOLD_B, 2.52))) : 0;
       const grow = stage === 0 ? Math.sin(clamp(range(ub, HOLD_A - 0.08, HOLD_B + 0.08)) * Math.PI) : 0, pass = stage === 0 ? Math.sin(clamp(range(ub, HOLD_B - 0.02, 2.52)) * Math.PI) : 0;
       if (Math.abs(w - lastHold) > 0.004 || Math.abs(grow - lastGrow) > 0.004) { if (hlEl) hlEl.style.setProperty('--hold', w.toFixed(3)); if (catchFig) { catchFig.style.setProperty('--grow', grow.toFixed(3)); catchFig.style.setProperty('--pass', pass.toFixed(3)); } lastHold = w; lastGrow = grow; }   /* on the two small layers only: a variable on the section restyled the blurred glass every frame */
-      const held = w > 0.985; if (held !== heldOn) { heldOn = held; if (catchFig) catchFig.classList.toggle('is-held', held); }
+      /* the last stretch is drawn on the page, above Gaimi and the glass, starting exactly where the ball of the world is:
+         it can never slip behind his body or the card on its way into his hands (or out of them) */
+      const held = w > 0.08 && !!catchFig;
+      if (held !== heldOn) { heldOn = held; if (catchFig) catchFig.classList.toggle('is-held', held); }
+      if (held) {
+        const r = catchImg.getBoundingClientRect(), cr = canvas.getBoundingClientRect(), q = kA.copy(B.p).project(cam);
+        const bx = cr.left + (q.x + 1) / 2 * cr.width - (r.left + r.width * 0.73), by = cr.top + (1 - q.y) / 2 * cr.height - (r.top + r.height * 0.47);
+        catchFig.style.setProperty('--bx', bx.toFixed(1) + 'px'); catchFig.style.setProperty('--by', by.toFixed(1) + 'px');
+      }
     }
     placeHint();
     if (ev) { if (ev(dt)) ev = null; }
@@ -893,10 +913,11 @@ function boot(){
   let hintW = 0, hintH = 0;
   if (hintEl) hintEl.classList.add('is-live');
   function toScreen(v, out){ out.copy(v).project(cam); return { x: (out.x + 1) / 2 * innerWidth, y: (1 - out.y) / 2 * innerHeight, z: out.z }; }
+  let hintI = -1, hintS = null;
   function placeHint(){
     if (!hintEl) return;
     const on = stage <= 2 && uShown > 2.45 && uShown < 3.35;
-    hintEl.classList.toggle('is-on', on); if (!on) return;
+    hintEl.classList.toggle('is-on', on); if (!on) { hintS = null; return; }
     if (!hintW) { hintW = hintWord.offsetWidth * 1.05; hintH = hintWord.offsetHeight * 1.2; }
     const top = POOL.y + RIM_Y + RIM_T;
     camR.set(1, 0, 0).applyQuaternion(cam.quaternion).setY(0).normalize(); camF.set(0, 0, -1).applyQuaternion(cam.quaternion).setY(0).normalize();
@@ -905,18 +926,25 @@ function boot(){
     const ry = Math.abs(toScreen(hr.set(POOL.x - camF.x * RIM_R, top, POOL.z - camF.z * RIM_R), hq).y - c.y);
     /* try a few sides of the tub, and take the first where the words touch no text and stay on the screen */
     const copy = hintCopy && hintCopy.getBoundingClientRect(), L = innerWidth > 820 ? 92 : 70;
-    let best = null;
-    for (const d of HINT_DIRS) {
+    let best = null, bestI = -1;
+    const order = hintI >= 0 ? [hintI].concat(HINT_DIRS.map((d, i) => i).filter((i) => i !== hintI)) : HINT_DIRS.map((d, i) => i);   /* the side it is on now comes first: it moves only when it must */
+    for (const di of order) {
+      const d = HINT_DIRS[di];
       const n = Math.hypot(d[0], d[1]), ox = d[0] / n, oy = d[1] / n;
       const tipX = c.x + ox * rx * 1.02, tipY = c.y + oy * (ry + 14), tailX = tipX + ox * L, tailY = tipY + oy * L;
       const lx = tailX + (ox >= 0.3 ? 4 : ox <= -0.3 ? -hintW - 4 : -hintW / 2), ly = tailY + (oy >= 0.3 ? 0 : oy <= -0.3 ? -hintH : -hintH / 2);
       const fits = lx > 8 && ly > 84 && lx + hintW < innerWidth - 8 && ly + hintH < innerHeight - 90;
       const hits = copy && !(lx + hintW < copy.left - 6 || lx > copy.right + 6 || ly + hintH < copy.top - 6 || ly > copy.bottom + 6);
       const cand = { ox, oy, tipX, tipY, lx, ly };
-      if (fits && !hits) { best = cand; break; }
-      if (!best) best = cand;
+      if (fits && !hits) { best = cand; bestI = di; break; }
+      if (!best) { best = cand; bestI = di; }
     }
-    const { ox, oy, tipX, tipY, lx, ly } = best;
+    hintI = bestI;
+    const want = { ox: best.ox, oy: best.oy, tipX: best.tipX, tipY: best.tipY, lx: clamp(best.lx, 8, innerWidth - hintW - 8), ly: clamp(best.ly, 84, innerHeight - hintH - 90) };
+    /* it glides to a new side instead of jumping there: everything eases toward where it should be */
+    if (!hintS) hintS = Object.assign({}, want);
+    else { const k = 0.09; for (const key in want) hintS[key] += (want[key] - hintS[key]) * k; }
+    const { ox, oy, tipX, tipY, lx, ly } = hintS;
     hintEl.style.cssText = '--ax:' + (tipX - 8).toFixed(1) + 'px;--ay:' + (tipY - 22).toFixed(1) + 'px;--aa:' + Math.atan2(oy, ox).toFixed(3) + 'rad;--lx:' + lx.toFixed(1) + 'px;--ly:' + ly.toFixed(1) + 'px';
   }
   addEventListener('resize', () => { hintW = 0; }, { passive: true });
@@ -945,6 +973,7 @@ function boot(){
   });
   /* the selector tells the world which door was chosen: that world hops */
   API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
+  API.ballScreen = () => { const q = B.p.clone().project(cam), r = canvas.getBoundingClientRect(); return { x: Math.round((q.x + 1) / 2 * r.width), y: Math.round((1 - q.y) / 2 * r.height), z: +q.z.toFixed(3), vis: ball.visible, s: +ball.scale.x.toFixed(2) }; };
   API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), dpr: renderer.getPixelRatio(), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
   API.shot = () => ({ beamOn: +beamOn.toFixed(2), from: SHOT_FROM.toArray().map((v) => +v.toFixed(2)), to: TARGET.toArray().map((v) => +v.toFixed(2)), len: +shot.scale.y.toFixed(2) });
   API.pool = () => { let out = 0, top = 0; for (let i = 1; i <= NB; i++) { if (Math.hypot(px[i], pz[i]) > TUB) out++; top = Math.max(top, py[i]); } return { out, top: +top.toFixed(2), awake: poolAwake }; };

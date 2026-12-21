@@ -4,6 +4,8 @@
   var $ = function(id){ return document.getElementById(id); };
   var all = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* a reload starts at the opening, not halfway down (a phone otherwise restores the old place under the loader) */
+  if ('scrollRestoration' in history && !location.hash) { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); }
 
   /* ---- what shall we play: five doors (tabs), one showcase. The chosen world hops in the scene behind. */
   var tabs = all('.v3-door'), doors = $('v3Doors');
@@ -14,12 +16,42 @@
       if (panel) { panel.classList.toggle('is-on', on); if (on) { panel.removeAttribute('aria-hidden'); panel.removeAttribute('inert'); } else { panel.setAttribute('aria-hidden', 'true'); panel.setAttribute('inert', ''); } }
     });
     if (window.FGWorld && FGWorld.hop) FGWorld.hop(tab.getAttribute('data-world'));
-    if (doors && doors.scrollWidth > doors.clientWidth + 4) {
+    if (hpin.on && !hpin.auto) { var i = tabs.indexOf(tab); window.scrollTo({ top: hpin.top + (hpin.len * i / Math.max(1, tabs.length - 1)), behavior: reduced ? 'auto' : 'smooth' }); }
+    else if (!hpin.on && doors && doors.scrollWidth > doors.clientWidth + 4) {
       var d = tab.getBoundingClientRect(), r = doors.getBoundingClientRect();
       doors.scrollBy({ left: (d.left + d.width / 2) - (r.left + r.width / 2), behavior: reduced ? 'auto' : 'smooth' });
     }
     if (focus) tab.focus({ preventScroll: true });
   }
+  /* on a phone the doors are a row wider than the screen: the section holds still and the vertical scroll walks the row
+     sideways, so every door passes by, and the one in the middle is the one shown. Off the phone, or with reduced motion, nothing of this. */
+  var hpin = { on: false, auto: false, top: 0, len: 0, dist: 0 }, pick = $('pick'), mqPhone = window.matchMedia('(max-width:820px)'), hRaf = 0;
+  function hLayout(){
+    if (!pick || !doors) return;
+    doors.style.transform = ''; pick.style.height = '';
+    hpin.on = mqPhone.matches && !reduced; pick.classList.toggle('is-hpin', hpin.on);
+    if (!hpin.on) return;
+    var a = tabs[0].getBoundingClientRect(), b = tabs[tabs.length - 1].getBoundingClientRect(), r = doors.getBoundingClientRect();
+    hpin.dist = Math.max(0, (a.right - b.left) - (r.width - 36));   /* RTL: the row runs off to the left */
+    hpin.len = Math.round(hpin.dist * 1.6);
+    pick.style.height = (window.innerHeight + hpin.len) + 'px';
+    hpin.top = pick.getBoundingClientRect().top + window.scrollY;
+    hMove();
+  }
+  function hMove(){
+    hRaf = 0; if (!hpin.on) return;
+    var p = Math.min(1, Math.max(0, (window.scrollY - hpin.top) / Math.max(1, hpin.len)));
+    var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   /* eased at both ends: no jolt going in or out of the pin */
+    e = p * .55 + e * .45;
+    doors.style.transform = 'translate3d(' + (e * hpin.dist).toFixed(1) + 'px,0,0)';
+    var k = Math.round(e * (tabs.length - 1)), t = tabs[k];
+    if (t && t.getAttribute('aria-selected') !== 'true') { hpin.auto = true; select(t); hpin.auto = false; }
+  }
+  window.addEventListener('scroll', function(){ if (hpin.on && !hRaf) hRaf = requestAnimationFrame(hMove); }, { passive: true });
+  var hW = window.innerWidth; window.addEventListener('resize', function(){ if (Math.abs(window.innerWidth - hW) < 2) return; hW = window.innerWidth; clearTimeout(hLayout.t); hLayout.t = setTimeout(hLayout, 150); });   /* only a real width change: the phone's address bar coming and going must not move the page */
+  if (document.readyState === 'complete') hLayout(); else window.addEventListener('load', hLayout);
+  setTimeout(hLayout, 1600);
+
   tabs.forEach(function(tab, i){
     tab.addEventListener('click', function(){ select(tab); });
     tab.addEventListener('keydown', function(e){
@@ -182,6 +214,15 @@
   var turn = $('v3Turn');
   if (turn && !reduced) {
     var words = turn.getAttribute('data-words').split('|'), wi = 0, seen = false;
+    /* every word must fit the line on any phone: size the line once, by its longest word, so it never changes size as it turns */
+    var fitTurn = function(){
+      turn.style.fontSize = ''; var keep = turn.textContent, box = turn.parentNode.getBoundingClientRect().width, max = 0;
+      words.forEach(function(w){ turn.textContent = w; max = Math.max(max, turn.getBoundingClientRect().width); });
+      turn.textContent = keep;
+      if (max > box * 0.97) turn.style.fontSize = (box * 0.95 / max).toFixed(3) + 'em';
+    };
+    fitTurn(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTurn);
+    var tW = window.innerWidth; window.addEventListener('resize', function(){ if (Math.abs(window.innerWidth - tW) > 1) { tW = window.innerWidth; fitTurn(); } });
     if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }).observe(turn);
     setInterval(function(){
       if (!seen || document.hidden) return;

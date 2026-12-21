@@ -47,7 +47,7 @@ def header():
 <a class="v3-hdr__logo" href="#hero" aria-label="Fun Games, לראש העמוד"><img src="assets/site/fun-games-mark.webp" alt="Fun Games" width="58" height="40"></a>
 <span class="v3-hdr__status" id="v3Stat"><span class="v3-dot" aria-hidden="true"></span><span data-status-short>פתוח עכשיו</span><span class="v3-hdr__more" data-status-more></span></span>
 <button class="v3-perkbtn" type="button" data-club-open aria-haspopup="dialog" aria-controls="v3Club"><img src="assets/site/gift.webp" alt="" width="34" height="50" aria-hidden="true"><span>יש לכם הטבה?</span></button>
-<a class="v3-btn v3-btn--sm" href="#boss" data-cta="header">לבדיקת תאריך</a>
+<a class="v3-btn v3-btn--sm" href="#boss" data-cta="header">תפסו תאריך</a>
 </header>'''
 
 
@@ -86,7 +86,7 @@ def hero():
     return '''
 <section id="hero" class="v3-sec v3-hero" data-k="0" data-tone="day">
 <div class="v3-copy">
-<span class="v3-eyebrow">מתחם משחקים לילדים</span>
+<span class="v3-eyebrow v3-eyebrow--hero">מתחם משחקים וימי הולדת לילדים</span>
 <h1 class="v3-h1"><span>יום מלא</span> <span class="v3-h1__fun">בכיף.</span></h1>
 <p class="v3-lead">ג'ימבורי, טרמפולינות, ארקייד ולייזר טאג תחת גג אחד. וימי הולדת שזוכרים.</p>
 <div class="v3-row">%s%s</div>
