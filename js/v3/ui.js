@@ -224,6 +224,8 @@
     fitTurn(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTurn);
     var tW = window.innerWidth; window.addEventListener('resize', function(){ if (Math.abs(window.innerWidth - tW) > 1) { tW = window.innerWidth; fitTurn(); } });
     if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }).observe(turn);
+    var tabsEl = document.querySelector('#real .v3-tabs');
+    if (tabsEl && 'IntersectionObserver' in window) { var tio = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { tabsEl.classList.add('is-seen'); tio.disconnect(); } }, { threshold: 0.25 }); tio.observe(tabsEl); }
     setInterval(function(){
       if (!seen || document.hidden) return;
       turn.classList.add('is-out');

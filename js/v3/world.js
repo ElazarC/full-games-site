@@ -805,7 +805,7 @@ function boot(){
     uShown += (uTarget - uShown) * (coarse ? 0.5 : 0.16);              /* a wheel moves in steps; a finger is already smooth */
     if (Math.abs(uTarget - uShown) < 0.0004) uShown = uTarget;
     const u = uShown;
-    grid.material.opacity = 0.75 * (1 - smooth(range(u, 9.0, 9.45)));   grid.visible = grid.material.opacity > 0.01;   /* the laser floor's lines stay in the laser room: not under the form */
+    grid.material.opacity = 0.75 * (1 - smooth(range(u, 8.2, 8.5)));   grid.visible = grid.material.opacity > 0.01;   /* the laser floor's lines stay in the laser room: not under the form */
 
     /* --- the ball's stage (decided by where the page really is, not by the eased camera) */
     let to = stageAt(uTarget);

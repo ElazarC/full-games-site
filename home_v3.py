@@ -237,7 +237,8 @@ def birthday():
 def party():
     """data-k 10, up among the balloons: what the party is, in one glass with four tabs, then the real pictures."""
     inc = [('חדר VIP', 'רק שלכם, לכל האירוע.'), ('פיצות, חטיפים ושתייה', 'בלי להביא כלום מהבית.'),
-           ('מתחמי המשחק', "ג'ימבורי, טרמפולינות ומסלול נינג'ה."), ('הפעלה', 'אנחנו מובילים את החגיגה, אתם מצלמים.')]
+           ('מתחמי המשחק', "ג'ימבורי, טרמפולינות ונינג'ה."), ('הפעלה', 'אנחנו מפעילים, אתם מצלמים.')]
+    inc_ic = ['v2/balloon-lime.webp', 'props/birthday.webp', 'props/jump.webp', 'v2/gaimi-celebrate.webp']
     steps = [('מתקשרים או שולחים וואטסאפ', 'עונים לכם מהמתחם עצמו.'), ('בוחרים תאריך וחדר', 'בודקים יחד מה פנוי בימים הקרובים, ומתאימים חדר למספר הילדים.'),
              ('משריינים', 'התאריך שלכם. ביום האירוע אתם רק מגיעים.')]
     rooms = [('18', 'מ-15 ילדים'), ('25', 'מ-20 ילדים'), ('60', 'מ-25 ילדים')]
@@ -248,7 +249,7 @@ def party():
            ('איפה אתם?', 'ברחוב יוחנן הסנדלר 10. <a href="%s" target="_blank" rel="noopener">ניווט ב-Waze ←</a>' % WAZE)]
     tabs = [('inc', 'מה כלול'), ('steps', 'איך סוגרים'), ('rooms', 'החדרים'), ('faq', 'שאלות של רגע לפני')]
     bodies = {
-        'inc': '<ul class="v3-inc">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % x for x in inc),
+        'inc': '<ul class="v3-inc">%s</ul>' % ''.join('<li style="--i:%d"><img class="v3-inc__ic" src="assets/%s" alt="" width="44" height="44" loading="lazy" decoding="async"><b>%s</b><span>%s</span></li>' % (i, inc_ic[i], b, t) for i, (b, t) in enumerate(inc)),
         'steps': '<p class="v3-tabs__head">שלושה צעדים, וזה סגור.</p><ol class="v3-steps">%s</ol>' % ''.join('<li><b>%s</b><span>%s</span></li>' % x for x in steps),
         'rooms': '<p class="v3-tabs__head">חדר לכל חגיגה.</p><ul class="v3-rooms">%s</ul>' % ''.join('<li><b>%s<small>מ"ר</small></b><span>%s</span></li>' % x for x in rooms),
         'faq': '<div class="v3-faq">%s</div>' % ''.join('<details><summary>%s</summary><p>%s</p></details>' % x for x in faq),
