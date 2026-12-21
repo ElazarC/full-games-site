@@ -417,6 +417,38 @@ def build(mobile_menu_unused, write):
 <script src="%s"></script>
 <script src="%s"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = '%s'; document.body.appendChild(s); }</script>
+<aside class="v3-vote" id="v3-vote" hidden>
+  <div class="v3-vote__card" id="v3-vote-card" role="dialog" aria-labelledby="v3-vote-t" aria-describedby="v3-vote-d">
+    <button class="v3-vote__x" type="button" data-vote-close aria-label="סגירת חלון ההצבעה">×</button>
+    <img class="v3-vote__gaimi" src="assets/v2/gaimi-celebrate.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+    <p class="v3-vote__t" id="v3-vote-t">נו, איך האתר?</p>
+    <p class="v3-vote__d" id="v3-vote-d">האתר הזה משתתף בתחרות של קורס וייבליינר. אהבתם? כנסו לעמוד התחרות ותנו לייק לאתר של אלעזר כהן. לוקח שתי שניות ועוזר המון 💛</p>
+    <a class="v3-btn v3-vote__go" href="https://ops.smartmall.co.il/l/fun-games" target="_blank" rel="noopener" data-cta="vote">כנסו להצביע</a>
+  </div>
+  <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה">הצביעו 💛</button>
+</aside>
+<script>
+(function(){
+  var END=Date.parse('2026-12-22T08:00:00Z'); /* 10:00 Israel time */
+  if(Date.now()>=END) return;
+  var root=document.getElementById('v3-vote'); if(!root) return;
+  var card=root.querySelector('.v3-vote__card'), tab=root.querySelector('.v3-vote__tab'), KEY='fg-vote-closed';
+  var closed=false; try{closed=localStorage.getItem(KEY)==='1';}catch(e){}
+  function open(byUser){ root.classList.add('is-open'); root.classList.remove('is-tab'); tab.setAttribute('aria-expanded','true'); if(byUser){ setTimeout(function(){ root.querySelector('.v3-vote__go').focus(); },60); } }
+  function close(){ root.classList.remove('is-open'); root.classList.add('is-tab'); tab.setAttribute('aria-expanded','false'); try{localStorage.setItem(KEY,'1');}catch(e){} if(card.contains(document.activeElement)) tab.focus(); }
+  root.hidden=false;
+  if(closed){ root.classList.add('is-tab'); }
+  else {
+    var armed=false;
+    var go=function(){ if(armed) return; armed=true; window.removeEventListener('scroll',go); setTimeout(function(){ if(!root.classList.contains('is-tab')) open(false); },5000); };
+    window.addEventListener('scroll',go,{passive:true});
+  }
+  root.querySelector('[data-vote-close]').addEventListener('click',close);
+  tab.addEventListener('click',function(){ open(true); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && root.classList.contains('is-open')) close(); });
+  setTimeout(function(){ root.remove(); }, Math.max(0, END-Date.now()));
+})();
+</script>
 <script data-goatcounter="https://fungames-connects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

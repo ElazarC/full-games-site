@@ -550,3 +550,21 @@ html:has(body.v3) { overflow-x:clip; scroll-behavior:smooth; }
 .v3-credit__ic { display:inline-grid; place-items:center; flex:none; width:30px; height:30px; border-radius:999px; border:1px solid currentColor; line-height:0; }
 .v3-credit__ic svg { display:block; width:14px; height:14px; }
 .v3-credit__ic:hover { color:var(--lime); transform:translateY(-1px); }
+
+/* contest vote: a card that slides in from the left after a few seconds of scrolling; closed, it folds into a small tab on the left edge (until 22.12.2026 10:00) */
+.v3-vote { position:fixed; z-index:260; inset:auto auto calc(104px + env(safe-area-inset-bottom)) 0; font-family:var(--text); color:var(--ink); pointer-events:none; }
+.v3-vote__card { position:relative; width:min(312px, calc(100vw - 28px)); margin-left:14px; padding:18px 18px 18px; padding-inline-end:104px; background:rgba(255,247,234,.9); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.85); border-radius:24px; box-shadow:0 24px 48px -22px rgba(27,31,75,.7);
+  transform:translateX(calc(-100% - 24px)); opacity:0; visibility:hidden; transition:transform 520ms cubic-bezier(.2,.9,.25,1.15), opacity 300ms ease, visibility 0s linear 520ms; }
+.v3-vote.is-open .v3-vote__card { transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform 520ms cubic-bezier(.2,.9,.25,1.15), opacity 300ms ease; }
+.v3-vote__gaimi { position:absolute; inset-inline-end:2px; bottom:-6px; width:104px; height:auto; transform:rotate(-6deg); pointer-events:none; }
+.v3-vote__t { margin:0 0 6px; font-family:var(--display); font-size:34px; line-height:.95; color:var(--coral); text-shadow:0 2px 0 var(--ink); }
+.v3-vote__d { margin:0 0 14px; font-size:14.5px; line-height:1.45; }
+.v3-vote__go { height:46px; padding:0 20px; font-size:16px; }
+.v3-vote__x { position:absolute; top:8px; inset-inline-end:8px; z-index:1; width:32px; height:32px; display:grid; place-items:center; padding:0; font:inherit; font-size:22px; line-height:1; color:var(--ink); background:rgba(27,31,75,.08); border:0; border-radius:999px; cursor:pointer; }
+.v3-vote__x:hover { background:rgba(27,31,75,.16); }
+.v3-vote__tab { position:absolute; left:0; bottom:0; padding:14px 9px; writing-mode:vertical-rl; transform:rotate(180deg); font:inherit; font-size:15px; font-weight:800; color:var(--ink); background:var(--lime); border:1px solid rgba(27,31,75,.15); border-inline-start:0; border-radius:14px 0 0 14px; box-shadow:0 14px 30px -16px rgba(27,31,75,.8); cursor:pointer;
+  opacity:0; visibility:hidden; translate:-100% 0; transition:translate 360ms cubic-bezier(.2,.9,.25,1.15), opacity 200ms ease, visibility 0s linear 360ms; }
+.v3-vote.is-tab .v3-vote__tab { opacity:1; visibility:visible; translate:0 0; pointer-events:auto; transition:translate 360ms cubic-bezier(.2,.9,.25,1.15) 200ms, opacity 200ms ease 200ms; }
+.v3-vote__tab:hover { background:#f0ff8a; }
+.v3-vote :focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { .v3-vote__card, .v3-vote__tab { transition:none !important; } }
