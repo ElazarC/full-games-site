@@ -85,7 +85,6 @@ def hero():
 <a class="v3-perk" href="#boss" data-cta="hero_price"><b>₪</b><span><strong>יום הולדת</strong> החל מ-%d ₪ לילד</span>%s</a>
 </div>
 %s
-<div class="v3-stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="v3StampPath" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#v3StampPath">FULL GAMES · יום מלא בכיף · קונספט 2026 ·</textPath></text></svg><img src="assets/site/ball-turquoise.webp" alt=""></div>
 <div class="v3-cue" aria-hidden="true"><i></i>גוללים</div>
 </section>''' % (btn('לתכנון יום הולדת', '#boss', cta='hero'), btn('גלו את המתחם', '#pick', 'ghost', 'hero'), PRICE, ARROW,
                  still('assets/v2/gaimi-kick.webp', 'גיימי, הקמע של פול גיימס, בועט בכדור'))
@@ -171,27 +170,29 @@ def birthday():
     return '''
 <section id="boss" class="v3-sec v3-station v3-station--end v3-party" data-k="9" data-tone="night">
 <div class="v3-copy">
-<span class="v3-eyebrow v3-eyebrow--hot">המוצר הדגל שלנו</span>
-<h2 class="v3-h2">יום הולדת שזוכרים.</h2>
-<p class="v3-lead">חדר פרטי, הפעלה, כל מתחמי המשחק, פיצות ושתייה. החל מ-%d ₪ לילד.</p>
+<span class="v3-eyebrow v3-eyebrow--hot">אירועי הדקה ה-90</span>
+<h2 class="v3-h2">יום הולדת השבוע?</h2>
+<p class="v3-lead">סוגרים בשיחה אחת. חדר פרטי, הפעלה ומתחמי המשחק, החל מ-%d ₪ לילד.</p>
 <div class="v3-book v3-glass" id="v3Book">
 <form class="v3-book__form" id="v3BookForm" novalidate aria-labelledby="v3BookTitle">
+<span class="v3-book__kicker">חצי דקה, בלי טפסים</span>
 <p class="v3-book__title" id="v3BookTitle"><b>שלוש בחירות,</b> ואתם על הקו.</p>
 <fieldset class="v3-q">
 <legend><i>1</i>מתי חוגגים?</legend>
 <div class="v3-days" id="v3Days" role="radiogroup" aria-label="בחירת יום"></div>
 </fieldset>
 <fieldset class="v3-q">
-<legend><i>2</i>כמה ילדים?</legend>
+<legend><i>2</i>כמה ילדים בערך?</legend>
 <div class="v3-opts" role="radiogroup" aria-label="כמה ילדים">%s</div>
 </fieldset>
 <fieldset class="v3-q">
-<legend><i>3</i>עם לייזר טאג?</legend>
+<legend><i>3</i>לייזר טאג?</legend>
 <div class="v3-opts" role="radiogroup" aria-label="עם לייזר טאג">%s%s</div>
-<small class="v3-q__note">לייזר טאג מגיל 7</small>
+<small class="v3-q__note">לייזר טאג מתאים לגילאי 7 ומעלה.</small>
 </fieldset>
 <p class="v3-book__err" id="v3BookErr" role="alert" hidden></p>
 <button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי %s</button>
+<p class="v3-book__fine">בלי התחייבות. התאריך נשמר רק אחרי סגירה.</p>
 </form>
 <div class="v3-sum" id="v3Sum" tabindex="-1" hidden>
 <span class="v3-sum__tag">ככה ההודעה הייתה מגיעה למתחם</span>
@@ -206,26 +207,27 @@ def birthday():
 </div>
 </div>
 %s
-</section>''' % (PRICE, kids, opt('laser', 'yes', 'כן, עם לייזר'), opt('laser', 'no', 'בלי לייזר'), ARROW,
+</section>''' % (PRICE, kids, opt('laser', 'yes', 'כן, עם לייזר טאג'), opt('laser', 'no', 'בלי'), ARROW,
                  still('assets/v2/gaimi-celebrate.webp', 'גיימי חוגג עם עוגה ובלונים'))
 
 
 def party():
     """data-k 10, up among the balloons: what the party is, in one glass with four tabs, then the real pictures."""
-    inc = [('חדר פרטי', 'רק שלכם, לכל החגיגה.'), ('הפעלה', 'מפעיל שמוביל את המסיבה מההתחלה.'),
-           ('כל מתחמי המשחק', "ג'ימבורי, טרמפולינות, נינג'ה וארקייד."), ('פיצות, חטיפים ושתייה', 'לכל הילדים, בכל חבילה.')]
-    steps = [('בוחרים', 'תאריך, כמה ילדים ולייזר. שלוש לחיצות, כאן למעלה.'), ('מאשרים', 'אנחנו חוזרים אליכם, בודקים יחד ומאשרים.'),
-             ('מגיעים', 'עם הילד והחברים. את כל השאר אנחנו עושים.')]
+    inc = [('חדר פרטי', 'רק שלכם, לכל האירוע.'), ('הפעלה', 'אנחנו מובילים את החגיגה, אתם מצלמים.'),
+           ('מתחמי המשחק', "ג'ימבורי, טרמפולינות ומסלול נינג'ה."), ('פיצות, חטיפים ושתייה', 'בלי להביא כלום מהבית.')]
+    steps = [('מתקשרים', 'או שולחים וואטסאפ. עונים לכם מהמתחם עצמו.'), ('בוחרים תאריך וחדר', 'בודקים יחד מה פנוי בימים הקרובים, ומתאימים חדר למספר הילדים.'),
+             ('משריינים', 'התאריך שלכם. ביום האירוע אתם רק מגיעים.')]
     rooms = [('18', 'מ-15 ילדים'), ('25', 'מ-20 ילדים'), ('60', 'מ-25 ילדים')]
-    faq = [('מאיזה גיל אפשר לייזר טאג?', "מגיל 7. לקטנים יותר יש ג'ימבורי, טרמפולינות וארקייד, וכולם משחקים."),
-           ('האוכל כלול?', 'כן. פיצות, חטיפים ושתייה כלולים בכל חבילה.'),
-           ('אפשר לחגוג בשישי?', 'כן, עד שעתיים לפני כניסת השבת. בשבת ובחג המתחם סגור.'),
-           ('יש יותר מ-30 ילדים?', 'אין בעיה. מתקשרים ל-<a href="%s" dir="ltr">%s</a>, ומתאימים לכם חדר.' % (TEL, PHONE))]
-    tabs = [('inc', 'מה כלול'), ('steps', 'שלושה צעדים'), ('rooms', 'החדרים'), ('faq', 'רגע לפני')]
+    faq = [('אפשר לסגור יום הולדת לימים הקרובים?', 'כן. מתקשרים, בודקים יחד מה פנוי, וסוגרים באותה שיחה.'),
+           ('כמה זה עולה?', 'החל מ-%d ₪ לילד. המחיר הסופי תלוי במספר הילדים ובחבילה, ותקבלו אותו בשיחה.' % PRICE),
+           ('מאיזה גיל אפשר לייזר טאג?', "מגיל 7 ומעלה. לקטנים יותר יש ג'ימבורי, טרמפולינות ומסלול נינג'ה."),
+           ('מתי אתם פתוחים?', "א'-ה' <span dir=\"ltr\">10:00-19:30</span>. שישי וערבי חג עד שעתיים לפני כניסת השבת. שבת וחג: סגור."),
+           ('איפה אתם?', '%s. <a href="%s" target="_blank" rel="noopener">ניווט ב-Waze ←</a>' % (ADDRESS, WAZE))]
+    tabs = [('inc', 'מה כלול'), ('steps', 'איך סוגרים'), ('rooms', 'החדרים'), ('faq', 'שאלות של רגע לפני')]
     bodies = {
         'inc': '<ul class="v3-inc">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % x for x in inc),
-        'steps': '<ol class="v3-steps">%s</ol><p class="v3-tabs__end">וזה סגור.</p>' % ''.join('<li><b>%s</b><span>%s</span></li>' % x for x in steps),
-        'rooms': '<ul class="v3-rooms">%s</ul>' % ''.join('<li><b>%s<small>מ"ר</small></b><span>%s</span></li>' % x for x in rooms),
+        'steps': '<p class="v3-tabs__head">שלושה צעדים, וזה סגור.</p><ol class="v3-steps">%s</ol>' % ''.join('<li><b>%s</b><span>%s</span></li>' % x for x in steps),
+        'rooms': '<p class="v3-tabs__head">חדר לכל חגיגה.</p><ul class="v3-rooms">%s</ul>' % ''.join('<li><b>%s<small>מ"ר</small></b><span>%s</span></li>' % x for x in rooms),
         'faq': '<div class="v3-faq">%s</div>' % ''.join('<details><summary>%s</summary><p>%s</p></details>' % x for x in faq),
     }
     tl = ''.join('<button class="v3-tab" type="button" role="tab" id="v3t-%s" aria-controls="v3p-%s" aria-selected="%s" tabindex="%s">%s</button>'

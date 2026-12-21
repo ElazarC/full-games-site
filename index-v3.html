@@ -22,7 +22,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/heebo-hebrew-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=a40a16fc">
-<link rel="stylesheet" href="css/v3.css?v=cea46528">
+<link rel="stylesheet" href="css/v3.css?v=05f51f10">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v3-static');</script>
 </head>
@@ -48,7 +48,6 @@
 <a class="v3-perk" href="#boss" data-cta="hero_price"><b>₪</b><span><strong>יום הולדת</strong> החל מ-79 ₪ לילד</span><span class="v3-arr" aria-hidden="true">←</span></a>
 </div>
 <img class="v3-still" src="assets/v2/gaimi-kick.webp" alt="גיימי, הקמע של פול גיימס, בועט בכדור" loading="lazy" decoding="async">
-<div class="v3-stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="v3StampPath" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#v3StampPath">FULL GAMES · יום מלא בכיף · קונספט 2026 ·</textPath></text></svg><img src="assets/site/ball-turquoise.webp" alt=""></div>
 <div class="v3-cue" aria-hidden="true"><i></i>גוללים</div>
 </section>
 <section id="pick" class="v3-sec v3-pick" data-k="1" data-tone="day">
@@ -153,27 +152,29 @@
 </section>
 <section id="boss" class="v3-sec v3-station v3-station--end v3-party" data-k="9" data-tone="night">
 <div class="v3-copy">
-<span class="v3-eyebrow v3-eyebrow--hot">המוצר הדגל שלנו</span>
-<h2 class="v3-h2">יום הולדת שזוכרים.</h2>
-<p class="v3-lead">חדר פרטי, הפעלה, כל מתחמי המשחק, פיצות ושתייה. החל מ-79 ₪ לילד.</p>
+<span class="v3-eyebrow v3-eyebrow--hot">אירועי הדקה ה-90</span>
+<h2 class="v3-h2">יום הולדת השבוע?</h2>
+<p class="v3-lead">סוגרים בשיחה אחת. חדר פרטי, הפעלה ומתחמי המשחק, החל מ-79 ₪ לילד.</p>
 <div class="v3-book v3-glass" id="v3Book">
 <form class="v3-book__form" id="v3BookForm" novalidate aria-labelledby="v3BookTitle">
+<span class="v3-book__kicker">חצי דקה, בלי טפסים</span>
 <p class="v3-book__title" id="v3BookTitle"><b>שלוש בחירות,</b> ואתם על הקו.</p>
 <fieldset class="v3-q">
 <legend><i>1</i>מתי חוגגים?</legend>
 <div class="v3-days" id="v3Days" role="radiogroup" aria-label="בחירת יום"></div>
 </fieldset>
 <fieldset class="v3-q">
-<legend><i>2</i>כמה ילדים?</legend>
+<legend><i>2</i>כמה ילדים בערך?</legend>
 <div class="v3-opts" role="radiogroup" aria-label="כמה ילדים"><label class="v3-opt"><input type="radio" name="kids" value="10"><span>10</span></label><label class="v3-opt"><input type="radio" name="kids" value="15"><span>15</span></label><label class="v3-opt"><input type="radio" name="kids" value="20"><span>20</span></label><label class="v3-opt"><input type="radio" name="kids" value="25"><span>25</span></label><label class="v3-opt"><input type="radio" name="kids" value="30"><span>30</span></label></div>
 </fieldset>
 <fieldset class="v3-q">
-<legend><i>3</i>עם לייזר טאג?</legend>
-<div class="v3-opts" role="radiogroup" aria-label="עם לייזר טאג"><label class="v3-opt"><input type="radio" name="laser" value="yes"><span>כן, עם לייזר</span></label><label class="v3-opt"><input type="radio" name="laser" value="no"><span>בלי לייזר</span></label></div>
-<small class="v3-q__note">לייזר טאג מגיל 7</small>
+<legend><i>3</i>לייזר טאג?</legend>
+<div class="v3-opts" role="radiogroup" aria-label="עם לייזר טאג"><label class="v3-opt"><input type="radio" name="laser" value="yes"><span>כן, עם לייזר טאג</span></label><label class="v3-opt"><input type="radio" name="laser" value="no"><span>בלי</span></label></div>
+<small class="v3-q__note">לייזר טאג מתאים לגילאי 7 ומעלה.</small>
 </fieldset>
 <p class="v3-book__err" id="v3BookErr" role="alert" hidden></p>
 <button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי <span class="v3-arr" aria-hidden="true">←</span></button>
+<p class="v3-book__fine">בלי התחייבות. התאריך נשמר רק אחרי סגירה.</p>
 </form>
 <div class="v3-sum" id="v3Sum" tabindex="-1" hidden>
 <span class="v3-sum__tag">ככה ההודעה הייתה מגיעה למתחם</span>
@@ -193,8 +194,8 @@
 <div class="v3-wrap">
 <h2 class="v3-h2">אתם רק מגיעים.</h2>
 <div class="v3-tabs v3-glass">
-<div class="v3-tabs__list" role="tablist" aria-label="על יום ההולדת"><button class="v3-tab" type="button" role="tab" id="v3t-inc" aria-controls="v3p-inc" aria-selected="true" tabindex="0">מה כלול</button><button class="v3-tab" type="button" role="tab" id="v3t-steps" aria-controls="v3p-steps" aria-selected="false" tabindex="-1">שלושה צעדים</button><button class="v3-tab" type="button" role="tab" id="v3t-rooms" aria-controls="v3p-rooms" aria-selected="false" tabindex="-1">החדרים</button><button class="v3-tab" type="button" role="tab" id="v3t-faq" aria-controls="v3p-faq" aria-selected="false" tabindex="-1">רגע לפני</button></div>
-<div class="v3-tabp" role="tabpanel" id="v3p-inc" aria-labelledby="v3t-inc"><ul class="v3-inc"><li><b>חדר פרטי</b><span>רק שלכם, לכל החגיגה.</span></li><li><b>הפעלה</b><span>מפעיל שמוביל את המסיבה מההתחלה.</span></li><li><b>כל מתחמי המשחק</b><span>ג'ימבורי, טרמפולינות, נינג'ה וארקייד.</span></li><li><b>פיצות, חטיפים ושתייה</b><span>לכל הילדים, בכל חבילה.</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-steps" aria-labelledby="v3t-steps" hidden><ol class="v3-steps"><li><b>בוחרים</b><span>תאריך, כמה ילדים ולייזר. שלוש לחיצות, כאן למעלה.</span></li><li><b>מאשרים</b><span>אנחנו חוזרים אליכם, בודקים יחד ומאשרים.</span></li><li><b>מגיעים</b><span>עם הילד והחברים. את כל השאר אנחנו עושים.</span></li></ol><p class="v3-tabs__end">וזה סגור.</p></div><div class="v3-tabp" role="tabpanel" id="v3p-rooms" aria-labelledby="v3t-rooms" hidden><ul class="v3-rooms"><li><b>18<small>מ"ר</small></b><span>מ-15 ילדים</span></li><li><b>25<small>מ"ר</small></b><span>מ-20 ילדים</span></li><li><b>60<small>מ"ר</small></b><span>מ-25 ילדים</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-faq" aria-labelledby="v3t-faq" hidden><div class="v3-faq"><details><summary>מאיזה גיל אפשר לייזר טאג?</summary><p>מגיל 7. לקטנים יותר יש ג'ימבורי, טרמפולינות וארקייד, וכולם משחקים.</p></details><details><summary>האוכל כלול?</summary><p>כן. פיצות, חטיפים ושתייה כלולים בכל חבילה.</p></details><details><summary>אפשר לחגוג בשישי?</summary><p>כן, עד שעתיים לפני כניסת השבת. בשבת ובחג המתחם סגור.</p></details><details><summary>יש יותר מ-30 ילדים?</summary><p>אין בעיה. מתקשרים ל-<a href="tel:+972527386018" dir="ltr">052-7386018</a>, ומתאימים לכם חדר.</p></details></div></div>
+<div class="v3-tabs__list" role="tablist" aria-label="על יום ההולדת"><button class="v3-tab" type="button" role="tab" id="v3t-inc" aria-controls="v3p-inc" aria-selected="true" tabindex="0">מה כלול</button><button class="v3-tab" type="button" role="tab" id="v3t-steps" aria-controls="v3p-steps" aria-selected="false" tabindex="-1">איך סוגרים</button><button class="v3-tab" type="button" role="tab" id="v3t-rooms" aria-controls="v3p-rooms" aria-selected="false" tabindex="-1">החדרים</button><button class="v3-tab" type="button" role="tab" id="v3t-faq" aria-controls="v3p-faq" aria-selected="false" tabindex="-1">שאלות של רגע לפני</button></div>
+<div class="v3-tabp" role="tabpanel" id="v3p-inc" aria-labelledby="v3t-inc"><ul class="v3-inc"><li><b>חדר פרטי</b><span>רק שלכם, לכל האירוע.</span></li><li><b>הפעלה</b><span>אנחנו מובילים את החגיגה, אתם מצלמים.</span></li><li><b>מתחמי המשחק</b><span>ג'ימבורי, טרמפולינות ומסלול נינג'ה.</span></li><li><b>פיצות, חטיפים ושתייה</b><span>בלי להביא כלום מהבית.</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-steps" aria-labelledby="v3t-steps" hidden><p class="v3-tabs__head">שלושה צעדים, וזה סגור.</p><ol class="v3-steps"><li><b>מתקשרים</b><span>או שולחים וואטסאפ. עונים לכם מהמתחם עצמו.</span></li><li><b>בוחרים תאריך וחדר</b><span>בודקים יחד מה פנוי בימים הקרובים, ומתאימים חדר למספר הילדים.</span></li><li><b>משריינים</b><span>התאריך שלכם. ביום האירוע אתם רק מגיעים.</span></li></ol></div><div class="v3-tabp" role="tabpanel" id="v3p-rooms" aria-labelledby="v3t-rooms" hidden><p class="v3-tabs__head">חדר לכל חגיגה.</p><ul class="v3-rooms"><li><b>18<small>מ"ר</small></b><span>מ-15 ילדים</span></li><li><b>25<small>מ"ר</small></b><span>מ-20 ילדים</span></li><li><b>60<small>מ"ר</small></b><span>מ-25 ילדים</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-faq" aria-labelledby="v3t-faq" hidden><div class="v3-faq"><details><summary>אפשר לסגור יום הולדת לימים הקרובים?</summary><p>כן. מתקשרים, בודקים יחד מה פנוי, וסוגרים באותה שיחה.</p></details><details><summary>כמה זה עולה?</summary><p>החל מ-79 ₪ לילד. המחיר הסופי תלוי במספר הילדים ובחבילה, ותקבלו אותו בשיחה.</p></details><details><summary>מאיזה גיל אפשר לייזר טאג?</summary><p>מגיל 7 ומעלה. לקטנים יותר יש ג'ימבורי, טרמפולינות ומסלול נינג'ה.</p></details><details><summary>מתי אתם פתוחים?</summary><p>א'-ה' <span dir="ltr">10:00-19:30</span>. שישי וערבי חג עד שעתיים לפני כניסת השבת. שבת וחג: סגור.</p></details><details><summary>איפה אתם?</summary><p>יוחנן הסנדלר 10, בני ברק. <a href="https://waze.com/ul?q=%D7%99%D7%95%D7%97%D7%A0%D7%9F%20%D7%94%D7%A1%D7%A0%D7%93%D7%9C%D7%A8%2010%20%D7%91%D7%A0%D7%99%20%D7%91%D7%A8%D7%A7&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze ←</a></p></details></div></div>
 <a class="v3-btn v3-tabs__cta" href="#boss" data-cta="party">לבדיקת תאריך <span class="v3-arr" aria-hidden="true">←</span></a>
 </div>
 <div class="v3-shots"><figure class="v3-shot"><img src="assets/site/photo-jimbori.jpg" alt="ילדים משחקים בג'ימבורי" loading="lazy" decoding="async"><figcaption>ג'ימבורי</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-ninja.jpg" alt="מסלול הנינג'ה" loading="lazy" decoding="async"><figcaption>נינג'ה וטרמפולינות</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-laser.jpg" alt="קבוצת ילדים בזירת הלייזר" loading="lazy" decoding="async"><figcaption>לייזר טאג</figcaption></figure></div>
