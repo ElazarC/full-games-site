@@ -570,4 +570,9 @@ html:has(body.v3) { overflow-x:clip; scroll-behavior:smooth; }
 .v3-vote.is-tab .v3-vote__tab { opacity:1; visibility:visible; translate:0 0; pointer-events:auto; transition:translate 360ms cubic-bezier(.2,.9,.25,1.1) 200ms, opacity 200ms ease 200ms; }
 .v3-vote__tab:hover { filter:brightness(1.1); }
 .v3-vote :focus-visible { outline:3px solid #22D3EE; outline-offset:3px; }
+.v3-vote__cd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:8px 12px; font-size:13px; color:#EAEDF5; background:rgba(43,98,255,.14); border:1px solid rgba(43,98,255,.35); border-radius:10px; }
+.v3-vote__cd b, .v3-vote__tab-cd { font-family:'IBM Plex Mono', ui-monospace, monospace; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+.v3-vote__cd b { font-size:17px; color:#22D3EE; }
+.v3-vote__tab-cd { display:inline-block; margin-top:6px; font-size:13px; opacity:.92; }
+.v3-vote.is-closed .v3-vote__go, .v3-vote.is-closed .v3-vote__tab-cd { display:none; }
 @media (prefers-reduced-motion: reduce) { .v3-vote__card, .v3-vote__tab { transition:none !important; } }

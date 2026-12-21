@@ -417,26 +417,37 @@ def build(mobile_menu_unused, write):
 <script src="%s"></script>
 <script src="%s"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = '%s'; document.body.appendChild(s); }</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=Rubik:wght@400;500;700&amp;display=swap">
 <aside class="v3-vote" id="v3-vote" hidden>
   <div class="v3-vote__card" id="v3-vote-card" role="dialog" aria-labelledby="v3-vote-t" aria-describedby="v3-vote-d">
     <button class="v3-vote__x" type="button" data-vote-close aria-label="סגירת חלון ההצבעה">×</button>
     <div class="v3-vote__brand" aria-label="CONNECTS"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><defs><linearGradient id="cxg" x1="0.05" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="0.5" stop-color="#2B62FF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cxg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="160 66.2" transform="rotate(43 50 50)"/><circle cx="78" cy="50" r="8.5" fill="#22D3EE"/></svg><span>CONNECTS</span></div>
     <p class="v3-vote__t" id="v3-vote-t">נו, איך האתר?</p>
     <p class="v3-vote__d" id="v3-vote-d">האתר הזה משתתף בתחרות של קורס וייבליינר. אהבתם? כנסו לעמוד התחרות ותנו לייק לאתר של אלעזר כהן. לוקח שתי שניות ועוזר המון 💛</p>
+    <p class="v3-vote__cd"><span data-vote-cdl>ההצבעה נסגרת בעוד</span> <b dir="ltr">--:--:--</b></p>
     <a class="v3-vote__go" href="https://ops.smartmall.co.il/l/fun-games" target="_blank" rel="noopener" data-cta="vote">כנסו להצביע</a>
   </div>
-  <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה">הצביעו 💛</button>
+  <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה">הצביעו 💛 · <b class="v3-vote__tab-cd">-:--</b></button>
 </aside>
 <script>
 (function(){
-  var END=Date.parse('2026-12-22T08:00:00Z'); /* 10:00 Israel time */
+  var END=Date.parse('2026-12-22T08:00:00Z'); /* card shown until 10:00 Israel time */
+  var VOTE_END=Date.parse('2026-12-22T07:00:00Z'); /* voting closes 09:00 Israel time */
   if(Date.now()>=END) return;
   var root=document.getElementById('v3-vote'); if(!root) return;
   var card=root.querySelector('.v3-vote__card'), tab=root.querySelector('.v3-vote__tab'), KEY='fg-vote-closed';
   var closed=false; try{closed=localStorage.getItem(KEY)==='1';}catch(e){}
   function open(byUser){ root.classList.add('is-open'); root.classList.remove('is-tab'); tab.setAttribute('aria-expanded','true'); if(byUser){ setTimeout(function(){ root.querySelector('.v3-vote__go').focus(); },60); } }
   function close(){ root.classList.remove('is-open'); root.classList.add('is-tab'); tab.setAttribute('aria-expanded','false'); try{localStorage.setItem(KEY,'1');}catch(e){} if(card.contains(document.activeElement)) tab.focus(); }
+  var cdCard=root.querySelector('.v3-vote__cd b'), cdTab=root.querySelector('.v3-vote__tab-cd'), cdl=root.querySelector('[data-vote-cdl]'), timer=0;
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){ var ms=VOTE_END-Date.now();
+    if(ms<=0){ cdl.textContent='ההצבעה נסגרה, תודה! 💛'; cdCard.textContent=''; cdTab.textContent=''; root.classList.add('is-closed'); clearInterval(timer); timer=0; return; }
+    var t=Math.floor(ms/1000), h=Math.floor(t/3600), m=pad(Math.floor(t%%3600/60));
+    cdCard.textContent=pad(h)+':'+m+':'+pad(t%%60); cdTab.textContent=h+':'+m; }
+  function run(){ if(timer||Date.now()>=VOTE_END){ tick(); return; } tick(); timer=setInterval(tick,1000); }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ clearInterval(timer); timer=0; } else run(); });
+  run();
   root.hidden=false;
   if(closed){ root.classList.add('is-tab'); }
   else {
