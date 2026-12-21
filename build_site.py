@@ -382,3 +382,11 @@ emit(pages.WRAP % home_v2.body(), 'index-v2.html', 'Full Games חולון | ג\'
 import home_v3
 home_v3.build(mobile('index-v3.html').replace('href="index.html"', 'href="index-v3.html"').replace('class="fg-mob__benefit" href="partners.html"', 'class="fg-mob__benefit" href="#benefits"'),
               lambda name, html: open(name, 'w', encoding='utf-8', newline='\n').write(html))
+
+# Only V3 is on the site. The old pages (V1, V2 and the V1 inner pages) are kept in the branch archive-old-versions.
+import os
+OLD = ['index-v2.html', 'birthday.html', 'jimbori.html', 'jump.html', 'arcade.html', 'laser.html', 'prices.html', 'info.html', 'contact.html',
+       'partners.html', 'terms.html', 'accessibility.html', 'tickets.html', 'worlds.html']
+for f in OLD:
+    if os.path.exists(f): os.remove(f)
+open('404.html', 'w', encoding='utf-8', newline='\n').write(home_v3.STUB)   # any old or wrong address lands on the site itself

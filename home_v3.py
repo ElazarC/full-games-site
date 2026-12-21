@@ -17,7 +17,14 @@ TEL = 'tel:+972527386018'
 ADDRESS = 'יוחנן הסנדלר 10, בני ברק'
 WAZE = 'https://waze.com/ul?q=%D7%99%D7%95%D7%97%D7%A0%D7%9F%20%D7%94%D7%A1%D7%A0%D7%93%D7%9C%D7%A8%2010%20%D7%91%D7%A0%D7%99%20%D7%91%D7%A8%D7%A7&navigate=yes'
 PRICE = 79          # per child, "החל מ" (decided 2026-12-21)
-SITE = 'https://elazarc.github.io/full-games-site/'
+SITE = 'https://fun-games.connects.co.il/'
+STUB = '''<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>פאן גיימס</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="./">
+<meta http-equiv="refresh" content="0; url=./">
+<script>location.replace('./' + location.search + location.hash);</script>
+</head><body><a href="./">פאן גיימס</a></body></html>
+'''
 BRAND_HE = 'פאן גיימס'   # the name a club member searches for
 CREDIT = 'עיצוב ופיתוח: אלעזר כהן, CONNECTS'
 WA_NUM = '972527386018'
@@ -372,7 +379,8 @@ def build(mobile_menu_unused, write):
 <link rel="apple-touch-icon" href="assets/site/fun-games-icon-180.png">
 <meta property="og:title" content="%s">
 <meta property="og:description" content="%s">
-<meta property="og:url" content="%sindex-v3.html">
+<meta property="og:url" content="%s">
+<link rel="canonical" href="%s">
 <meta property="og:image" content="%sassets/og/og-fun.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -404,8 +412,9 @@ def build(mobile_menu_unused, write):
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = '%s'; document.body.appendChild(s); }</script>
 </body>
 </html>
-''' % (title, desc, title, desc, SITE, SITE, v('css/bundle.css'), v('css/site.css'), v('css/v3.css'), header(), body(), footer(), dock(), dial(), club(),
+''' % (title, desc, title, desc, SITE, SITE, SITE, v('css/bundle.css'), v('css/site.css'), v('css/v3.css'), header(), body(), footer(), dock(), dial(), club(),
        v('js/site.js'), v('js/v3/ui.js'), v('js/v3/world.js'))
     html = html.replace('–', '-').replace('—', '-')   # no long dashes anywhere on the page (house rule)
-    write('index-v3.html', html)
+    write('index.html', html)   # the site is V3 alone: it opens at the root
+    write('index-v3.html', STUB)   # links already shared to index-v3.html keep working
     return html
