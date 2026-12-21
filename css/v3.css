@@ -559,6 +559,14 @@ html:has(body.v3) { overflow-x:clip; scroll-behavior:smooth; }
 .v3-vote__brand { display:flex; align-items:center; gap:8px; margin:0 0 12px; direction:ltr; justify-content:flex-end; }
 .v3-vote__brand svg { flex:none; display:block; }
 .v3-vote__brand span { font-weight:700; font-size:14px; letter-spacing:.16em; color:#EAEDF5; }
+/* CONNECTS "wordmark reveal" from the brand kit: the arc draws, the node pops, the word slides in */
+@keyframes cx-draw { 0% { stroke-dasharray:0 226.2; } 42%, 100% { stroke-dasharray:160 66.2; } }
+@keyframes cx-node-in { 0%, 38% { transform:scale(0); opacity:0; } 55% { transform:scale(1.35); opacity:1; } 68%, 100% { transform:scale(1); opacity:1; } }
+@keyframes cx-word-in { 0%, 50% { opacity:0; transform:translateX(14px); } 72%, 100% { opacity:1; transform:translateX(0); } }
+.v3-vote.is-open .v3-vote__arc { animation:cx-draw 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.v3-vote.is-open .v3-vote__node { transform-origin:78px 50px; animation:cx-node-in 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.v3-vote.is-open .v3-vote__brand span { animation:cx-word-in 3s cubic-bezier(.2,.8,.2,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .v3-vote .v3-vote__arc, .v3-vote .v3-vote__node, .v3-vote .v3-vote__brand span { animation:none; } }
 .v3-vote__t { margin:0 0 6px; font-weight:700; font-size:24px; line-height:1.15; color:#fff; }
 .v3-vote__d { margin:0 0 16px; font-size:14.5px; line-height:1.5; color:#8A93AD; }
 .v3-vote__go { display:flex; align-items:center; justify-content:center; height:46px; padding:0 20px; font-family:Rubik, var(--text); font-weight:700; font-size:16px; color:#fff; text-decoration:none; background:linear-gradient(110deg,#5B8CFF 0%,#2B62FF 50%,#22D3EE 100%); border-radius:12px; box-shadow:0 12px 26px -12px rgba(43,98,255,.9); transition:filter 160ms ease, transform 160ms ease; }
