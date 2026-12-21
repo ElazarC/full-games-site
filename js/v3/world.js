@@ -329,7 +329,8 @@ function boot(){
   const pathA = new THREE.CatmullRomCurve3([FOOT.clone(), V(-2.6, 1.7, -1.5), hoops[0].position.clone(), V(-3.2, -1.0, -7.5), hoops[1].position.clone(), V(-2.3, -2.2, -14), hoops[2].position.clone(), V(-0.4, -2.0, -20.6), V(0, -3.4, -22)], false, 'catmullrom', 0.5);
   /* where his hands are: a free spot on the screen, beside the words on a wide screen and under them on a phone */
   const hNdc = V(0, 0, 0), hDir = V(0, 0, 0);
-  const catchImg = document.querySelector('.v3-catch img'), dropSec = document.getElementById('drop'), cR = V(0, 0, 0), cA = V(0, 0, 0), cB = V(0, 0, 0);
+  const catchImg = document.querySelector('.v3-catch img'), catchFig = document.querySelector('.v3-catch'), hlEl = document.querySelector('.v3-hl'); if (catchImg && catchImg.decode) setTimeout(() => catchImg.decode().catch(() => {}), 1200);   /* decoded early, not on its first frame on screen */
+  const _c0 = 0, dropSec = document.getElementById('drop'), kR = V(0, 0, 0), kA = V(0, 0, 0), kB = V(0, 0, 0);
   function holdPoint(out){
     if (catchImg && catchImg.offsetWidth) {
       /* the real place of his hands on the screen, and the depth at which the ball is as big as the ball drawn there */
@@ -337,9 +338,9 @@ function boot(){
       hNdc.set((sx - cr.left) / cr.width * 2 - 1, -((sy - cr.top) / cr.height) * 2 + 1, 0.5).unproject(cam);
       hDir.copy(hNdc).sub(cam.position).normalize();
       out.copy(cam.position).addScaledVector(hDir, 10);
-      cR.set(1, 0, 0).applyQuaternion(cam.quaternion);
-      cA.copy(out).project(cam); cB.copy(out).addScaledVector(cR, BR * 2).project(cam);
-      const got = Math.abs(cB.x - cA.x) / 2 * cr.width;
+      kR.set(1, 0, 0).applyQuaternion(cam.quaternion);
+      kA.copy(out).project(cam); kB.copy(out).addScaledVector(kR, BR * 2).project(cam);
+      const got = Math.abs(kB.x - kA.x) / 2 * cr.width;
       return out.copy(cam.position).addScaledVector(hDir, 10 * got / Math.max(4, want));
     }
     const portrait = innerWidth / innerHeight < 0.95;
@@ -832,8 +833,8 @@ function boot(){
       /* the hold shown on the page: the glass, the lime under "בידיים", Gaimi growing with the ball and swinging as he passes it */
       const w = stage === 0 ? smooth(range(ub, 1.46, HOLD_A)) * (1 - smooth(range(ub, HOLD_B, 2.52))) : 0;
       const grow = stage === 0 ? Math.sin(clamp(range(ub, HOLD_A - 0.08, HOLD_B + 0.08)) * Math.PI) : 0, pass = stage === 0 ? Math.sin(clamp(range(ub, HOLD_B - 0.02, 2.52)) * Math.PI) : 0;
-      if (Math.abs(w - lastHold) > 0.004 || Math.abs(grow - lastGrow) > 0.004) { dropSec.style.setProperty('--hold', w.toFixed(3)); dropSec.style.setProperty('--grow', grow.toFixed(3)); dropSec.style.setProperty('--pass', pass.toFixed(3)); lastHold = w; lastGrow = grow; }
-      const held = w > 0.985; if (held !== heldOn) { heldOn = held; dropSec.classList.toggle('is-held', held); }
+      if (Math.abs(w - lastHold) > 0.004 || Math.abs(grow - lastGrow) > 0.004) { if (hlEl) hlEl.style.setProperty('--hold', w.toFixed(3)); if (catchFig) { catchFig.style.setProperty('--grow', grow.toFixed(3)); catchFig.style.setProperty('--pass', pass.toFixed(3)); } lastHold = w; lastGrow = grow; }   /* on the two small layers only: a variable on the section restyled the blurred glass every frame */
+      const held = w > 0.985; if (held !== heldOn) { heldOn = held; if (catchFig) catchFig.classList.toggle('is-held', held); }
     }
     placeHint();
     if (ev) { if (ev(dt)) ev = null; }
