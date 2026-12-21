@@ -354,9 +354,10 @@ def build(mobile_menu_unused, write):
 <link rel="stylesheet" href="%s">
 <link rel="stylesheet" href="%s">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v3-static');</script>
+<script>(function(d){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('v3-static'); return; } d.classList.add('v3-loading'); })(document.documentElement);</script>
 </head>
 <body class="v3">
+<div class="v3-loader" id="v3Loader" aria-hidden="true"><div class="v3-loader__stage"><i class="v3-loader__ball"></i><i class="v3-loader__shadow"></i><b class="v3-loader__word">יום מלא בכיף</b><span class="v3-loader__floor"></span></div></div>
 <a class="v3-skip" href="#pick">דלגו לתוכן</a>
 <div class="v3-sky" id="v3Sky" aria-hidden="true"></div>
 <div class="v3-edge" aria-hidden="true"></div>

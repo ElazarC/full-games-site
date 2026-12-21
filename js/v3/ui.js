@@ -112,4 +112,12 @@
 
   /* ---- no WebGL: the world module marks the page static; if the module never loads at all, do it here */
   window.addEventListener('load', function(){ setTimeout(function(){ if (!window.FGWorld || !FGWorld.ready) document.documentElement.classList.add('v3-static'); }, 6000); });
+  /* the loader: out once the world has drawn (or at 3.5s whatever happens), never before 1.2s */
+  (function(){
+    var root = document.documentElement, el = document.getElementById('v3Loader');
+    if (!el || !root.classList.contains('v3-loading')) return;
+    var t0 = performance.now(), done = false;
+    function out(){ if (done) return; done = true; el.classList.add('is-out'); root.classList.remove('v3-loading'); root.setAttribute('data-loaded', ''); setTimeout(function(){ el.remove(); }, 800); }
+    (function wait(){ if (done) return; var t = performance.now() - t0; if ((window.FGWorld && (FGWorld.ready || FGWorld.failed) && t > 1200) || t > 3500) out(); else setTimeout(wait, 100); })();
+  })();
 })();

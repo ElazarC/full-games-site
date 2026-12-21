@@ -22,11 +22,12 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/heebo-hebrew-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=a40a16fc">
-<link rel="stylesheet" href="css/v3.css?v=53eca06f">
+<link rel="stylesheet" href="css/v3.css?v=09707a9e">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v3-static');</script>
+<script>(function(d){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('v3-static'); return; } d.classList.add('v3-loading'); })(document.documentElement);</script>
 </head>
 <body class="v3">
+<div class="v3-loader" id="v3Loader" aria-hidden="true"><div class="v3-loader__stage"><i class="v3-loader__ball"></i><i class="v3-loader__shadow"></i><b class="v3-loader__word">יום מלא בכיף</b><span class="v3-loader__floor"></span></div></div>
 <a class="v3-skip" href="#pick">דלגו לתוכן</a>
 <div class="v3-sky" id="v3Sky" aria-hidden="true"></div>
 <div class="v3-edge" aria-hidden="true"></div>
@@ -262,7 +263,7 @@
 </div>
 </div>
 <script src="js/site.js?v=6f92e7c6"></script>
-<script src="js/v3/ui.js?v=46e1a52c"></script>
+<script src="js/v3/ui.js?v=8be8f605"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/v3/world.js?v=c9a81726'; document.body.appendChild(s); }</script>
 </body>
 </html>
