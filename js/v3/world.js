@@ -322,7 +322,7 @@ function boot(){
   const pathB = new THREE.CatmullRomCurve3([V(0.4, -5.0, -22.4), V(1.8, -4.0, -24.4), hoops[3].position.clone(), V(5.4, -5.3, -29.2), hoops[4].position.clone(), V(7.8, -5.6, -34.4), V(8, -6.2, -36)], false, 'catmullrom', 0.5);
 
   /* ================================================================ POOL PHYSICS (spheres in a round tub) */
-  const NB = coarse ? 150 : 230, PR = 0.27, BIG = 0;                     /* body 0 is the travelling ball when it is in the pool */
+  const NB = coarse ? 130 : 175, PR = 0.27, BIG = 0;   /* about as many as fill the tub to its rim, so a push spills a few and the rest stay */                     /* body 0 is the travelling ball when it is in the pool */
   const px = new Float32Array(NB + 1), py = new Float32Array(NB + 1), pz = new Float32Array(NB + 1), vx = new Float32Array(NB + 1), vy = new Float32Array(NB + 1), vz = new Float32Array(NB + 1), pr = new Float32Array(NB + 1), pm = new Float32Array(NB + 1);
   const ballsMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(PR, 18, 12), mat(0xffffff, { roughness: 0.3 }), NB); pool.add(ballsMesh);
   const palette = [C.aqua, C.sun, C.violet, C.mint, C.pink].map((c) => new THREE.Color(c));   /* no orange: there is only one orange ball */
@@ -332,8 +332,8 @@ function boot(){
     ballsMesh.setColorAt(i - 1, palette[i % palette.length]);
   }
   pr[BIG] = 0.44; pm[BIG] = 7; py[BIG] = -50;
-  let bigIn = false, poolAwake = 0, poolSurf = 1, splashed = true;   /* poolSurf: the top of the balls under the drop; splashed: the landing has happened */
-  const cell = PR * 2.05, grid3 = new Map(), dummy = new THREE.Object3D();
+  let bigIn = false, poolAwake = 0, poolQuiet = 0, poolSurf = 1, splashed = true;   /* poolSurf: the top of the balls under the drop; splashed: the landing has happened */
+  const cell = PR * 2.05, grid3 = new Map(), dummy = new THREE.Object3D(), RIM_R = TUB + 0.25, RIM_Y = 0.42, RIM_T = 0.5;   /* the tub's rim, as drawn */
   function poolStep(dt){
     const n0 = bigIn ? 0 : 1, G = 14;
     for (let i = n0; i <= NB; i++) { vy[i] -= G * dt; px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt; }
@@ -362,30 +362,54 @@ function boot(){
           }
         }
       }
-      for (let i = n0; i <= NB; i++) {                                 /* floor and the round wall */
-        if (py[i] < pr[i]) { py[i] = pr[i]; if (vy[i] < 0) vy[i] *= -0.3; vx[i] *= 0.94; vz[i] *= 0.94; }
+      for (let i = n0; i <= NB; i++) {                                 /* the floor, the wall, and the soft round rim the balls roll over */
         const rr = Math.hypot(px[i], pz[i]), lim = TUB - pr[i];
-        if (rr > lim && py[i] < 1.5) { const k = lim / rr; px[i] *= k; pz[i] *= k; const nx = px[i] / lim, nz = pz[i] / lim, vn = vx[i] * nx + vz[i] * nz; if (vn > 0) { vx[i] -= 1.4 * vn * nx; vz[i] -= 1.4 * vn * nz; } }
+        if (rr < TUB && py[i] < pr[i]) { py[i] = pr[i]; if (vy[i] < 0) vy[i] *= -0.3; vx[i] *= 0.94; vz[i] *= 0.94; }
+        if (rr > lim && rr < TUB + 0.2 && py[i] < RIM_Y) { const k = lim / rr; px[i] *= k; pz[i] *= k; const nx = px[i] / lim, nz = pz[i] / lim, vn = vx[i] * nx + vz[i] * nz; if (vn > 0) { vx[i] -= 1.4 * vn * nx; vz[i] -= 1.4 * vn * nz; } }
+        /* the rim is a torus: a ball that reaches it is pushed off its surface, so it rolls back in or over the edge and out */
+        if (i !== BIG && rr > 1e-4) {
+          const cx = px[i] / rr * RIM_R, cz = pz[i] / rr * RIM_R, ex = px[i] - cx, ey = py[i] - RIM_Y, ez = pz[i] - cz, d = Math.hypot(ex, ey, ez), min = RIM_T + pr[i];
+          if (d < min && d > 1e-4) { const nx = ex / d, ny = ey / d, nz = ez / d, o = min - d; px[i] += nx * o; py[i] += ny * o; pz[i] += nz * o; const vn = vx[i] * nx + vy[i] * ny + vz[i] * nz; if (vn < 0) { vx[i] -= 1.3 * vn * nx; vy[i] -= 1.3 * vn * ny; vz[i] -= 1.3 * vn * nz; } }
+        }
       }
     }
     let e = 0;
-    for (let i = n0; i <= NB; i++) { vx[i] *= 0.992; vy[i] *= 0.992; vz[i] *= 0.992; e += Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(vz[i]); }
+    for (let i = n0; i <= NB; i++) {
+      vx[i] *= 0.992; vy[i] *= 0.992; vz[i] *= 0.992; e += Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(vz[i]);
+      /* a ball that spilled over the edge falls away under the island, then rains back into the tub from above */
+      if (i !== BIG && py[i] < -7) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (TUB - PR * 2); px[i] = Math.cos(a) * r; pz[i] = Math.sin(a) * r; py[i] = 3.4 + Math.random() * 1.6; vx[i] = vz[i] = 0; vy[i] = -1.5; e += 3; }
+    }
     return e / NB;
   }
+  function poolFalling(){ for (let i = 1; i <= NB; i++) if (py[i] < RIM_Y - 0.3 && Math.hypot(px[i], pz[i]) > TUB + 0.1) return true; return false; }
   function poolPaint(){
     for (let i = 1; i <= NB; i++) { dummy.position.set(px[i], py[i], pz[i]); dummy.updateMatrix(); ballsMesh.setMatrixAt(i - 1, dummy.matrix); }
     ballsMesh.instanceMatrix.needsUpdate = true;
   }
-  for (let s = 0; s < 240; s++) poolStep(1 / 60);                        /* let them settle before anyone looks */
+  for (let pass = 0; pass < 4; pass++) {                                /* let them settle before anyone looks; any that rolled out go back in */
+    for (let s = 0; s < 240; s++) poolStep(1 / 60);
+    let out = 0; for (let i = 1; i <= NB; i++) if (Math.hypot(px[i], pz[i]) > TUB - PR * 0.5) { out++; const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (TUB - PR * 2); px[i] = Math.cos(a) * r; pz[i] = Math.sin(a) * r; py[i] = 1.6 + Math.random(); vx[i] = vy[i] = vz[i] = 0; }
+    if (!out) break;
+  }
   for (let i = 1; i <= NB; i++) { vx[i] = vy[i] = vz[i] = 0; }
   poolPaint();
   function poolPoke(x, z, power){                                       /* something lands or pushes at (x, z) in the pool's own coordinates */
     for (let i = 1; i <= NB; i++) {
       const dx = px[i] - x, dz = pz[i] - z, d = Math.hypot(dx, dz), reach = 1.8;
       if (d > reach) continue; const f = Math.pow(1 - d / reach, 1.25) * power;
-      vx[i] += (dx / (d + 0.05)) * 2.8 * f; vz[i] += (dz / (d + 0.05)) * 2.8 * f; vy[i] += (4.2 + Math.random() * 3.2) * f;   /* out and up, the nearest the most */
+      vx[i] += (dx / (d + 0.05)) * 3.4 * f; vz[i] += (dz / (d + 0.05)) * 3.4 * f; vy[i] += (4.6 + Math.random() * 3.6) * f;   /* out and up, the nearest the most: enough that a few go over the rim */
     }
-    poolAwake = 240;
+    poolAwake = 240; poolQuiet = 0;
+  }
+  function poolSweep(x, z, mx, mz){                                    /* a hand moving through the balls: they go with it, and roll up its wake */
+    const sp = Math.min(Math.hypot(mx, mz), 2.4); if (sp < 0.02) return;
+    const ux = mx / sp, uz = mz / sp;
+    for (let i = 1; i <= NB; i++) {
+      const dx = px[i] - x, dz = pz[i] - z, d = Math.hypot(dx, dz), reach = 0.95; if (d > reach) continue;
+      const f = (1 - d / reach) * sp;
+      vx[i] += ux * 5.2 * f + (dx / (d + 0.05)) * 0.9 * f; vz[i] += uz * 5.2 * f + (dz / (d + 0.05)) * 0.9 * f; vy[i] += (1.2 + Math.random() * 1.4) * f;
+    }
+    poolAwake = Math.max(poolAwake, 160); poolQuiet = 0;
   }
 
   /* ================================================================ TRAMPOLINE: Elazar's spring mesh, laid out as a round mat */
@@ -780,7 +804,7 @@ function boot(){
     hoops.forEach((h, i) => { const d = h.position.distanceTo(B.p), near = B.on ? clamp(1 - d / 1.6) : 0; h.userData.base += (1 + near * 0.28 - h.userData.base) * 0.2; h.scale.setScalar(h.userData.base); h.material.emissiveIntensity = 0.12 + near * 0.9; h.material.opacity = clamp((h.position.distanceTo(cam.position) - 2.2) / 3.5); h.visible = h.material.opacity > 0.02; });
 
     /* --- physics that is awake */
-    if (poolAwake > 0 && u > 1.6 && u < 4.6) { const e = poolStep(dt); poolPaint(); poolAwake = e > 0.02 ? Math.max(poolAwake - 1, 30) : poolAwake - 1; }
+    if (poolAwake > 0 && u > 1.6 && u < 4.6) { const e = poolStep(dt); poolPaint(); poolQuiet++; poolAwake = (e > 0.02 || poolFalling()) && poolQuiet < 600 ? Math.max(poolAwake - 1, 30) : poolAwake - 1; }
     if (trAwake > 0 || tw.on) { const e = trampStep(); trAwake = e > 0.02 || tw.on ? Math.max(trAwake - 1, 20) : trAwake - 1; }
 
     /* --- effects */
@@ -818,6 +842,17 @@ function boot(){
 
   /* ================================================================ TOUCH: the pool and the mat answer a tap */
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), plane = new THREE.Plane(), hitP = V(0, 0, 0);
+  let lastSweep = null;
+  canvas.addEventListener('pointermove', (e) => {                       /* hovering a mouse, or dragging a finger, through the pool */
+    if (uShown < 2.2 || uShown > 3.6) { lastSweep = null; return; }
+    const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, cam); plane.set(V(0, 1, 0), -(POOL.y + 1.0));
+    if (!ray.ray.intersectPlane(plane, hitP) || Math.hypot(hitP.x - POOL.x, hitP.z - POOL.z) > TUB) { lastSweep = null; return; }
+    const x = hitP.x - POOL.x, z = hitP.z - POOL.z;
+    if (lastSweep) poolSweep(x, z, (x - lastSweep.x) * 6, (z - lastSweep.z) * 6);
+    lastSweep = { x, z };
+  }, { passive: true });
+  canvas.addEventListener('pointerleave', () => { lastSweep = null; });
   canvas.addEventListener('pointerdown', (e) => {
     if (uShown >= 7) return;
     const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -831,6 +866,8 @@ function boot(){
   API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
   API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), dpr: renderer.getPixelRatio(), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
   API.shot = () => ({ beamOn: +beamOn.toFixed(2), from: SHOT_FROM.toArray().map((v) => +v.toFixed(2)), to: TARGET.toArray().map((v) => +v.toFixed(2)), len: +shot.scale.y.toFixed(2) });
+  API.pool = () => { let out = 0, top = 0; for (let i = 1; i <= NB; i++) { if (Math.hypot(px[i], pz[i]) > TUB) out++; top = Math.max(top, py[i]); } return { out, top: +top.toFixed(2), awake: poolAwake }; };
+  API.poke = (x, z, p) => poolPoke(x, z, p);
   API.measure = measure;
   API.snap = () => { uShown = uAt(scrollY); };
   API.tick = step;                                                      /* one frame on demand (tests, or a tab that gets no animation frames) */

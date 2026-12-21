@@ -117,8 +117,8 @@
 /* stations */
 .v3-hint { display:flex; align-items:flex-start; gap:2px; margin:18px 0 0; color:var(--coral); pointer-events:none; }
 .v3-hint span { font-family:var(--display); font-size:var(--fs-3); font-weight:700; line-height:1; color:var(--lime); -webkit-text-stroke:5px var(--ink); paint-order:stroke fill; transform:rotate(-7deg); animation:v3-breathe 2.4s ease-in-out infinite; }
-.v3-hint svg { flex:none; margin-top:18px; color:var(--ink); transform:scaleX(-1) rotate(8deg); animation:v3-nudge 1.6s ease-in-out infinite; }
-@keyframes v3-nudge { 0%, 100% { translate:0 0; } 50% { translate:-6px 6px; } }
+.v3-hint svg { flex:none; margin-top:6px; color:var(--ink); animation:v3-nudge 1.6s ease-in-out infinite; }   /* points back, up and left, at the pool */
+@keyframes v3-nudge { 0%, 100% { translate:0 0; } 50% { translate:-7px -4px; } }
 @keyframes v3-breathe { 0%, 100% { opacity:1; } 50% { opacity:.55; } }   /* a soft pulse, never a flash */
 
 /* arcade: held still while the camera goes round the machine and into its screen */
@@ -444,3 +444,4 @@ html:has(body.v3) { overflow-x:clip; scroll-behavior:smooth; }
 @media (max-width:1100px) { .v3-foot__gaimi { width:110px; margin-inline-start:auto; } }
 @media (max-width:620px) { .v3-foot__gaimi { width:84px; } .v3-foot__obj { width:46px; height:46px; top:-16px; } }
 .v3-foot a.v3-btn { color:var(--ink); }   /* the footer's link colour must not wash out its buttons */
+@media (max-width:620px) { .v3-hint svg { width:84px; height:63px; margin-top:22px; transform:rotate(-90deg); } }   /* on a phone the pool is below the words: the arrow turns down to it */

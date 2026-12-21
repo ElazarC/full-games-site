@@ -336,7 +336,7 @@ def dial():
 def body():
     pool = station('jimbori', 3, 'day', 'start', 'גילאי 0-6', 'צוללים פנימה.',
                    "בריכת הכדורים של הג'ימבורי מחכה לקפיצה הראשונה. מתקנים רכים וצבעוניים ומתחם ייעודי לתינוקות.",
-                   extra='<p class="v3-hint" aria-hidden="true"><span>געו בכדורים!</span><svg viewBox="0 0 120 90" width="120" height="90"><path d="M10 12 C 50 4, 96 20, 98 70" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M84 58 L98 74 L110 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>', pic=still('assets/props/jimbori.webp'))
+                   extra='<p class="v3-hint" aria-hidden="true"><span>געו בכדורים!</span><svg viewBox="0 0 120 90" width="120" height="90"><path d="M112 64 C 84 82, 42 74, 16 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 54 L15 33 L35 39" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>', pic=still('assets/props/jimbori.webp'))
     jump = station('jump', 4, 'day', 'end', 'לכל הגילאים', 'קפיצה אחת ואתם בפנים.',
                    "טרמפולינות לכל הגילאים, בור ספוגים לנחיתות רכות ומסלול נינג'ה שמאתגר גם את הגדולים.", pic=still('assets/v2/trampoline.webp'))
     laser = station('laser', 8, 'night', 'start', 'מגיל 7 · בתיאום מראש', 'הקרב הכי צבעוני בעיר.',
