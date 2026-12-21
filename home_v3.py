@@ -303,7 +303,7 @@ def finale():
 
 def footer():
     """Logo and line, then three tiles (where, hours, talk to us), each with its own object, and Gaimi standing by with a
-    notepad (Magnific, assets/v2/gaimi-write.webp)."""
+    notepad (assets/v2/gaimi-write.webp)."""
     balls = ''.join('<img src="assets/site/ball-%s.webp" alt="">' % c for c in ('turquoise', 'yellow', 'indigo', 'turquoise', 'yellow', 'indigo', 'turquoise'))
     return '''<footer class="v3-foot">
 <div class="v3-foot__balls" aria-hidden="true">%s</div>

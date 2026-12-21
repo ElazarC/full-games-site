@@ -62,7 +62,7 @@ function boot(){
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; return m;
   }
-  /* ---- the toys made for this world in Magnific (picture in Gaimi's style -> Tripo 3D -> assets/v3/*.glb). Each is loaded
+  /* ---- the toys made for this world (assets/v3/*.glb, in Gaimi's style). Each is loaded
      once and cloned; until it arrives (or if it never does) the simple shape it replaces stays, so nothing pops in. */
   const toyLoader = new GLTFLoader(), toys = {};
   function toy(name, use){
