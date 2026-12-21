@@ -445,7 +445,7 @@ def build(mobile_menu_unused, write):
     if(Date.now()>=END){ clearInterval(timer); timer=0; root.remove(); return; }
     if(ms<=0){ cdl.textContent='הזדמנות אחרונה להצביע!'; cdCard.textContent=''; cdTab.textContent=''; root.classList.add('is-last'); return; }
     var t=Math.floor(ms/1000), h=Math.floor(t/3600), m=pad(Math.floor(t%%3600/60));
-    cdCard.textContent=pad(h)+':'+m+':'+pad(t%%60); cdTab.textContent=h+':'+m; }
+    cdCard.textContent=pad(h)+':'+m+':'+pad(t%%60); cdTab.textContent=h+':'+m+':'+pad(t%%60); }
   function run(){ tick(); if(!timer && root.isConnected) timer=setInterval(tick,1000); }
   document.addEventListener('visibilitychange',function(){ if(document.hidden){ clearInterval(timer); timer=0; } else run(); });
   run();

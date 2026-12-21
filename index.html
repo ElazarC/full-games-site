@@ -25,7 +25,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/heebo-hebrew-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=a40a16fc">
-<link rel="stylesheet" href="css/v3.css?v=95682349">
+<link rel="stylesheet" href="css/v3.css?v=8d0c7eec">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>(function(d){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('v3-static'); return; } d.classList.add('v3-loading'); })(document.documentElement);</script>
 </head>
@@ -314,7 +314,7 @@
     if(Date.now()>=END){ clearInterval(timer); timer=0; root.remove(); return; }
     if(ms<=0){ cdl.textContent='הזדמנות אחרונה להצביע!'; cdCard.textContent=''; cdTab.textContent=''; root.classList.add('is-last'); return; }
     var t=Math.floor(ms/1000), h=Math.floor(t/3600), m=pad(Math.floor(t%3600/60));
-    cdCard.textContent=pad(h)+':'+m+':'+pad(t%60); cdTab.textContent=h+':'+m; }
+    cdCard.textContent=pad(h)+':'+m+':'+pad(t%60); cdTab.textContent=h+':'+m+':'+pad(t%60); }
   function run(){ tick(); if(!timer && root.isConnected) timer=setInterval(tick,1000); }
   document.addEventListener('visibilitychange',function(){ if(document.hidden){ clearInterval(timer); timer=0; } else run(); });
   run();
