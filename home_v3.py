@@ -35,9 +35,10 @@ WA_NUM = '972527386018'
 ICO_WA = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="currentColor"/></svg>'
 ICO_TEL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3z"/></svg>'
 ARROW = '<span class="v3-arr" aria-hidden="true">←</span>'
-CREDIT_HTML = ('<span class="v3-credit"><a class="v3-credit__wa" href="%s" target="_blank" rel="noopener" data-cta="credit_whatsapp" aria-label="%s, שלחו לו וואטסאפ">%s<span>%s</span></a>'
-               '<a class="v3-credit__tel" href="tel:+972527386018" data-cta="credit_call" aria-label="חייגו לאלעזר כהן">%s</a></span>') % (
-    CREDIT_WA, CREDIT, ICO_WA.replace('width="22" height="22"', 'width="15" height="15"'), CREDIT, ICO_TEL.replace('width="22" height="22"', 'width="15" height="15"'))
+CREDIT_HTML = ('<span class="v3-credit"><a class="v3-credit__txt" href="%s" target="_blank" rel="noopener" data-cta="credit_whatsapp">%s</a>'
+               '<a class="v3-credit__ic" href="%s" target="_blank" rel="noopener" data-cta="credit_whatsapp_ic" aria-label="וואטסאפ לאלעזר כהן">%s</a>'
+               '<a class="v3-credit__ic" href="tel:+972527386018" data-cta="credit_call" aria-label="חייגו לאלעזר כהן">%s</a></span>') % (
+    CREDIT_WA, CREDIT, CREDIT_WA, ICO_WA.replace('width="22" height="22"', 'width="14" height="14"'), ICO_TEL.replace('width="22" height="22"', 'width="14" height="14"'))
 
 # where each world's door in the selector leads: its own station on this page
 GO = {'birthday': ('לבדיקת תאריך', '#boss'), 'jimbori': ('לבריכת הכדורים', '#jimbori'), 'jump': ('לטרמפולינות', '#jump'),
@@ -332,7 +333,7 @@ def footer():
 <div class="v3-row v3-contact" data-contact><a class="v3-btn v3-btn--sm" href="%s" data-cta="footer_call2" data-role="call">%s חייגו</a><a class="v3-btn v3-btn--sm v3-btn--ghost" href="%s" target="_blank" rel="noopener" data-cta="footer_whatsapp" data-role="wa">%s וואטסאפ</a></div>
 </div>
 </div>
-<div class="v3-foot__small">%s<span>© 2026 Fun Games</span></div>
+<div class="v3-foot__small">%s<span>© 2027 Fun Games</span></div>
 </div>
 </footer>''' % (balls, ADDRESS, WAZE, ARROW, TEL, PHONE, TEL, ICO_TEL, WA, ICO_WA, CREDIT_HTML)
 
