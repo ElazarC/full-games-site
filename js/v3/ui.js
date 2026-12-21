@@ -1,4 +1,4 @@
-/* Homepage V3 · everything on the page that is not the 3D world: the selector, the benefits finder, the party form,
+/* Homepage V3 · everything on the page that is not the 3D world: the selector, the party tabs, the birthday chooser,
    the dock, the dial. Plain script, no dependencies; it works the same when the world cannot run. */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -31,39 +31,60 @@
     });
   });
 
-  /* ---- benefits: find my club → what to do next. The site never states the amount: that is the club's. */
-  var search = $('v3ClubSearch'), clubs = all('.v3-club'), none = $('v3ClubsNone'), box = $('v3Benefit'), title = $('v3BenefitTitle'), filter = 'all';
-  function apply(){
-    var q = (search.value || '').trim().toLowerCase(), shown = 0;
-    clubs.forEach(function(c){ var ok = (filter === 'all' || c.getAttribute('data-kind') === filter) && (!q || c.getAttribute('data-search').toLowerCase().indexOf(q) > -1); c.hidden = !ok; if (ok) shown++; });
-    none.hidden = shown > 0;
-    if (q && shown === 1) pick(clubs.filter(function(c){ return !c.hidden; })[0], true);
-  }
-  function pick(c, quiet){
-    clubs.forEach(function(x){ x.setAttribute('aria-pressed', String(x === c)); });
-    title.textContent = 'חברי ' + c.getAttribute('data-name') + ': פול גיימס משתתף במועדון שלכם';
-    box.hidden = false;
-    if (!quiet) box.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-  }
-  if (search) {
-    search.addEventListener('input', apply);
-    all('.v3-chip').forEach(function(ch){ ch.addEventListener('click', function(){ filter = ch.getAttribute('data-filter'); all('.v3-chip').forEach(function(x){ x.setAttribute('aria-pressed', String(x === ch)); }); apply(); }); });
-    clubs.forEach(function(c){ c.addEventListener('click', function(){ pick(c); }); });
-  }
-
-  /* ---- the party form carries what was typed into the real date-check form */
-  var when = $('v3When');
-  if (when) when.addEventListener('submit', function(e){
-    e.preventDefault();
-    var d = when.elements.date.value, k = when.elements.kids.value, q = [], err = $('v3WhenErr');
-    /* say what is missing, next to the field, and stay */
-    var bad = !d ? [when.elements.date, 'בחרו תאריך, ונבדוק אם הוא פנוי.'] : (k && (+k < 5 || +k > 60)) ? [when.elements.kids, 'אפשר בין 5 ל-60 ילדים.'] : null;
-    [when.elements.date, when.elements.kids].forEach(function(f){ f.removeAttribute('aria-invalid'); });
-    if (bad) { bad[0].setAttribute('aria-invalid', 'true'); err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
-    err.hidden = true;
-    if (d) q.push('date=' + encodeURIComponent(d)); if (k) q.push('kids=' + encodeURIComponent(k));
-    location.href = 'birthday.html' + (q.length ? '?' + q.join('&') : '') + '#check-date';
+  /* ---- tabs in a glass (what the party includes, the steps, the rooms, the questions) */
+  all('.v3-tabs__list').forEach(function(list){
+    var ts = all('[role="tab"]', list);
+    function show(t, focus){
+      ts.forEach(function(x){ var on = x === t, p = $(x.getAttribute('aria-controls')); x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; if (p) p.hidden = !on; });
+      if (focus) t.focus();
+    }
+    ts.forEach(function(t, i){
+      t.addEventListener('click', function(){ show(t); });
+      t.addEventListener('keydown', function(e){
+        var n = ts.length, j = e.key === 'ArrowLeft' ? (i + 1) % n : e.key === 'ArrowRight' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+        if (j > -1) { e.preventDefault(); show(ts[j], true); }
+      });
+    });
   });
+
+  /* ---- the birthday chooser: three choices, then the message as the venue would get it. Nothing is sent. */
+  var PRICE = 79, form = $('v3BookForm'), sum = $('v3Sum'), daysBox = $('v3Days');
+  var DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], LET = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
+  if (daysBox) {
+    /* the next three weeks, without Saturdays (closed). A row of days you swipe: no browser date picker */
+    var d = new Date(), html = '', n = 0, off = 0;
+    d.setHours(12, 0, 0, 0);
+    while (n < 18) {
+      if (d.getDay() !== 6) {
+        var dm = d.getDate() + '.' + (d.getMonth() + 1), top = off === 0 ? 'היום' : off === 1 ? 'מחר' : LET[d.getDay()];
+        html += '<label class="v3-day"><input type="radio" name="date" value="' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '" data-say="' + (d.getDay() === 5 ? 'שישי' : 'יום ' + DAY[d.getDay()]) + ', ' + dm + '"><span><small>' + top + '</small><b>' + dm + '</b></span></label>';
+        n++;
+      }
+      d.setDate(d.getDate() + 1); off++;
+    }
+    daysBox.innerHTML = html;
+  }
+  function val(name){ var c = form.querySelector('input[name="' + name + '"]:checked'); return c || null; }
+  if (form) {
+    var err = $('v3BookErr');
+    form.addEventListener('change', function(){ err.hidden = true; all('.v3-q', form).forEach(function(q){ q.removeAttribute('data-bad'); }); });
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var day = val('date'), kids = val('kids'), laser = val('laser');
+      var miss = !day ? ['date', 'בחרו יום, ונבדוק אם הוא פנוי.'] : !kids ? ['kids', 'כמה ילדים מגיעים? בחרו מספר.'] : !laser ? ['laser', 'עם לייזר טאג או בלי?'] : null;
+      if (miss) {
+        var first = form.querySelector('input[name="' + miss[0] + '"]'), q = first.closest('.v3-q');
+        q.setAttribute('data-bad', 'true'); err.textContent = miss[1]; err.hidden = false; first.focus(); return;
+      }
+      var k = +kids.value, withLaser = laser.value === 'yes', room = k <= 15 ? 18 : k <= 20 ? 25 : 60;
+      $('v3SumMsg').textContent = 'היי פול גיימס! רוצים לחגוג יום הולדת ב' + day.getAttribute('data-say') + ', עם ' + k + ' ילדים, ' + (withLaser ? 'כולל לייזר טאג' : 'בלי לייזר') + '. התאריך פנוי?';
+      $('v3SumRoom').textContent = room + ' מ"ר, חדר פרטי רק לכם';
+      $('v3SumPrice').textContent = 'החל מ-' + (PRICE * k).toLocaleString('he-IL') + ' ₪ (' + PRICE + ' ₪ לילד)' + (withLaser ? ', והלייזר בתוספת' : '');
+      form.hidden = true; sum.hidden = false; sum.focus({ preventScroll: true });
+      if (sum.getBoundingClientRect().top < 80) sum.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    });
+    $('v3SumBack').addEventListener('click', function(){ sum.hidden = true; form.hidden = false; $('v3BookTitle').scrollIntoView({ block: 'nearest' }); var c = form.querySelector('input:checked') || form.querySelector('input'); if (c) c.focus({ preventScroll: true }); });
+  }
 
   /* ---- which part of the day we are in: the dial, the tone of the fixed chrome, the dock */
   var secs = all('.v3-sec'), dial = all('#v3Dial a'), dock = $('v3Dock'), arc = $('arcade'), arcCopy = $('v3ArcCopy'), foot = document.querySelector('.v3-foot'), world = $('v3World'), tick = false;
@@ -72,7 +93,7 @@
     var vh = window.innerHeight, mid = vh * 0.5, cur = secs[0];
     secs.forEach(function(s){ var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = s; });
     document.body.setAttribute('data-tone', cur.getAttribute('data-tone') || 'day');
-    var id = cur.id === 'real' ? 'boss' : cur.id;
+    var id = cur.id === 'drop' ? 'pick' : cur.id;
     dial.forEach(function(a){ a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); });
     /* the dock steps aside where the page already offers the same action */
     if (dock) { var away = cur.id === 'boss' || cur.id === 'finale' || window.scrollY < vh * 0.4; var m = $('fgMobile'); if (m && !m.hidden) away = true; if (foot && foot.getBoundingClientRect().top < vh * 0.9) away = true; dock.classList.toggle('is-away', away); }

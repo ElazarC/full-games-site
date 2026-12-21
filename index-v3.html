@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Full Games חולון | יום מלא בכיף</title>
-<meta name="description" content="מתחם משחקים ענק במרכז הסיירים בחולון: ג'ימבורי ובריכת כדורים, טרמפולינות, לייזר טאג, ארקייד וחדרי יום הולדת. הטבות לחברי מועדונים.">
+<title>Full Games | יום מלא בכיף</title>
+<meta name="description" content="מתחם משחקים לילדים: ג'ימבורי ובריכת כדורים, טרמפולינות ונינג'ה, ארקייד, לייזר טאג וימי הולדת החל מ-79 ₪ לילד. גוללים, והיום מתחיל.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1f4b">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="Full Games">
+<meta property="og:title" content="Full Games | יום מלא בכיף">
+<meta property="og:description" content="מתחם משחקים לילדים: ג'ימבורי ובריכת כדורים, טרמפולינות ונינג'ה, ארקייד, לייזר טאג וימי הולדת החל מ-79 ₪ לילד. גוללים, והיום מתחיל.">
+<meta property="og:url" content="https://elazarc.github.io/full-games-site/index-v3.html">
+<meta property="og:image" content="https://elazarc.github.io/full-games-site/assets/og/og-v3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="גיימי, הקמע של פול גיימס, בועט בכדור ליד הכותרת יום מלא בכיף">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" href="fonts/karantina-hebrew-700-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/heebo-hebrew-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/bundle.css?v=bc5a789d">
 <link rel="stylesheet" href="css/site.css?v=a40a16fc">
-<link rel="stylesheet" href="css/v3.css?v=125cf4a7">
+<link rel="stylesheet" href="css/v3.css?v=cea46528">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('v3-static');</script>
 </head>
@@ -20,30 +32,29 @@
 <div class="v3-edge" aria-hidden="true"></div>
 <canvas class="v3-world" id="v3World" data-model="assets/v2/full-games-arcade.glb" aria-hidden="true"></canvas>
 <header class="v3-hdr" id="v3Hdr">
-<a class="v3-hdr__logo" href="index-v3.html" aria-label="Full Games, לדף הבית"><img src="assets/site/fg-mark.svg" alt="Full Games" width="64" height="28"></a>
-<nav class="v3-hdr__nav" aria-label="תפריט ראשי">
-<a href="birthday.html">ימי הולדת</a><a href="laser.html">לייזר טאג</a><a href="#pick">המתחם</a><a href="#benefits">הטבות</a><a href="prices.html">מחירון</a>
-</nav>
+<a class="v3-hdr__logo" href="#hero" aria-label="Full Games, לראש העמוד"><img src="assets/site/fg-mark.svg" alt="Full Games" width="64" height="28"></a>
+<nav class="v3-hdr__nav" aria-label="תפריט ראשי"><a href="#boss">ימי הולדת</a><a href="#jimbori">ג'ימבורי</a><a href="#jump">טרמפולינות</a><a href="#arcade">ארקייד</a><a href="#laser">לייזר טאג</a></nav>
 <span class="fg-status fg-status--open v3-hdr__status"><span class="fg-status__dot"></span>פתוח עכשיו</span>
-<a class="v3-btn v3-btn--sm" href="tickets.html" data-cta="header">להזמנה</a>
+<a class="v3-btn v3-btn--sm" href="#boss" data-cta="header">לבדיקת תאריך</a>
 <a class="v3-hdr__burger" href="#" id="fgBurger" aria-label="פתיחת התפריט"><i></i><i></i><i></i></a>
 </header>
 <main class="v3-main">
 <section id="hero" class="v3-sec v3-hero" data-k="0" data-tone="day">
 <div class="v3-copy">
-<span class="v3-eyebrow">מרכז הסיירים, חולון</span>
+<span class="v3-eyebrow">מתחם משחקים לילדים · בני ברק</span>
 <h1 class="v3-h1"><span>יום מלא</span> <span class="v3-h1__fun">בכיף.</span></h1>
-<p class="v3-lead">חמישה עולמות תחת קורת גג אחת. גוללים, והיום מתחיל.</p>
-<div class="v3-row"><a class="v3-btn" href="birthday.html" data-cta="hero">לתכנון יום הולדת</a><a class="v3-btn v3-btn--ghost" href="#pick" data-cta="hero">גלו את המתחם</a></div>
-<a class="v3-perk" href="#benefits" data-cta="hero_benefits"><b>%</b><span><strong>יש לכם הטבה?</strong> מועדוני צרכנות, קאשבק והנחות</span><span class="v3-arr" aria-hidden="true">←</span></a>
+<p class="v3-lead">ג'ימבורי, טרמפולינות, ארקייד ולייזר טאג תחת גג אחד. וימי הולדת שזוכרים.</p>
+<div class="v3-row"><a class="v3-btn" href="#boss" data-cta="hero">לתכנון יום הולדת</a><a class="v3-btn v3-btn--ghost" href="#pick" data-cta="hero">גלו את המתחם</a></div>
+<a class="v3-perk" href="#boss" data-cta="hero_price"><b>₪</b><span><strong>יום הולדת</strong> החל מ-79 ₪ לילד</span><span class="v3-arr" aria-hidden="true">←</span></a>
 </div>
 <img class="v3-still" src="assets/v2/gaimi-kick.webp" alt="גיימי, הקמע של פול גיימס, בועט בכדור" loading="lazy" decoding="async">
+<div class="v3-stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="v3StampPath" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#v3StampPath">FULL GAMES · יום מלא בכיף · קונספט 2026 ·</textPath></text></svg><img src="assets/site/ball-turquoise.webp" alt=""></div>
 <div class="v3-cue" aria-hidden="true"><i></i>גוללים</div>
 </section>
 <section id="pick" class="v3-sec v3-pick" data-k="1" data-tone="day">
 <div class="v3-wrap">
 <h2 class="v3-h2">מה בא לכם לשחק?</h2>
-<div class="v3-doors" id="v3Doors" role="tablist" aria-label="בחירת עולם"><button class="v3-door" data-world="birthday" role="tab" id="v3tab-birthday" aria-controls="v3panel-birthday" aria-selected="true" tabindex="0" type="button"><img src="assets/props/birthday.webp" alt="" width="120" height="120" aria-hidden="true"><b>ימי הולדת</b><small>הכי מבוקש</small></button><button class="v3-door" data-world="jimbori" role="tab" id="v3tab-jimbori" aria-controls="v3panel-jimbori" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jimbori.webp" alt="" width="120" height="120" aria-hidden="true"><b>ג'ימבורי</b><small>גילאי 0–6</small></button><button class="v3-door" data-world="jump" role="tab" id="v3tab-jump" aria-controls="v3panel-jump" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jump.webp" alt="" width="120" height="120" aria-hidden="true"><b>טרמפולינות ונינג'ה</b><small>לכל הגילאים</small></button><button class="v3-door" data-world="arcade" role="tab" id="v3tab-arcade" aria-controls="v3panel-arcade" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/arcade.webp" alt="" width="120" height="120" aria-hidden="true"><b>ארקייד</b><small>לכל המשפחה</small></button><button class="v3-door" data-world="laser" role="tab" id="v3tab-laser" aria-controls="v3panel-laser" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/laser.webp" alt="" width="120" height="120" aria-hidden="true"><b>לייזר טאג</b><small>גילאי 7–99</small></button></div>
+<div class="v3-doors" id="v3Doors" role="tablist" aria-label="בחירת עולם"><button class="v3-door" data-world="birthday" role="tab" id="v3tab-birthday" aria-controls="v3panel-birthday" aria-selected="true" tabindex="0" type="button"><img src="assets/props/birthday.webp" alt="" width="120" height="120" aria-hidden="true"><b>ימי הולדת</b><small>הכי מבוקש</small></button><button class="v3-door" data-world="jimbori" role="tab" id="v3tab-jimbori" aria-controls="v3panel-jimbori" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jimbori.webp" alt="" width="120" height="120" aria-hidden="true"><b>ג'ימבורי</b><small>גילאי 0-6</small></button><button class="v3-door" data-world="jump" role="tab" id="v3tab-jump" aria-controls="v3panel-jump" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/jump.webp" alt="" width="120" height="120" aria-hidden="true"><b>טרמפולינות ונינג'ה</b><small>לכל הגילאים</small></button><button class="v3-door" data-world="arcade" role="tab" id="v3tab-arcade" aria-controls="v3panel-arcade" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/arcade.webp" alt="" width="120" height="120" aria-hidden="true"><b>ארקייד</b><small>לכל המשפחה</small></button><button class="v3-door" data-world="laser" role="tab" id="v3tab-laser" aria-controls="v3panel-laser" aria-selected="false" tabindex="-1" type="button"><img src="assets/props/laser.webp" alt="" width="120" height="120" aria-hidden="true"><b>לייזר טאג</b><small>גילאי 7-99</small></button></div>
 <div class="v3-show v3-glass" id="v3Show">
 <div class="v3-panel is-on" role="tabpanel" id="v3panel-birthday" aria-labelledby="v3tab-birthday">
 <img class="v3-panel__prop" src="assets/props/birthday.webp" alt="" width="360" height="360" loading="lazy" aria-hidden="true">
@@ -51,8 +62,8 @@
 <span class="v3-eyebrow" lang="en" dir="ltr">BIRTHDAYS</span>
 <h3>יום הולדת שמדברים עליו.</h3>
 <p>חדר פרטי, הפעלה, פיצות וכל המתחם. אתם רק מגיעים.</p>
-<ul class="v3-facts"><li>הכי מבוקש</li><li>החל מ-80 ₪ לילד</li></ul>
-<div class="v3-row"><a class="v3-btn" href="birthday.html" data-cta="selector">לימי ההולדת <span class="v3-arr" aria-hidden="true">←</span></a><a class="v3-btn v3-btn--ghost" href="#boss" data-cta="selector">מתי חוגגים?</a></div>
+<ul class="v3-facts"><li>הכי מבוקש</li><li>החל מ-79 ₪ לילד</li></ul>
+<div class="v3-row"><a class="v3-btn" href="#boss" data-cta="selector">לבדיקת תאריך <span class="v3-arr" aria-hidden="true">←</span></a></div>
 </div>
 </div>
 <div class="v3-panel" role="tabpanel" id="v3panel-jimbori" aria-labelledby="v3tab-jimbori" aria-hidden="true" inert>
@@ -61,8 +72,8 @@
 <span class="v3-eyebrow" lang="en" dir="ltr">JIMBORI</span>
 <h3>עולם רך לקטנטנים.</h3>
 <p>בריכת כדורים, מתקנים רכים ומתחם תינוקות. עולם שלם לקטנטנים.</p>
-<ul class="v3-facts"><li>גילאי 0–6</li><li>כניסה 49 ₪</li></ul>
-<div class="v3-row"><a class="v3-btn" href="jimbori.html" data-cta="selector">לעולם הג'ימבורי <span class="v3-arr" aria-hidden="true">←</span></a><a class="v3-btn v3-btn--ghost" href="tickets.html?type=jimbori" data-cta="selector">לכרטיסים מראש</a></div>
+<ul class="v3-facts"><li>גילאי 0-6</li><li>כניסה 49 ₪</li></ul>
+<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="#jimbori" data-cta="selector">לבריכת הכדורים <span class="v3-arr" aria-hidden="true">←</span></a></div>
 </div>
 </div>
 <div class="v3-panel" role="tabpanel" id="v3panel-jump" aria-labelledby="v3tab-jump" aria-hidden="true" inert>
@@ -72,7 +83,7 @@
 <h3>קופצים. נוחתים. שוב.</h3>
 <p>קופצים גבוה, נוחתים בבור הספוגים ועוברים כל מכשול.</p>
 <ul class="v3-facts"><li>לכל הגילאים</li><li>כניסה משולבת 59 ₪</li></ul>
-<div class="v3-row"><a class="v3-btn" href="jump.html" data-cta="selector">לטרמפולינות ולנינג'ה <span class="v3-arr" aria-hidden="true">←</span></a><a class="v3-btn v3-btn--ghost" href="tickets.html?type=combined" data-cta="selector">לכרטיסים מראש</a></div>
+<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="#jump" data-cta="selector">לטרמפולינות <span class="v3-arr" aria-hidden="true">←</span></a></div>
 </div>
 </div>
 <div class="v3-panel" role="tabpanel" id="v3panel-arcade" aria-labelledby="v3tab-arcade" aria-hidden="true" inert>
@@ -82,7 +93,7 @@
 <h3>לוחצים START.</h3>
 <p>משחקי ארקייד שכולם אוהבים, מהקלאסיקות ועד הלהיטים.</p>
 <ul class="v3-facts"><li>לכל הגילאים</li><li>לכל המשפחה</li></ul>
-<div class="v3-row"><a class="v3-btn" href="arcade.html" data-cta="selector">לעולם הארקייד <span class="v3-arr" aria-hidden="true">←</span></a></div>
+<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="#arcade" data-cta="selector">לארקייד <span class="v3-arr" aria-hidden="true">←</span></a></div>
 </div>
 </div>
 <div class="v3-panel" role="tabpanel" id="v3panel-laser" aria-labelledby="v3tab-laser" aria-hidden="true" inert>
@@ -91,48 +102,23 @@
 <span class="v3-eyebrow" lang="en" dir="ltr">LASER TAG</span>
 <h3>כל אחד יוצא גיבור.</h3>
 <p>זירה, צוותים ואסטרטגיה. וכל אחד יוצא גיבור.</p>
-<ul class="v3-facts"><li>גילאי 7–99 · בתיאום מראש</li><li>20 דקות · 60 ₪</li></ul>
-<div class="v3-row"><a class="v3-btn" href="laser.html" data-cta="selector">לעולם הלייזר <span class="v3-arr" aria-hidden="true">←</span></a><a class="v3-btn v3-btn--ghost" href="tickets.html?type=laser20" data-cta="selector">להזמנת משחק לייזר</a></div>
+<ul class="v3-facts"><li>גילאי 7-99 · בתיאום מראש</li><li>20 דקות · 60 ₪</li></ul>
+<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="#laser" data-cta="selector">לזירת הלייזר <span class="v3-arr" aria-hidden="true">←</span></a></div>
 </div>
 </div></div>
 </div>
 </section>
-<section id="benefits" class="v3-sec v3-benefits" data-k="2" data-tone="day">
-<div class="v3-wrap v3-glass v3-benefits__box">
-<div class="v3-benefits__head">
-<span class="v3-eyebrow">הטבות, קאשבק וקופונים</span>
-<h2 class="v3-h2">יש לכם מועדון? כנראה שמגיע לכם לשלם פחות.</h2>
-<p class="v3-lead">עובדים עם מגוון מועדוני צרכנות וכרטיסי אשראי. מצאו את שלכם כאן, ואת ההטבה עצמה תמצאו אצל המועדון.</p>
-</div>
-<div class="v3-find">
-<label class="v3-find__label" for="v3ClubSearch">חפשו את המועדון שלכם</label>
-<input class="v3-input" id="v3ClubSearch" type="search" placeholder="למשל: ישראכרט, מכבי, MAX" autocomplete="off" aria-controls="v3Clubs">
-<div class="v3-chips" role="group" aria-label="סינון לפי סוג הטבה">
-<button class="v3-chip" type="button" data-filter="all" aria-pressed="true">הכל</button>
-<button class="v3-chip" type="button" data-filter="deal" aria-pressed="false">הטבות</button>
-<button class="v3-chip" type="button" data-filter="cash" aria-pressed="false">קאשבק</button>
-</div>
-</div>
-<div class="v3-clubs" id="v3Clubs"><button class="v3-club" type="button" data-name="טוב+" data-search="טוב+ tov tovplus טוב פלוס" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a1.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">טוב+</span></button><button class="v3-club" type="button" data-name="MAX" data-search="max מקס max לאומי קארד" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a3.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">MAX</span></button><button class="v3-club" type="button" data-name="מנוי פיס" data-search="מנוי פיס מפעל הפיס pais" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a5.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">מנוי פיס</span></button><button class="v3-club" type="button" data-name="שלך" data-search="שלך shelach ההסתדרות" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a6.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">שלך</span></button><button class="v3-club" type="button" data-name="ביחד בשבילך" data-search="ביחד בשבילך beyahad יחד" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a7.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">ביחד בשבילך</span></button><button class="v3-club" type="button" data-name="Cal" data-search="cal כאל cal ויזה" data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a8.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">Cal</span></button><button class="v3-club" type="button" data-name="מועדון הטבות" data-search="מועדון הטבות " data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a2.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">מועדון הטבות</span></button><button class="v3-club" type="button" data-name="מועדון הטבות" data-search="מועדון הטבות " data-kind="deal" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/a4.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">מועדון הטבות</span></button><button class="v3-club" type="button" data-name="American Express" data-search="american express אמריקן אקספרס amex אמקס" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b1.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">American Express</span></button><button class="v3-club" type="button" data-name="Extra Members" data-search="extra members אקסטרה extra" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b2.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">Extra Members</span></button><button class="v3-club" type="button" data-name="ישראכרט" data-search="ישראכרט isracard" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b3.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">ישראכרט</span></button><button class="v3-club" type="button" data-name="ישראכרט TOP" data-search="ישראכרט top isracard top טופ" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b4.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">ישראכרט TOP</span></button><button class="v3-club" type="button" data-name="מועדון נכון" data-search="מועדון נכון nachon" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b5.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">מועדון נכון</span></button><button class="v3-club" type="button" data-name="מכבי שפע" data-search="מכבי שפע maccabi מכבי" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b6.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">מכבי שפע</span></button><button class="v3-club" type="button" data-name="LifeStyle" data-search="lifestyle לייף סטייל lifestyle" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b7.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">LifeStyle</span></button><button class="v3-club" type="button" data-name="משקארד" data-search="משקארד meshekard משק" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b8.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">משקארד</span></button><button class="v3-club" type="button" data-name="אשמורת" data-search="אשמורת ashmoret" data-kind="cash" aria-pressed="false"><span class="v3-club__logo"><img src="assets/clubs/b9.png" alt="" loading="lazy" aria-hidden="true"></span><span class="v3-club__name">אשמורת</span></button></div>
-<p class="v3-clubs__none" id="v3ClubsNone" hidden>לא מצאנו מועדון בשם הזה. <a href="https://wa.me/972533873891" target="_blank" rel="noopener" data-cta="benefits">שאלו אותנו בוואטסאפ</a>, ונבדוק לכם.</p>
-<div class="v3-benefit" id="v3Benefit" aria-live="polite" hidden>
-<h3 id="v3BenefitTitle"></h3>
-<p>ההטבה נמצאת אצל המועדון, והוא שקובע את גובהה ואת המלאי.</p>
-<ol>
-<li>נכנסים לאתר או לאפליקציה של המועדון.</li>
-<li>מחפשים שם "פול גיימס".</li>
-<li>מממשים את ההטבה אצל המועדון, כל עוד נותרה במלאי.</li>
-</ol>
-<div class="v3-row"><a class="v3-btn" href="tickets.html" data-cta="benefits">לכרטיסים מראש</a><a class="v3-btn v3-btn--ghost" href="partners.html" data-cta="benefits">לכל השותפים</a></div>
-</div>
+<section id="drop" class="v3-sec v3-drop" data-k="2" data-tone="day">
+<div class="v3-copy v3-copy--center">
+<h2 class="v3-h2">הכדור כבר בדרך.</h2>
+<p class="v3-lead">גוללים אחריו למטה, אל העולם הראשון.</p>
 </div>
 </section>
 <section id="jimbori" class="v3-sec v3-station v3-station--start" data-k="3" data-tone="day">
 <div class="v3-copy">
-<span class="v3-eyebrow">גילאי 0–6</span>
+<span class="v3-eyebrow">גילאי 0-6</span>
 <h2 class="v3-h2">צוללים פנימה.</h2>
 <p class="v3-lead">בריכת הכדורים של הג'ימבורי מחכה לקפיצה הראשונה. מתקנים רכים וצבעוניים ומתחם ייעודי לתינוקות.</p>
-<div class="v3-row"><a class="v3-btn" href="tickets.html?type=jimbori" data-cta="journey">לכרטיסים מראש</a><a class="v3-btn v3-btn--ghost" href="jimbori.html" data-cta="journey">לג'ימבורי</a></div>
 <p class="v3-hint">געו בכדורים ↓</p>
 </div>
 <img class="v3-still" src="assets/props/jimbori.webp" alt="" loading="lazy" decoding="async">
@@ -142,7 +128,6 @@
 <span class="v3-eyebrow">לכל הגילאים</span>
 <h2 class="v3-h2">קפיצה אחת ואתם בפנים.</h2>
 <p class="v3-lead">טרמפולינות לכל הגילאים, בור ספוגים לנחיתות רכות ומסלול נינג'ה שמאתגר גם את הגדולים.</p>
-<div class="v3-row"><a class="v3-btn" href="tickets.html?type=combined" data-cta="journey">לכרטיסים מראש</a><a class="v3-btn v3-btn--ghost" href="jump.html" data-cta="journey">לטרמפולינות ולנינג'ה</a></div>
 
 </div>
 <img class="v3-still" src="assets/v2/trampoline.webp" alt="" loading="lazy" decoding="async">
@@ -153,54 +138,73 @@
 <span class="v3-eyebrow">לכל הגילאים</span>
 <h2 class="v3-h2">לוחצים START. מתחילים.</h2>
 <p class="v3-lead">מכונות שנדלקות, ניקוד שעולה ותחרות ידידותית בין אחים, חברים וגם ההורים.</p>
-<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="arcade.html" data-cta="journey">לכל המשחקים</a></div>
 </div>
 <img class="v3-still" src="assets/site/arcade-front.webp" alt="מכונת ארקייד" loading="lazy" decoding="async">
 </div>
 </section>
 <section id="laser" class="v3-sec v3-station v3-station--start" data-k="8" data-tone="night">
 <div class="v3-copy">
-<span class="v3-eyebrow">גילאי 7–99 · בתיאום מראש</span>
-<h2 class="v3-h2">הקרב הכי צבעוני בחולון.</h2>
-<p class="v3-lead">מתחלקים לצוותים, בונים אסטרטגיה ונכנסים לזירה. 20 או 40 דקות של אדרנלין, והמתחם נפתח במיוחד בשבילכם.</p>
-<div class="v3-row"><a class="v3-btn" href="tickets.html?type=laser20" data-cta="journey">להזמנת משחק לייזר</a><a class="v3-btn v3-btn--ghost" href="laser.html" data-cta="journey">עוד על הלייזר</a></div>
-
+<span class="v3-eyebrow">מגיל 7 · בתיאום מראש</span>
+<h2 class="v3-h2">הקרב הכי צבעוני בעיר.</h2>
+<p class="v3-lead">מתחלקים לצוותים, בונים אסטרטגיה ונכנסים לזירה. 20 או 40 דקות של אדרנלין, והזירה נפתחת במיוחד בשבילכם.</p>
+<div class="v3-row"><a class="v3-btn" href="#boss" data-cta="journey">להוסיף לייזר ליום ההולדת</a></div>
 </div>
 <img class="v3-still" src="assets/site/photo-laser.jpg" alt="קבוצת ילדים בזירת הלייזר" loading="lazy" decoding="async">
 </section>
 <section id="boss" class="v3-sec v3-station v3-station--end v3-party" data-k="9" data-tone="night">
 <div class="v3-copy">
 <span class="v3-eyebrow v3-eyebrow--hot">המוצר הדגל שלנו</span>
-<h2 class="v3-h2">יום ההולדת שהם לא יפסיקו לדבר עליו.</h2>
-<p class="v3-lead">חדר פרטי, הפעלה, כל מתחמי המשחק, פיצות, חטיפים ושתייה. אתם רק מגיעים.</p>
-<ul class="v3-facts"><li>החל מ-80 ₪ לילד</li><li>100 ₪ כולל לייזר טאג</li></ul>
-<form class="v3-when v3-glass" id="v3When" novalidate>
-<strong>מתי חוגגים?</strong>
-<label>תאריך<input class="v3-input" type="date" name="date" required></label>
-<label>כמה ילדים<input class="v3-input" type="number" name="kids" min="5" max="60" inputmode="numeric" placeholder="20"></label>
-<p class="v3-when__err" id="v3WhenErr" role="alert" hidden></p>
-<button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי</button>
+<h2 class="v3-h2">יום הולדת שזוכרים.</h2>
+<p class="v3-lead">חדר פרטי, הפעלה, כל מתחמי המשחק, פיצות ושתייה. החל מ-79 ₪ לילד.</p>
+<div class="v3-book v3-glass" id="v3Book">
+<form class="v3-book__form" id="v3BookForm" novalidate aria-labelledby="v3BookTitle">
+<p class="v3-book__title" id="v3BookTitle"><b>שלוש בחירות,</b> ואתם על הקו.</p>
+<fieldset class="v3-q">
+<legend><i>1</i>מתי חוגגים?</legend>
+<div class="v3-days" id="v3Days" role="radiogroup" aria-label="בחירת יום"></div>
+</fieldset>
+<fieldset class="v3-q">
+<legend><i>2</i>כמה ילדים?</legend>
+<div class="v3-opts" role="radiogroup" aria-label="כמה ילדים"><label class="v3-opt"><input type="radio" name="kids" value="10"><span>10</span></label><label class="v3-opt"><input type="radio" name="kids" value="15"><span>15</span></label><label class="v3-opt"><input type="radio" name="kids" value="20"><span>20</span></label><label class="v3-opt"><input type="radio" name="kids" value="25"><span>25</span></label><label class="v3-opt"><input type="radio" name="kids" value="30"><span>30</span></label></div>
+</fieldset>
+<fieldset class="v3-q">
+<legend><i>3</i>עם לייזר טאג?</legend>
+<div class="v3-opts" role="radiogroup" aria-label="עם לייזר טאג"><label class="v3-opt"><input type="radio" name="laser" value="yes"><span>כן, עם לייזר</span></label><label class="v3-opt"><input type="radio" name="laser" value="no"><span>בלי לייזר</span></label></div>
+<small class="v3-q__note">לייזר טאג מגיל 7</small>
+</fieldset>
+<p class="v3-book__err" id="v3BookErr" role="alert" hidden></p>
+<button class="v3-btn" type="submit" data-cta="boss">בדיקת תאריך פנוי <span class="v3-arr" aria-hidden="true">←</span></button>
 </form>
-<a class="v3-link" href="birthday.html" data-cta="boss">מה כלול בחבילה <span class="v3-arr" aria-hidden="true">←</span></a>
+<div class="v3-sum" id="v3Sum" tabindex="-1" hidden>
+<span class="v3-sum__tag">ככה ההודעה הייתה מגיעה למתחם</span>
+<p class="v3-sum__msg" id="v3SumMsg"></p>
+<dl class="v3-sum__list">
+<div><dt>החדר</dt><dd id="v3SumRoom"></dd></div>
+<div><dt>המחיר</dt><dd id="v3SumPrice"></dd></div>
+</dl>
+<p class="v3-sum__demo">זה אתר קונספט, אז שום דבר לא נשלח. באתר האמיתי ההודעה יוצאת למתחם, והם חוזרים אליכם לאשר.</p>
+<button class="v3-btn v3-btn--ghost v3-btn--sm" type="button" id="v3SumBack">לשנות בחירה</button>
 </div>
-<img class="v3-still" src="assets/v2/gaimi-celebrate.webp" alt="גיימי חוגג" loading="lazy" decoding="async">
+</div>
+</div>
+<img class="v3-still" src="assets/v2/gaimi-celebrate.webp" alt="גיימי חוגג עם עוגה ובלונים" loading="lazy" decoding="async">
 </section>
 <section id="real" class="v3-sec v3-real" data-k="10" data-tone="night">
 <div class="v3-wrap">
-<h2 class="v3-h2">ככה זה נראה באמת.</h2>
-<div class="v3-shots"><figure class="v3-shot"><img src="assets/site/photo-jimbori.jpg" alt="ילדים משחקים בג'ימבורי" loading="lazy" decoding="async"><figcaption>ג'ימבורי</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-ninja.jpg" alt="מסלול הנינג'ה" loading="lazy" decoding="async"><figcaption>נינג'ה וטרמפולינות</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-laser.jpg" alt="קבוצת ילדים בזירת הלייזר" loading="lazy" decoding="async"><figcaption>לייזר טאג</figcaption></figure></div>
-<div class="v3-proof v3-glass">
-<strong>משפחות כבר יודעות.</strong>
-<p>כאן יופיעו הדירוג והביקורות החיות מגוגל, ברגע שהחיבור יוגדר. בינתיים אפשר לקרוא אותן ישירות בגוגל.</p>
-<div class="v3-row"><a class="v3-btn v3-btn--ghost" href="https://www.google.com/search?q=Full+Games+%D7%97%D7%95%D7%9C%D7%95%D7%9F" data-cta="reviews">לכל הביקורות בגוגל</a><a class="v3-btn v3-btn--ghost" href="info.html" data-cta="reviews">מידע שימושי</a></div>
+<h2 class="v3-h2">אתם רק מגיעים.</h2>
+<div class="v3-tabs v3-glass">
+<div class="v3-tabs__list" role="tablist" aria-label="על יום ההולדת"><button class="v3-tab" type="button" role="tab" id="v3t-inc" aria-controls="v3p-inc" aria-selected="true" tabindex="0">מה כלול</button><button class="v3-tab" type="button" role="tab" id="v3t-steps" aria-controls="v3p-steps" aria-selected="false" tabindex="-1">שלושה צעדים</button><button class="v3-tab" type="button" role="tab" id="v3t-rooms" aria-controls="v3p-rooms" aria-selected="false" tabindex="-1">החדרים</button><button class="v3-tab" type="button" role="tab" id="v3t-faq" aria-controls="v3p-faq" aria-selected="false" tabindex="-1">רגע לפני</button></div>
+<div class="v3-tabp" role="tabpanel" id="v3p-inc" aria-labelledby="v3t-inc"><ul class="v3-inc"><li><b>חדר פרטי</b><span>רק שלכם, לכל החגיגה.</span></li><li><b>הפעלה</b><span>מפעיל שמוביל את המסיבה מההתחלה.</span></li><li><b>כל מתחמי המשחק</b><span>ג'ימבורי, טרמפולינות, נינג'ה וארקייד.</span></li><li><b>פיצות, חטיפים ושתייה</b><span>לכל הילדים, בכל חבילה.</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-steps" aria-labelledby="v3t-steps" hidden><ol class="v3-steps"><li><b>בוחרים</b><span>תאריך, כמה ילדים ולייזר. שלוש לחיצות, כאן למעלה.</span></li><li><b>מאשרים</b><span>אנחנו חוזרים אליכם, בודקים יחד ומאשרים.</span></li><li><b>מגיעים</b><span>עם הילד והחברים. את כל השאר אנחנו עושים.</span></li></ol><p class="v3-tabs__end">וזה סגור.</p></div><div class="v3-tabp" role="tabpanel" id="v3p-rooms" aria-labelledby="v3t-rooms" hidden><ul class="v3-rooms"><li><b>18<small>מ"ר</small></b><span>מ-15 ילדים</span></li><li><b>25<small>מ"ר</small></b><span>מ-20 ילדים</span></li><li><b>60<small>מ"ר</small></b><span>מ-25 ילדים</span></li></ul></div><div class="v3-tabp" role="tabpanel" id="v3p-faq" aria-labelledby="v3t-faq" hidden><div class="v3-faq"><details><summary>מאיזה גיל אפשר לייזר טאג?</summary><p>מגיל 7. לקטנים יותר יש ג'ימבורי, טרמפולינות וארקייד, וכולם משחקים.</p></details><details><summary>האוכל כלול?</summary><p>כן. פיצות, חטיפים ושתייה כלולים בכל חבילה.</p></details><details><summary>אפשר לחגוג בשישי?</summary><p>כן, עד שעתיים לפני כניסת השבת. בשבת ובחג המתחם סגור.</p></details><details><summary>יש יותר מ-30 ילדים?</summary><p>אין בעיה. מתקשרים ל-<a href="tel:+972527386018" dir="ltr">052-7386018</a>, ומתאימים לכם חדר.</p></details></div></div>
+<a class="v3-btn v3-tabs__cta" href="#boss" data-cta="party">לבדיקת תאריך <span class="v3-arr" aria-hidden="true">←</span></a>
 </div>
+<div class="v3-shots"><figure class="v3-shot"><img src="assets/site/photo-jimbori.jpg" alt="ילדים משחקים בג'ימבורי" loading="lazy" decoding="async"><figcaption>ג'ימבורי</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-ninja.jpg" alt="מסלול הנינג'ה" loading="lazy" decoding="async"><figcaption>נינג'ה וטרמפולינות</figcaption></figure><figure class="v3-shot"><img src="assets/site/photo-laser.jpg" alt="קבוצת ילדים בזירת הלייזר" loading="lazy" decoding="async"><figcaption>לייזר טאג</figcaption></figure></div>
 </div>
 </section>
 <section id="finale" class="v3-sec v3-finale" data-k="11" data-tone="day">
 <div class="v3-copy">
 <h2 class="v3-h1 v3-h1--end"><span>אז...</span> <span class="v3-h1__fun">משחקים?</span></h2>
-<div class="v3-row"><a class="v3-btn" href="birthday.html" data-cta="finale">לתכנון יום הולדת</a><a class="v3-btn v3-btn--ghost" href="tickets.html" data-cta="finale">לכרטיסים מראש</a></div>
-<p class="v3-lead">מרכז הסיירים, קומה א', המרכבה 40, חולון · <a href="tel:+972533873891" dir="ltr">053-387-3891</a></p>
+<div class="v3-row"><a class="v3-btn" href="#boss" data-cta="finale">לתכנון יום הולדת</a><a class="v3-btn v3-btn--ghost" href="#hero" data-cta="finale">שוב מההתחלה</a></div>
+<p class="v3-lead">יוחנן הסנדלר 10, בני ברק · <a href="tel:+972527386018" dir="ltr">052-7386018</a></p>
 </div>
 <img class="v3-still" src="assets/v2/gaimi-catch.webp" alt="גיימי תופס את הכדור" loading="lazy" decoding="async">
 </section>
@@ -210,61 +214,54 @@
 <div class="v3-foot__in">
 <div class="v3-foot__grid">
 <div class="v3-foot__brand">
-<a class="v3-foot__logo" href="index-v3.html" aria-label="Full Games, לדף הבית"><img src="assets/site/full-games-logo.svg" alt="Full Games" width="150" height="48" loading="lazy"></a>
+<a class="v3-foot__logo" href="#hero" aria-label="Full Games, לראש העמוד"><img src="assets/site/full-games-logo.svg" alt="Full Games" width="150" height="48" loading="lazy"></a>
 <p class="v3-foot__line">יום מלא <span>בכיף.</span></p>
 </div>
 <div class="v3-foot__col">
 <h2>איפה אנחנו</h2>
-<p>מרכז הסיירים, קומה א'<br>המרכבה 40, חולון</p>
-<a class="v3-link" href="https://waze.com/ul?q=%D7%94%D7%9E%D7%A8%D7%9B%D7%91%D7%94%2040%20%D7%97%D7%95%D7%9C%D7%95%D7%9F&navigate=yes" target="_blank" rel="noopener" data-cta="footer_waze">ניווט ב-Waze <span class="v3-arr" aria-hidden="true">←</span></a>
+<p>יוחנן הסנדלר 10, בני ברק</p>
+<a class="v3-link" href="https://waze.com/ul?q=%D7%99%D7%95%D7%97%D7%A0%D7%9F%20%D7%94%D7%A1%D7%A0%D7%93%D7%9C%D7%A8%2010%20%D7%91%D7%A0%D7%99%20%D7%91%D7%A8%D7%A7&navigate=yes" target="_blank" rel="noopener" data-cta="footer_waze">ניווט ב-Waze <span class="v3-arr" aria-hidden="true">←</span></a>
 </div>
 <div class="v3-foot__col">
 <h2>שעות פעילות</h2>
-<p>א'–ה' <span dir="ltr">10:00–19:30</span><br>שישי וערבי חג: עד שעתיים לפני כניסת השבת<br>שבת וחג: סגור</p>
+<p>א'-ה' <span dir="ltr">10:00-19:30</span><br>שישי וערבי חג: עד שעתיים לפני כניסת השבת<br>שבת וחג: סגור</p>
 <p class="v3-foot__muted">הלייזר טאג נפתח בכל שעה, בתיאום מראש</p>
 </div>
 <div class="v3-foot__col">
 <h2>דברו איתנו</h2>
-<a class="v3-foot__tel" href="tel:+972533873891" dir="ltr" data-cta="footer_call">053-387-3891</a>
+<a class="v3-foot__tel" href="tel:+972527386018" dir="ltr" data-cta="footer_call">052-7386018</a>
 <p>טלפון ווואטסאפ</p>
-<a href="mailto:contact@full-games.co.il" dir="ltr">contact@full-games.co.il</a>
 </div>
 </div>
-<nav class="v3-foot__nav" aria-label="קישורים"><a href="birthday.html">ימי הולדת</a><a href="laser.html">לייזר טאג</a><a href="tickets.html">כרטיסים מראש</a><a href="prices.html">מחירון</a><a href="info.html">מידע שימושי</a><a href="partners.html">שיתופי פעולה</a><a href="terms.html">תקנון</a><a href="accessibility.html">הצהרת נגישות</a></nav>
-<div class="v3-foot__small"><span>חברי מועדוני הטבות נהנים מקאשבק</span><span>© 2026 Full Games. כל הזכויות שמורות.</span></div>
+<nav class="v3-foot__nav" aria-label="תחנות העמוד"><a href="#boss">ימי הולדת</a><a href="#jimbori">ג'ימבורי</a><a href="#jump">טרמפולינות</a><a href="#arcade">ארקייד</a><a href="#laser">לייזר טאג</a><a href="#real">מה כלול</a></nav>
+<div class="v3-foot__small"><span class="v3-concept" data-placeholder="concept-line">קונספט לאתר של פול גיימס. עיצוב ופיתוח: אלעזר כהן, CONNECTS</span><span>© 2026 Full Games</span></div>
 </div>
 </footer>
 <div class="v3-dock" id="v3Dock">
-<a class="v3-btn v3-dock__main" href="birthday.html" data-cta="dock_main">לתכנון יום הולדת</a>
-<a class="v3-dock__ico" href="https://wa.me/972533873891" target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta="dock_whatsapp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="currentColor"/></svg></a>
-<a class="v3-dock__ico" href="tel:+972533873891" aria-label="חייגו" data-cta="dock_call"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3z"/></svg></a>
+<a class="v3-btn v3-dock__main" href="#boss" data-cta="dock_main">לבדיקת תאריך</a>
+<a class="v3-dock__ico" href="https://wa.me/972527386018" target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta="dock_whatsapp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="currentColor"/></svg></a>
+<a class="v3-dock__ico" href="tel:+972527386018" aria-label="חייגו" data-cta="dock_call"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3z"/></svg></a>
 </div>
-<nav class="v3-dial" id="v3Dial" aria-label="מקטעי העמוד"><a href="#hero"><span>בוקר טוב</span></a><a href="#pick"><span>המתחם</span></a><a href="#benefits"><span>הטבות</span></a><a href="#jimbori"><span>ג'ימבורי</span></a><a href="#jump"><span>טרמפולינות</span></a><a href="#arcade"><span>ארקייד</span></a><a href="#laser"><span>לייזר טאג</span></a><a href="#boss"><span>ימי הולדת</span></a><a href="#finale"><span>משחקים?</span></a></nav>
+<nav class="v3-dial" id="v3Dial" aria-label="מקטעי העמוד"><a href="#hero"><span>בוקר טוב</span></a><a href="#pick"><span>המתחם</span></a><a href="#jimbori"><span>ג'ימבורי</span></a><a href="#jump"><span>טרמפולינות</span></a><a href="#arcade"><span>ארקייד</span></a><a href="#laser"><span>לייזר טאג</span></a><a href="#boss"><span>ימי הולדת</span></a><a href="#real"><span>מה כלול</span></a><a href="#finale"><span>משחקים?</span></a></nav>
 <div class="fg-mobile fg-mob fg-page fg-grain" data-theme="laser" id="fgMobile" hidden>
 <div class="fg-mob__bar">
-<a class="fg-mob__logo" href="index-v3.html" aria-label="Full Games, לדף הבית"><img src="assets/site/fg-mark.svg" alt="Full Games" width="60" height="26"></a>
+<a class="fg-mob__logo" href="#hero" aria-label="Full Games, לראש העמוד"><img src="assets/site/fg-mark.svg" alt="Full Games" width="60" height="26"></a>
 <span class="fg-status fg-status--open"><span class="fg-status__dot"></span>פתוח עכשיו</span>
 <a class="fg-mob__close" href="#" id="fgClose" aria-label="סגירת התפריט">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </a>
 </div>
-<a class="fg-mob__door fg-mob__door--wide" data-theme="birthday" href="birthday.html"><i class="fg-mob__sky fg-world--birthday" aria-hidden="true"></i>
+<a class="fg-mob__door fg-mob__door--wide" data-theme="birthday" href="#boss"><i class="fg-mob__sky fg-world--birthday" aria-hidden="true"></i>
 <img src="assets/props/birthday.webp" alt="" width="140" height="140" aria-hidden="true">
-<span class="fg-tag">הכי מבוקש</span><b>ימי הולדת</b><small>החל מ-80 ₪ לילד · בדיקת תאריך פנוי ←</small></a>
-<nav class="fg-mob__doors" aria-label="המתחם"><a class="fg-mob__door" data-theme="laser" href="laser.html"><i class="fg-mob__sky fg-world--laser" aria-hidden="true"></i><img src="assets/props/laser.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>לייזר טאג</b><small>גילאי 7–99</small></a><a class="fg-mob__door" data-theme="jimbori" href="jimbori.html"><i class="fg-mob__sky fg-world--jimbori" aria-hidden="true"></i><img src="assets/props/jimbori.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>ג'ימבורי</b><small>גילאי 0–6</small></a><a class="fg-mob__door" data-theme="jump" href="jump.html"><i class="fg-mob__sky fg-world--jump" aria-hidden="true"></i><img src="assets/props/jump.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>טרמפולינות ונינג'ה</b><small>לכל הגילאים</small></a><a class="fg-mob__door" data-theme="arcade" href="arcade.html"><i class="fg-mob__sky fg-world--arcade" aria-hidden="true"></i><img src="assets/props/arcade.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>ארקייד</b><small>לכל המשפחה</small></a></nav>
-<a class="fg-mob__benefit" href="#benefits"><span class="fg-mob__pct" aria-hidden="true">%</span><span><b>יש לכם הטבה?</b> מועדונים, קאשבק והנחות</span><span aria-hidden="true">←</span></a>
-<nav class="fg-mob__links" aria-label="מידע"><a href="tickets.html">כרטיסים מראש <span aria-hidden="true">←</span></a><a href="prices.html">מחירון <span aria-hidden="true">←</span></a><a href="info.html">מידע שימושי <span aria-hidden="true">←</span></a><a href="contact.html">צור קשר <span aria-hidden="true">←</span></a></nav>
+<span class="fg-tag">הכי מבוקש</span><b>ימי הולדת</b><small>החל מ-79 ₪ לילד · בדיקת תאריך ←</small></a>
+<nav class="fg-mob__doors" aria-label="המתחם"><a class="fg-mob__door" data-theme="laser" href="#laser"><i class="fg-mob__sky fg-world--laser" aria-hidden="true"></i><img src="assets/props/laser.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>לייזר טאג</b><small>מגיל 7</small></a><a class="fg-mob__door" data-theme="jimbori" href="#jimbori"><i class="fg-mob__sky fg-world--jimbori" aria-hidden="true"></i><img src="assets/props/jimbori.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>ג'ימבורי</b><small>גילאי 0-6</small></a><a class="fg-mob__door" data-theme="jump" href="#jump"><i class="fg-mob__sky fg-world--jump" aria-hidden="true"></i><img src="assets/props/jump.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>טרמפולינות ונינג'ה</b><small>לכל הגילאים</small></a><a class="fg-mob__door" data-theme="arcade" href="#arcade"><i class="fg-mob__sky fg-world--arcade" aria-hidden="true"></i><img src="assets/props/arcade.webp" alt="" width="96" height="96" loading="lazy" aria-hidden="true"><b>ארקייד</b><small>לכל המשפחה</small></a></nav>
 <div class="fg-mob__foot">
-<a class="fg-btn fg-btn--secondary" href="#">
-<svg class="fg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.700-1.200A9 9 0 1 0 12 3z" fill="currentColor"></path></svg>
-וואטסאפ</a>
-<a class="fg-btn fg-btn--outline" href="#">
-<svg class="fg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3A2.500 2.500 0 0 1 18.500 20 15.500 15.500 0 0 1 4 5.500 2.500 2.500 0 0 1 6.500 3z"></path></svg>
-חייגו</a>
+<a class="fg-btn fg-btn--secondary" href="https://wa.me/972527386018" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="currentColor"/></svg> וואטסאפ</a>
+<a class="fg-btn fg-btn--outline" href="tel:+972527386018"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3z"/></svg> חייגו</a>
 </div>
 </div>
 <script src="js/site.js?v=6f92e7c6"></script>
-<script src="js/v3/ui.js?v=e6dc47e2"></script>
+<script src="js/v3/ui.js?v=46e1a52c"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/v3/world.js?v=47f6b789'; document.body.appendChild(s); }</script>
 </body>
 </html>
