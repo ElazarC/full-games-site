@@ -723,9 +723,20 @@ function boot(){
     let h = H * (pic.h / pic.vh) * k, w = h * pic.w / pic.h; const f = Math.min(1, cap / Math.max(w, h)); w *= f; h *= f;
     screenRT.setSize(Math.max(64, Math.round(w)), Math.max(64, Math.round(h)));
   }
+  /* a slow device (real frames under ~36 a second for about two seconds, after the first seconds of loading): drop to
+     one pixel per pixel, once. The world stays the same, only less sharp. FGWorld.state().dpr shows what it runs at */
+  let perfT = 0, perfN = 0, perfSum = 0, perfStart = performance.now(), perfDone = false;
+  function guard(){
+    const t = performance.now(), d = perfT ? t - perfT : 0; perfT = t;
+    if (perfDone || document.hidden || t - perfStart < 3500 || !d || d > 250) return;
+    perfSum += d; perfN++;
+    if (perfN < 120) return;
+    if (perfSum / perfN > 28 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(true); rtFit(true); perfDone = true; }
+    perfN = 0; perfSum = 0;
+  }
   function frame(){
     requestAnimationFrame(frame);
-    if (!document.hidden) step();
+    if (!document.hidden) { guard(); step(); }
   }
   function step(){
     const t = now(), dt = Math.min(0.034, t - last); last = t;
@@ -818,7 +829,7 @@ function boot(){
   });
   /* the selector tells the world which door was chosen: that world hops */
   API.hop = (name) => { if (worlds[name]) worlds[name].userData.hop = 0.55; };
-  API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
+  API.state = () => ({ u: +uShown.toFixed(3), target: +uTarget.toFixed(3), stage, ball: [+B.p.x.toFixed(2), +B.p.y.toFixed(2), +B.p.z.toFixed(2)], on: B.on, model: !!API.model, screen: +screenOn.toFixed(2), dpr: renderer.getPixelRatio(), cam: (uShown >= 7 ? camB : cam).position.toArray().map((v) => +v.toFixed(3)) });
   API.shot = () => ({ beamOn: +beamOn.toFixed(2), from: SHOT_FROM.toArray().map((v) => +v.toFixed(2)), to: TARGET.toArray().map((v) => +v.toFixed(2)), len: +shot.scale.y.toFixed(2) });
   API.measure = measure;
   API.snap = () => { uShown = uAt(scrollY); };

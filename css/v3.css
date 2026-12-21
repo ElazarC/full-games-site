@@ -45,8 +45,8 @@
 .v3-arr { display:inline-block; transition:transform 180ms ease; }
 .v3-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:58px; padding:0 28px; font:inherit; font-size:var(--fs-4); font-weight:800; color:var(--ink); background:var(--coral); border:0; border-radius:999px; text-decoration:none; cursor:pointer; white-space:nowrap;
   box-shadow:0 10px 26px -10px rgba(255,79,94,.9), inset 0 -3px 0 rgba(27,31,75,.16); transition:transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms ease, background 160ms ease; }
-.v3-btn:hover { transform:translateY(-3px); box-shadow:0 16px 30px -10px rgba(255,79,94,.95), inset 0 -3px 0 rgba(27,31,75,.16); }
-.v3-btn:hover .v3-arr { transform:translateX(-4px); }
+@media (hover:hover) and (pointer:fine) { .v3-btn:hover { transform:translateY(-3px); box-shadow:0 16px 30px -10px rgba(255,79,94,.95), inset 0 -3px 0 rgba(27,31,75,.16); } }
+@media (hover:hover) and (pointer:fine) { .v3-btn:hover .v3-arr { transform:translateX(-4px); } }
 .v3-btn:active { transform:translateY(1px); }
 .v3-btn:focus-visible, .v3-door:focus-visible, .v3-tab:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 /* the second action: lime, night-blue words (the class name stays for the markup) */
@@ -100,8 +100,8 @@
 .v3-door img { position:absolute; top:-40px; inset-inline-end:6px; width:108px; height:108px; object-fit:contain; filter:drop-shadow(0 14px 12px rgba(27,31,75,.3)); transition:transform 260ms cubic-bezier(.3,1.5,.5,1); pointer-events:none; }
 .v3-door b { font-family:var(--display); font-size:var(--fs-3); font-weight:700; line-height:.9; }
 .v3-door small { font-size:var(--fs-5); font-weight:600; opacity:.8; }
-.v3-door:hover { transform:translateY(-5px); background:rgba(255,255,255,.75); }
-.v3-door:hover img { transform:translateY(-8px) rotate(-6deg); }
+@media (hover:hover) and (pointer:fine) { .v3-door:hover { transform:translateY(-5px); background:rgba(255,255,255,.75); } }
+@media (hover:hover) and (pointer:fine) { .v3-door:hover img { transform:translateY(-8px) rotate(-6deg); } }
 .v3-door[aria-selected="true"] { background:var(--ink); color:var(--cream); border-color:var(--ink); transform:translateY(-8px); box-shadow:0 22px 34px -18px rgba(27,31,75,.8), 0 0 0 3px var(--lime); }
 .v3-door[aria-selected="true"] img { transform:translateY(-10px) scale(1.14) rotate(-6deg); }
 .v3-show { display:grid; margin-top:18px; overflow:hidden; }
@@ -147,7 +147,7 @@
 .v3-day { scroll-snap-align:start; }
 .v3-day span { flex-direction:column; gap:0; min-width:62px; min-height:58px; padding:6px 10px; line-height:1.1; }
 .v3-day small { font-size:var(--fs-5); font-weight:600; opacity:.75; }
-.v3-opt:hover span, .v3-day:hover span { border-color:var(--lime); transform:translateY(-2px); }
+@media (hover:hover) and (pointer:fine) { .v3-opt:hover span, .v3-day:hover span { border-color:var(--lime); transform:translateY(-2px); } }
 .v3-opt input:checked + span, .v3-day input:checked + span { color:var(--ink); background:var(--lime); border-color:var(--lime); }
 .v3-opt input:focus-visible + span, .v3-day input:focus-visible + span { outline:3px solid var(--cream); outline-offset:2px; }
 .v3-book__err { margin:12px 0 0; font-size:var(--fs-5); font-weight:800; color:var(--lime); }
