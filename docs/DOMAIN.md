@@ -1,5 +1,15 @@
 # חיבור דומיין משלך ל-GitHub Pages
 
+**הדומיין שנבחר: fun-games.connects.co.il** (תת-דומיין של connects.co.il).
+הרשומה היחידה שצריך להוסיף אצל מי שמנהל את ה-DNS של connects.co.il:
+
+| סוג | שם | ערך |
+|---|---|---|
+| CNAME | fun-games | elazarc.github.io |
+
+קובץ CNAME כבר מוכן בענף contest-v5, ונדחף רק אחרי שהרשומה קיימת.
+
+
 האתר מוגש מ-GitHub Pages של הריפו ElazarC/full-games-site (ענף main, תיקיית השורש).
 כשנדע את הדומיין, צריך שלושה דברים:
 
