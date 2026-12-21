@@ -417,6 +417,7 @@ def build(mobile_menu_unused, write):
 <script src="%s"></script>
 <script src="%s"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = '%s'; document.body.appendChild(s); }</script>
+<script data-goatcounter="https://fungames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
 ''' % (title, desc, title, desc, SITE, SITE, SITE, v('css/bundle.css'), v('css/site.css'), v('css/v3.css'), header(), body(), footer(), dock(), dial(), club(),
