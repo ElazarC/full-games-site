@@ -423,12 +423,11 @@ def build(mobile_menu_unused, write):
     <button class="v3-vote__x" type="button" data-vote-close aria-label="סגירת חלון ההצבעה">×</button>
     <div class="v3-vote__brand" aria-label="CONNECTS"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><defs><linearGradient id="cxg" x1="0.05" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="0.5" stop-color="#2B62FF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cxg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="160 66.2" transform="rotate(43 50 50)"/><circle cx="78" cy="50" r="8.5" fill="#22D3EE"/></svg><span>CONNECTS</span></div>
     <p class="v3-vote__t" id="v3-vote-t">נו, איך האתר?</p>
-    <p class="v3-vote__d" id="v3-vote-d">האתר הזה משתתף בתחרות של קורס וייבליינר. אהבתם? כנסו לעמוד התחרות ותנו לייק. לוקח שתי שניות ועוזר המון.</p>
-    <p class="v3-vote__who"><span>חפשו בגלריה את</span><strong>אלעזר כהן <i aria-hidden="true">❤️</i></strong></p>
+    <p class="v3-vote__d" id="v3-vote-d">האתר הזה משתתף בתחרות של קורס וייבליינר. אהבתם? כנסו לעמוד התחרות, חפשו את <strong>אלעזר כהן</strong> ותנו לייק ❤️</p>
     <p class="v3-vote__cd"><span data-vote-cdl>ההצבעה נסגרת בעוד</span> <b dir="ltr">--:--:--</b></p>
     <a class="v3-vote__go" href="https://ops.smartmall.co.il/l/fun-games" target="_blank" rel="noopener" data-cta="vote">כנסו להצביע</a>
   </div>
-  <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה">הצביעו ❤️<span class="v3-vote__tab-sep"> · </span><b class="v3-vote__tab-cd">-:--</b></button>
+  <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה"><span class="v3-vote__tab-in">הצביעו ❤️<span class="v3-vote__tab-sep"> · </span><b class="v3-vote__tab-cd">-:--</b></span></button>
 </aside>
 <script>
 (function(){
@@ -457,6 +456,9 @@ def build(mobile_menu_unused, write):
     var go=function(){ if(armed) return; armed=true; window.removeEventListener('scroll',go); setTimeout(function(){ if(!root.classList.contains('is-tab')) open(false); },5000); };
     window.addEventListener('scroll',go,{passive:true});
   }
+  var lastNudge=Date.now(), RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!RM) window.addEventListener('scroll',function(){ var n=Date.now(); if(n-lastNudge<9000||!root.classList.contains('is-tab')) return; lastNudge=n; tab.classList.remove('is-nudge'); void tab.offsetWidth; tab.classList.add('is-nudge'); },{passive:true});
+  tab.addEventListener('animationend',function(){ tab.classList.remove('is-nudge'); });
   root.querySelector('[data-vote-close]').addEventListener('click',close);
   tab.addEventListener('click',function(){ open(true); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && root.classList.contains('is-open')) close(); });
