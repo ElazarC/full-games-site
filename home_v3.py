@@ -417,13 +417,14 @@ def build(mobile_menu_unused, write):
 <script src="%s"></script>
 <script src="%s"></script>
 <script>if (!document.documentElement.classList.contains('v3-static')) { var s = document.createElement('script'); s.type = 'module'; s.src = '%s'; document.body.appendChild(s); }</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap">
 <aside class="v3-vote" id="v3-vote" hidden>
   <div class="v3-vote__card" id="v3-vote-card" role="dialog" aria-labelledby="v3-vote-t" aria-describedby="v3-vote-d">
     <button class="v3-vote__x" type="button" data-vote-close aria-label="סגירת חלון ההצבעה">×</button>
-    <img class="v3-vote__gaimi" src="assets/v2/gaimi-celebrate.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+    <div class="v3-vote__brand" aria-label="CONNECTS"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><defs><linearGradient id="cxg" x1="0.05" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="0.5" stop-color="#2B62FF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cxg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="160 66.2" transform="rotate(43 50 50)"/><circle cx="78" cy="50" r="8.5" fill="#22D3EE"/></svg><span>CONNECTS</span></div>
     <p class="v3-vote__t" id="v3-vote-t">נו, איך האתר?</p>
     <p class="v3-vote__d" id="v3-vote-d">האתר הזה משתתף בתחרות של קורס וייבליינר. אהבתם? כנסו לעמוד התחרות ותנו לייק לאתר של אלעזר כהן. לוקח שתי שניות ועוזר המון 💛</p>
-    <a class="v3-btn v3-vote__go" href="https://ops.smartmall.co.il/l/fun-games" target="_blank" rel="noopener" data-cta="vote">כנסו להצביע</a>
+    <a class="v3-vote__go" href="https://ops.smartmall.co.il/l/fun-games" target="_blank" rel="noopener" data-cta="vote">כנסו להצביע</a>
   </div>
   <button class="v3-vote__tab" type="button" data-vote-open aria-controls="v3-vote-card" aria-expanded="false" aria-label="פתיחת חלון ההצבעה">הצביעו 💛</button>
 </aside>
