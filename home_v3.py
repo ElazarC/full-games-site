@@ -238,7 +238,7 @@ def party():
     """data-k 10, up among the balloons: what the party is, in one glass with four tabs, then the real pictures."""
     inc = [('חדר VIP', 'רק שלכם, לכל האירוע.'), ('פיצות, חטיפים ושתייה', 'בלי להביא כלום מהבית.'),
            ('מתחמי המשחק', "ג'ימבורי, טרמפולינות ונינג'ה."), ('הפעלה', 'אנחנו מפעילים, אתם מצלמים.')]
-    inc_ic = ['v2/balloon-lime.webp', 'props/birthday.webp', 'props/jump.webp', 'v2/gaimi-celebrate.webp']
+    inc_ic = ['v2/balloon-lime.webp', 'props/pizza.webp', 'props/jump.webp', 'v2/gaimi-celebrate.webp']
     steps = [('מתקשרים או שולחים וואטסאפ', 'עונים לכם מהמתחם עצמו.'), ('בוחרים תאריך וחדר', 'בודקים יחד מה פנוי בימים הקרובים, ומתאימים חדר למספר הילדים.'),
              ('משריינים', 'התאריך שלכם. ביום האירוע אתם רק מגיעים.')]
     rooms = [('18', 'מ-15 ילדים'), ('25', 'מ-20 ילדים'), ('60', 'מ-25 ילדים')]
