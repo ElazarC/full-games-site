@@ -321,7 +321,7 @@ function boot(){
   const POOL_U = 2.74;                                                 /* = T.pool, which is declared further down */
   const pAt = (u) => { const k = range(u, 0.02, POOL_U); return smooth(k) * 0.35 + k * 0.65; };
   const HOLD = new THREE.Vector3();                                    /* filled once the path exists */
-  const keeper = new THREE.Group(); day.add(keeper); keeper.visible = false;
+  const keeper = new THREE.Group(); keeper.visible = false; let lastHold = -1, lastGrow = -1, heldOn = false;   /* (the 3D keeper is retired: Gaimi now sits on the glass, in the page) */
   const keeperImg = billboard('assets/v2/gaimi-catch.webp', GH * 0.9); keeperImg.position.set(-(0.73 - 0.5) * GH * 0.9, (0.53 - 0.5) * GH * 0.9, -0.25); keeper.add(keeperImg);
   function ballTo(scene){ if (B.scene !== scene) { B.scene.remove(ball); scene.add(ball); B.scene = scene; } }
 
@@ -329,7 +329,19 @@ function boot(){
   const pathA = new THREE.CatmullRomCurve3([FOOT.clone(), V(-2.6, 1.7, -1.5), hoops[0].position.clone(), V(-3.2, -1.0, -7.5), hoops[1].position.clone(), V(-2.3, -2.2, -14), hoops[2].position.clone(), V(-0.4, -2.0, -20.6), V(0, -3.4, -22)], false, 'catmullrom', 0.5);
   /* where his hands are: a free spot on the screen, beside the words on a wide screen and under them on a phone */
   const hNdc = V(0, 0, 0), hDir = V(0, 0, 0);
+  const catchImg = document.querySelector('.v3-catch img'), dropSec = document.getElementById('drop'), cR = V(0, 0, 0), cA = V(0, 0, 0), cB = V(0, 0, 0);
   function holdPoint(out){
+    if (catchImg && catchImg.offsetWidth) {
+      /* the real place of his hands on the screen, and the depth at which the ball is as big as the ball drawn there */
+      const r = catchImg.getBoundingClientRect(), cr = canvas.getBoundingClientRect(), sx = r.left + r.width * 0.73, sy = r.top + r.height * 0.47, want = r.width * 0.2;
+      hNdc.set((sx - cr.left) / cr.width * 2 - 1, -((sy - cr.top) / cr.height) * 2 + 1, 0.5).unproject(cam);
+      hDir.copy(hNdc).sub(cam.position).normalize();
+      out.copy(cam.position).addScaledVector(hDir, 10);
+      cR.set(1, 0, 0).applyQuaternion(cam.quaternion);
+      cA.copy(out).project(cam); cB.copy(out).addScaledVector(cR, BR * 2).project(cam);
+      const got = Math.abs(cB.x - cA.x) / 2 * cr.width;
+      return out.copy(cam.position).addScaledVector(hDir, 10 * got / Math.max(4, want));
+    }
     const portrait = innerWidth / innerHeight < 0.95;
     hNdc.set(portrait ? 0.16 : -0.66, portrait ? -0.5 : -0.16, 0.5).unproject(cam);
     hDir.copy(hNdc).sub(cam.position).normalize();
@@ -816,19 +828,16 @@ function boot(){
       if (bigIn) B.p.set(POOL.x + px[BIG], POOL.y + py[BIG], POOL.z + pz[BIG]), B.on = true;
       else if (rise) { const r = (t - rise.t0) / 0.35; if (r >= 1) rise = null; else B.p.lerpVectors(rise.from, B.p, smooth(r)); }   /* out of the pool and up onto the path, never a jump */
     }
-    {
-      const inn = smooth(range(ub, 1.42, HOLD_A)), out = smooth(range(ub, HOLD_B, 2.6)), grow = Math.sin(clamp(range(ub, HOLD_A, HOLD_B)) * Math.PI);
-      const sc = inn * (1 - out) * (0.9 + 0.14 * grow);
-      keeper.visible = stage === 0 && sc > 0.01;
-      if (keeper.visible) {
-        holdPoint(keeper.position); keeper.scale.setScalar(sc); keeper.lookAt(cam.position.x, keeper.position.y, cam.position.z);
-        keeper.rotation.z += out > 0 ? -Math.sin(out * Math.PI) * 0.18 : 0;   /* the pass: a little swing of the arms as it goes */
-        keeperImg.material.opacity = clamp(inn * 1.4) * (1 - out);
-      }
+    if (dropSec) {
+      /* the hold shown on the page: the glass, the lime under "בידיים", Gaimi growing with the ball and swinging as he passes it */
+      const w = stage === 0 ? smooth(range(ub, 1.46, HOLD_A)) * (1 - smooth(range(ub, HOLD_B, 2.52))) : 0;
+      const grow = stage === 0 ? Math.sin(clamp(range(ub, HOLD_A - 0.08, HOLD_B + 0.08)) * Math.PI) : 0, pass = stage === 0 ? Math.sin(clamp(range(ub, HOLD_B - 0.02, 2.52)) * Math.PI) : 0;
+      if (Math.abs(w - lastHold) > 0.004 || Math.abs(grow - lastGrow) > 0.004) { dropSec.style.setProperty('--hold', w.toFixed(3)); dropSec.style.setProperty('--grow', grow.toFixed(3)); dropSec.style.setProperty('--pass', pass.toFixed(3)); lastHold = w; lastGrow = grow; }
+      const held = w > 0.985; if (held !== heldOn) { heldOn = held; dropSec.classList.toggle('is-held', held); }
     }
     placeHint();
     if (ev) { if (ev(dt)) ev = null; }
-    ball.visible = B.on; ball.position.copy(B.p);
+    ball.visible = B.on && !heldOn; ball.position.copy(B.p);   /* in his hands the page's ball stands in for it, same size, same place */
     ball.rotation.x = spin; ball.rotation.z = spin * 0.6;
     /* Gaimi kicks when the journey starts */
     const kk = kicked ? clamp((t - kickT) / 0.5) : 0; gaimi.rotation.z = kicked && kk < 1 ? Math.sin(kk * Math.PI * 2) * 0.09 * (1 - kk) : 0;

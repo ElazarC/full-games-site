@@ -142,8 +142,9 @@
         q.setAttribute('data-bad', 'true'); err.textContent = miss[1]; err.hidden = false; first.focus(); return;
       }
       var k = +kids.value, withLaser = laser.value === 'yes', room = k <= 15 ? 18 : k <= 20 ? 25 : 60, text = message(day, k, withLaser), url = waLink(text);
-      var w = window.open(url, '_blank', 'noopener');   /* the click itself opens WhatsApp; a blocked window falls back to this tab */
-      if (!w) { try { location.href = url; } catch (x) {} }
+      /* one new tab, from the click itself. (window.open with 'noopener' always returns null, so a "blocked" fallback
+         opened WhatsApp a second time in this tab.) If a browser blocks it, the summary card's link opens it again. */
+      var go = document.createElement('a'); go.href = url; go.target = '_blank'; go.rel = 'noopener'; document.body.appendChild(go); go.click(); go.remove();
       $('v3SumMsg').textContent = text;
       $('v3SumWa').href = url;
       $('v3SumRoom').textContent = room + ' מ"ר, חדר VIP רק לכם';

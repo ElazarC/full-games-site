@@ -134,9 +134,12 @@ def drop():
     """data-k 2: a rest between the island and the pool. The camera dives down; the page says one thing and lets it."""
     return '''
 <section id="drop" class="v3-sec v3-drop" data-k="2" data-tone="day">
+<div class="v3-drop__pin">
 <div class="v3-copy v3-copy--center">
-<h2 class="v3-h2">הכדור בידיים שלכם.</h2>
+<figure class="v3-catch" aria-hidden="true"><img src="assets/v2/gaimi-catch.webp" alt="" width="380" height="380" loading="lazy" decoding="async"><i class="v3-catch__ball"></i></figure>
+<h2 class="v3-h2">הכדור <mark class="v3-hl">בידיים</mark> שלכם.</h2>
 <p class="v3-lead">עכשיו נשאר רק לסגור את הפרטים.</p>
+</div>
 </div>
 </section>'''
 
@@ -383,7 +386,7 @@ def build(mobile_menu_unused, write):
 <script>(function(d){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('v3-static'); return; } d.classList.add('v3-loading'); })(document.documentElement);</script>
 </head>
 <body class="v3">
-<div class="v3-loader" id="v3Loader" aria-hidden="true"><div class="v3-loader__stage"><i class="v3-loader__ball"></i><i class="v3-loader__shadow"></i><b class="v3-loader__word">יום מלא בכיף</b><span class="v3-loader__floor"></span></div></div>
+<div class="v3-loader" id="v3Loader" aria-hidden="true"><div class="v3-loader__stage"><span class="v3-loader__hi">ברוכים הבאים!</span><div class="v3-loader__play"><img class="v3-loader__gaimi" src="assets/site/gaimi-jump.webp" alt="" width="200" height="200" fetchpriority="high"><i class="v3-loader__ball"></i><i class="v3-loader__shadow v3-loader__shadow--g"></i><i class="v3-loader__shadow v3-loader__shadow--b"></i></div><b class="v3-loader__word"><span style="--i:0">י</span><span style="--i:1">ו</span><span style="--i:2">ם</span> <span style="--i:4">ש</span><span style="--i:5">ל</span> <em><span style="--i:7">כ</span><span style="--i:8">י</span><span style="--i:9">ף</span></em></b></div></div>
 <a class="v3-skip" href="#pick">דלגו לתוכן</a>
 <div class="v3-sky" id="v3Sky" aria-hidden="true"></div>
 <div class="v3-edge" aria-hidden="true"></div>
