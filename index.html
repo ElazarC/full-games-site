@@ -319,10 +319,10 @@
   document.addEventListener('visibilitychange',function(){ if(document.hidden){ clearInterval(timer); timer=0; } else run(); });
   run();
   root.hidden=false;
-  if(closed){ root.classList.add('is-tab'); }
-  else {
+  root.classList.add('is-tab');
+  if(!closed){
     var armed=false;
-    var go=function(){ if(armed) return; armed=true; window.removeEventListener('scroll',go); setTimeout(function(){ if(!root.classList.contains('is-tab')) open(false); },5000); };
+    var go=function(){ if(armed) return; armed=true; window.removeEventListener('scroll',go); setTimeout(function(){ var c=false; try{c=localStorage.getItem(KEY)==='1';}catch(e){} if(!c && !root.classList.contains('is-open')) open(false); },7000); };
     window.addEventListener('scroll',go,{passive:true});
   }
   var lastNudge=Date.now(), RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
